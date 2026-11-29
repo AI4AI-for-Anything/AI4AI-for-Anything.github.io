@@ -1,0 +1,1710 @@
+<!doctype html>
+<html lang="en" class="lang-en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CUDA's Moat Is Eroding: Benchmarking Agentic Infra Optimization on NPU vs. GPU</title>
+<meta name="description" content="CUDA's Moat Is Eroding: Benchmarking Agentic Infra Optimization on NPU vs. GPU (Ascend 910C vs. H200).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" media="print" onload="this.media='all'">
+<link rel="icon" href="rba-mark.png">
+<script>(function(){var l=null;try{l=new URLSearchParams(location.search).get('lang')}catch(e){}if(l!=='zh'&&l!=='en'){try{l=localStorage.getItem('rba-ascend-blog-lang')}catch(e){}}if(l!=='zh'&&l!=='en'){l='en'}var h=document.documentElement;h.className='lang-'+l;h.lang=l==='zh'?'zh-CN':'en';document.title=l==='zh'?'CUDA 的护城河正在瓦解：Agent 在 NPU 和 GPU 上的优化能力对比':'CUDA\x27s Moat Is Eroding: Benchmarking Agentic Infra Optimization on NPU vs. GPU'})();</script>
+<style>
+/* Exact RSI-Infra Bench blog design system: bone paper (#eeece6), ink (#151412), one signal red (#c8361f),
+   Inter Tight / Inter / JetBrains Mono, 3-column article grid with sticky left Contents & closed detail cards. */
+:root{
+  --paper:#eeece6;--paper-2:#e5e2da;--card:#f7f6f2;--white:#fbfaf7;
+  --ink:#151412;--body:#2e2c28;--muted:#5b5851;--faint:#8a867c;--hair:#15141224;--hair-2:#15141212;
+  --red:#c8361f;--red-soft:#c8361f1a;--red-line:#c8361f66;
+  /* Validated chart categorical slots on #f7f6f2: #c8361f (910C Neon), #1d4ed8 (H200 Neon), #0d9488 (910C GLM-5.4) */
+  --c-npu:#c8361f;--c-gpu:#1d4ed8;--c-glm:#0d9488;
+  --display:'Inter Tight','Inter',"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+  --sans:'Inter',"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",Helvetica,Arial,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,"PingFang SC",monospace;
+  --gutter:clamp(18px,4vw,56px);--toc:190px;--col:880px;--gap:44px;--radius:10px;--ease:cubic-bezier(.2,.75,.1,1);
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:92px}
+html,body{margin:0;padding:0;overflow-x:clip}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p,figure,ol,ul{margin:0}
+::selection{background:var(--red);color:#fff}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:4px}
+
+/* Sticky Header — same wordmark, nav, GitHub pill as RSI-Infra Bench */
+.site-header{position:sticky;top:0;z-index:50;background:#eeece6f0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hd{width:min(calc(2 * var(--toc) + 2 * var(--gap) + var(--col)),calc(100% - 2 * var(--gutter)));margin-inline:auto;display:flex;align-items:center;gap:28px;padding-block:20px;border-bottom:1px solid var(--hair)}
+.wordmark{display:inline-flex;align-items:center;gap:9px;flex:none;font:700 20px/1 var(--display);letter-spacing:-.04em}
+.wordmark img{width:30px;height:30px;transition:transform .6s var(--ease)}
+.wordmark:hover img{transform:rotate(-12deg) scale(1.06)}
+.wordmark small{font:400 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-left:2px}
+nav.top{display:flex;align-items:center;gap:6px 26px;margin-left:auto;font-size:14.5px}
+nav.top>a{color:var(--ink);white-space:nowrap;padding:4px 0;border:0;border-bottom:1.5px solid transparent;transition:color .2s,border-color .2s}
+nav.top>a:hover{color:var(--red)}
+nav.top>a.on{color:var(--red);border-bottom-color:var(--red)}
+.tb-right{display:flex;align-items:center;gap:12px;flex:none}
+.gh{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 10px;border-radius:999px;background:var(--ink);color:var(--paper);font:600 13px/1 var(--sans);white-space:nowrap;transition:background .2s}
+.gh:hover{background:var(--red)}
+.gh svg{width:17px;height:17px}
+
+/* 3-column article grid — empty right track = TOC width so prose sits dead center */
+.ar-page{max-width:1440px;margin:0 auto;padding:0 var(--gutter) 96px;display:grid;grid-template-columns:var(--toc) minmax(0,var(--col)) minmax(0,var(--toc));column-gap:var(--gap);justify-content:center}
+.ar-head{grid-column:2}
+.ar-toc{grid-column:1;grid-row:2;position:sticky;top:104px;align-self:start;margin-top:48px;min-width:0;max-height:calc(100vh - 128px);overflow:auto;scrollbar-width:none}
+.ar-main{grid-column:2;grid-row:2;min-width:0;padding-top:36px}
+
+.ar-eyebrow{display:flex;align-items:center;gap:12px;margin:44px 0 18px;font:400 12.5px/1 var(--mono);letter-spacing:.04em;color:var(--muted);flex-wrap:wrap}
+.ptags{display:inline-flex;gap:6px}
+.ptag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;border:1px solid var(--hair);background:var(--white);color:var(--muted);font:400 11.5px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+.ptag.lead{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.ar-head h1{font:700 clamp(32px,4.2vw,50px)/1.08 var(--display);letter-spacing:-.04em}
+.ar-standfirst{margin:20px 0 0;font-size:clamp(16.5px,1.45vw,18.5px);line-height:1.72;color:var(--body)}
+.ar-standfirst strong{color:var(--ink)}
+.tldr-list{margin:14px 0 0;padding-left:22px}
+.tldr-list li{margin:0 0 7px;font-size:16px;line-height:1.68;color:var(--body)}
+.tldr-list li::marker{color:var(--red)}
+.tldr-list strong{color:var(--ink)}
+.tldr-list code{font:400 .84em var(--mono);background:var(--paper-2);border-radius:3px;padding:1px 5px}
+.ar-cta{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:12px;margin:26px 0 0}
+.cta{display:flex;align-items:center;gap:14px;min-width:0;min-height:66px;padding:12px 18px;border:1px solid var(--hair);border-radius:12px;background:var(--white);color:var(--ink);transition:border-color .2s,background .2s,transform .2s var(--ease)}
+.cta:hover{border-color:var(--red);transform:translateY(-1px)}
+.cta-gh{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.cta-gh:hover{background:var(--red);border-color:var(--red)}
+.cta svg{flex:none;width:24px;height:24px}
+.cta-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cta-t b{font:700 16px/1.2 var(--display);letter-spacing:-.01em}
+.cta-t small{font:400 12px/1.3 var(--mono);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cta-gh .cta-t small{color:#fbfaf7b3}
+.cta-go{margin-left:auto;font-style:normal;font-size:18px;line-height:1}
+
+/* Sticky TOC */
+.ar-toc h3{margin:0 0 12px;font:400 11.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ar-toc ol,.ar-toc ul{list-style:none;margin:0;padding:0}
+.ar-toc ol{border-left:2px solid var(--hair)}
+.ar-toc a{display:block;margin-left:-2px;padding:5px 0 5px 14px;border-left:2px solid transparent;font-size:14px;line-height:1.4;color:var(--muted);transition:color .15s,border-color .15s}
+.ar-toc ul a{padding-left:26px;font-size:13px}
+.ar-toc a:hover{color:var(--ink)}
+.ar-toc a.active{color:var(--red);border-left-color:var(--red)}
+
+/* Prose — crisp, factual, RSI-Infra Bench cadence */
+.ar-main p,.ar-main li{font-size:17px;line-height:1.75;color:var(--body)}
+.ar-main p{margin:0 0 18px}
+.ar-main ul,.ar-main ol{margin:0 0 20px;padding-left:24px}
+.ar-main li{margin-bottom:8px;font-size:16.5px;line-height:1.72}
+.ar-main ul li::marker{color:var(--red)}
+.ar-main ol li::marker{font:400 .85em var(--mono);color:var(--red)}
+.ar-main h2{margin:54px 0 18px;padding-top:22px;border-top:1px solid var(--hair);font:700 clamp(25px,2.5vw,33px)/1.14 var(--display);letter-spacing:-.035em;color:var(--ink)}
+.ar-main>h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.ar-main h3{margin:36px 0 12px;font:700 20.5px/1.3 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.ar-main h3 .n{margin-right:10px;font:400 14px var(--mono);color:var(--red)}
+.ar-main strong,.ar-main b{font-weight:700;color:var(--ink)}
+.ar-main a,.ar-standfirst a{color:var(--ink);background:linear-gradient(var(--red-line),var(--red-line)) 0 100%/100% 1px no-repeat;padding-bottom:1px;transition:color .15s,background-size .2s;overflow-wrap:anywhere}
+.ar-main a:hover,.ar-standfirst a:hover{color:var(--red);background-image:linear-gradient(var(--red),var(--red))}
+.ar-main p.aside{font-size:14.5px;color:var(--muted)}
+.ar-main code{font:400 .84em var(--mono);background:var(--paper-2);border-radius:3px;padding:1px 5px}
+
+/* Key point lead sentence (same red left rule as RSI-Infra Bench) */
+.ar-main p.kp{margin:26px 0 10px;padding:2px 0 2px 16px;border-left:3px solid var(--red);font:700 19px/1.5 var(--display);letter-spacing:-.015em;color:var(--ink)}
+.ar-main p.kp+p{margin-left:19px}
+
+/* Figures & chart frame */
+.ar-main .fig{margin:30px 0}
+.fig .frame{background:var(--card);border:1px solid var(--hair);border-radius:var(--radius);padding:18px 20px 14px;overflow:hidden}
+.fig figcaption{max-width:48em;margin:11px auto 0;font-size:13.8px;line-height:1.58;color:var(--muted);text-align:center}
+.fig figcaption b{color:var(--ink);font-weight:700}
+
+/* Hero dual-panel figure */
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:stretch}
+.hero-panel{background:var(--white);border:1px solid var(--hair);border-radius:8px;padding:14px 16px 12px;display:flex;flex-direction:column}
+.panel-kicker{font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:5px}
+.panel-title{font:700 16px/1.3 var(--display);letter-spacing:-.015em;color:var(--ink);margin-bottom:3px}
+.panel-sub{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.legend-row{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.legend-row span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px}
+.sw-npu{background:var(--c-npu)}.sw-gpu{background:var(--c-gpu)}.sw-glm{background:var(--c-glm)}
+.svg-wrap{width:100%;overflow-x:auto}
+.svg-wrap svg{display:block;width:100%;height:auto}
+
+/* Tables — exact RSI-Infra Bench hairline aesthetic */
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:22px 0}
+.ar-main table{width:100%;border-collapse:collapse;font-size:14.5px}
+.ar-main th{padding:9px 14px 9px 0;border-bottom:1px solid var(--ink);font:400 11px/1.35 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:left;vertical-align:bottom;white-space:nowrap}
+.ar-main td{padding:10px 14px 10px 0;border-bottom:1px solid var(--hair);color:var(--body);vertical-align:top;line-height:1.55}
+.ar-main th.n,.ar-main td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.prose-t td:first-child{font-weight:700;color:var(--ink)}
+.hi{color:var(--red);font-weight:700}
+
+/* Detail cards — closed by default; summary carries the key point */
+.card{margin:14px 0;border:1px solid var(--hair);border-radius:var(--radius);background:var(--card);transition:border-color .2s,box-shadow .2s}
+.card:hover{border-color:#15141255}
+.card[open]{border-color:var(--ink);box-shadow:0 8px 24px #1514120d}
+.card>summary{display:flex;align-items:flex-start;gap:16px;padding:16px 18px;cursor:pointer;list-style:none}
+.card>summary::-webkit-details-marker{display:none}
+.c-head{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+.c-tag{font:400 11.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.c-title{font:700 18.5px/1.3 var(--display);letter-spacing:-.02em;color:var(--ink)}
+.c-key{font-size:14.8px;line-height:1.6;color:var(--body)}
+.c-key i.sep{margin:0 7px;font-style:normal;color:var(--faint)}
+.c-key strong{font-weight:700;color:var(--ink)}
+.c-open{flex:none;display:inline-flex;align-items:center;gap:6px;margin-top:2px;padding:6px 11px;border:1px solid var(--hair);border-radius:999px;background:var(--white);font:400 12px/1 var(--mono);color:var(--muted);white-space:nowrap;transition:color .2s,border-color .2s,background .2s}
+.c-open::after{content:"+";font-size:14px}
+.card>summary:hover .c-open{color:var(--red);border-color:var(--red)}
+.card[open] .c-open{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.card[open] .c-open::after{content:"−"}
+.c-open .x,.card[open] .c-open .o{display:none}
+.card[open] .c-open .x{display:inline}
+.c-body{padding:4px 18px 10px;border-top:1px solid var(--hair-2)}
+.c-body>:first-child{margin-top:16px}
+.c-body p,.c-body li{font-size:16px}
+
+/* Collapsible code blocks (same .tg + .code styling) */
+.tg{margin:16px 0;border:1px solid var(--hair);border-radius:8px;background:var(--white)}
+.tg>summary{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;list-style:none;font-size:14.5px;color:var(--muted)}
+.tg>summary::-webkit-details-marker{display:none}
+.tg>summary::before{content:"";width:7px;height:7px;flex:none;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg);transition:transform .2s}
+.tg[open]>summary::before{transform:rotate(45deg)}
+.tg>summary:hover{color:var(--red)}
+.tg[open]>summary{border-bottom:1px solid var(--hair-2);color:var(--ink)}
+.tg-body{padding:14px 14px 2px}
+.code{margin:0 0 14px;border:1px solid var(--hair);border-radius:6px;background:var(--white);overflow:hidden}
+.code-bar{padding:6px 12px;border-bottom:1px solid var(--hair-2);font:400 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.code pre{margin:0;padding:12px 14px;overflow-x:auto;font:400 12.5px/1.62 var(--mono);color:var(--ink);tab-size:4}
+.code pre code{background:none;padding:0;font-size:inherit}
+.code .cm{color:#9a4a36}
+
+/* Numbered protocol / tutorial list */
+.ar-main ol.proto{list-style:none;padding-left:0;counter-reset:pr;border-top:1px solid var(--hair);margin:16px 0 22px}
+.ar-main ol.proto li{counter-increment:pr;display:grid;grid-template-columns:30px minmax(0,1fr);margin:0;padding:11px 0;border-bottom:1px solid var(--hair);font-size:16px;line-height:1.72}
+.ar-main ol.proto li::before{content:counter(pr);font:400 12.5px/2.2 var(--mono);color:var(--red)}
+
+/* Link card */
+.ar-main a.linkcard{position:relative;display:flex;flex-direction:column;gap:5px;margin:22px 0 12px;padding:18px 128px 18px 20px;border:1px solid var(--ink);border-radius:var(--radius);background:var(--card);background-image:none;color:var(--ink);transition:transform .3s var(--ease),box-shadow .3s,border-color .2s}
+.ar-main a.linkcard:hover{border-color:var(--red);transform:translateY(-2px);box-shadow:0 10px 26px #1514121a;color:var(--ink)}
+.linkcard .go{position:absolute;right:18px;top:50%;transform:translateY(-50%);padding:8px 14px;border-radius:999px;background:var(--ink);color:var(--paper);font:400 13px/1 var(--mono);transition:background .2s}
+.linkcard:hover .go{background:var(--red)}
+
+/* Tooltip */
+.viz-tip{position:fixed;z-index:80;pointer-events:none;background:var(--white);color:var(--ink);border:1px solid var(--ink);box-shadow:0 10px 28px #1514121f;border-radius:8px;padding:9px 12px;font-size:12.8px;line-height:1.55;max-width:310px}
+.viz-tip b{color:var(--ink)}
+.hit-g{cursor:pointer}
+
+.foot{border-top:1px solid var(--hair);padding:28px var(--gutter) 40px;font:400 12px/1.6 var(--mono);color:var(--muted);text-align:center}
+
+@media (max-width:1399px){:root{--toc:160px;--gap:32px}}
+@media (max-width:1149px){.ar-page{grid-template-columns:var(--toc) minmax(0,1fr)}.hd{width:calc(100% - 2 * var(--gutter))}}
+@media (max-width:999px){
+  .ar-page{display:block}
+  .ar-toc{position:static;margin:24px 0 0;max-height:none}
+  .ar-toc ol{border:0;display:flex;flex-wrap:wrap;gap:0 16px}
+  .ar-toc ul{display:none}
+  .ar-toc a{padding:4px 0;border:0;margin:0}
+  .ar-eyebrow{margin-top:28px}
+  .hero-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .ar-cta{grid-template-columns:1fr}
+  .gh-t{display:none}
+  .hd{flex-wrap:wrap;gap:10px 14px;padding-block:12px}
+  .tb-right{margin-left:auto}
+  nav.top{order:3;width:100%;margin-left:0;gap:18px;font-size:14px}
+  .ar-main p,.ar-main li{font-size:16px}
+  .ar-main p.kp{font-size:17.5px}
+  .card>summary{flex-direction:column;gap:10px;padding:14px}
+  .c-title{font-size:17px}
+  .c-body{padding:2px 14px 8px}
+  .ar-main a.linkcard{padding:16px 16px 56px}
+  .linkcard .go{top:auto;bottom:14px;right:auto;left:16px;transform:none}
+}
+
+.lang-zh .L-en,.lang-en .L-zh{display:none!important}
+.lang-sw{display:inline-flex;padding:3px;border:1px solid var(--hair);border-radius:999px;background:var(--white)}
+.lang-sw button{border:0;background:none;padding:5px 12px;border-radius:999px;font:400 13px/1 var(--sans);color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.lang-sw button:hover{color:var(--ink)}
+.lang-zh .lang-sw [data-l=zh],.lang-en .lang-sw [data-l=en]{background:var(--ink);color:var(--paper)}
+.hero-note{margin:12px 0 0;padding:10px 13px;border-left:3px solid var(--red);background:var(--white);border-radius:0 6px 6px 0;font-size:13.5px;line-height:1.6;color:var(--body)}
+.hero-note strong{color:var(--ink)}
+.hero-note code{font:400 .86em var(--mono);background:var(--paper-2);border-radius:3px;padding:1px 4px}
+.hero-note a{color:var(--ink);background:linear-gradient(var(--red-line),var(--red-line)) 0 100%/100% 1px no-repeat;padding-bottom:1px}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="hd">
+    <a class="wordmark" href="../">
+      <img src="rba-mark.png" alt="" width="30" height="30">ResearchBoost<small>Ascend 910C</small>
+    </a>
+    <nav class="top L-zh" aria-label="Site">
+      <a href="#zh-tldr">TLDR</a>
+      <a href="#zh-sec-910c">910C 优化</a>
+      <a href="#zh-sec-flashqsa">Flash-QSA</a>
+      <a href="#zh-sec-compare">H200 vs 910C</a>
+      <a href="#zh-sec-skill">Ascend Skill</a>
+      <a href="../">全部博客</a>
+    </nav>
+    <nav class="top L-en" aria-label="Site">
+      <a href="#en-tldr">TLDR</a>
+      <a href="#en-sec-910c">910C Results</a>
+      <a href="#en-sec-flashqsa">Flash-QSA</a>
+      <a href="#en-sec-compare">H200 vs 910C</a>
+      <a href="#en-sec-skill">Ascend Skill</a>
+      <a href="../">All Posts</a>
+    </nav>
+    <div class="tb-right">
+      <div class="lang-sw" role="group" aria-label="Language">
+        <button type="button" data-l="zh">中文</button>
+        <button type="button" data-l="en">EN</button>
+      </div>
+      <a class="gh" href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend" target="_blank" rel="noopener" aria-label="ResearchBoost-Agent ascend branch on GitHub">
+        <svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="gh-t">RBA · ascend</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div class="ar-page L-zh" lang="zh-CN">
+  <header class="ar-head" id="zh-tldr">
+    <div class="ar-eyebrow">
+      <span class="ptags">
+        <span class="ptag lead">RBA-Ascend</span>
+        <span class="ptag">Ascend 910C vs H200</span>
+      </span>
+      2026 年 11 月 29 日
+    </div>
+    <h1>CUDA 的护城河正在瓦解：Agent 在 NPU 和 GPU 上的优化能力对比</h1>
+    <p class="ar-standfirst">
+      GPU 过去的优势来自硬件算力和 CUDA 生态。随着 Agent 优化 Infra 的能力提升，CUDA 生态的门槛正在降低。沿用 <a href="https://ai4ai-for-anything.github.io/blog/rsi-infra-bench/" target="_blank" rel="noopener">RSI-Infra Bench</a> 的冻结裁判与长程迭代方式，我们为模型提供 <strong>Ascend 910C</strong> 工具链和 <code>ascend-opt</code> Skill。目前最强的 Agent（Gemini 4 Neon）已在 910C 上完成多类任务的迁移、修 bug 与手写 Ascend C 算子（全程 BF16/FP32，无降精度）：
+    </p>
+    <ul class="tldr-list">
+      <li><strong>多模态与预训练</strong>：LLaVA-1.5-7B <code>4.20×</code>（MFU <code>47.39%</code>）；NanoChat D24 <code>2.18×</code>（手写 10 个 Ascend C 核，达实测上限 <code>92.6%</code>，接近 H200 的 <code>93.7%</code>）。</li>
+      <li><strong>非常规与自定义算子</strong>：3DGS 30K 步 <code>203.5×</code>（418 万个高斯球，PSNR <code>27.51 dB</code>）；Flash-QSA 64K 稀疏算子与 Qwen3.8-Flash-Next 176.7B 推理（<code>bs=8</code> Decode <code>3.41×</code>，4K Prefill <code>52.3×</code>）。</li>
+      <li><strong>多机 RL</strong>：64 卡 256K Agentic RL 端到端 <code>2.82×</code>（Rollout <code>3.59×</code>，7.80M tok 逐比特一致）。</li>
+      <li><strong>跨硬件对比与开源</strong>：通过 MFU、MBU 和实测上限对比 H200 与 910C 的优化差距，分析轨迹差异并开源全部代码与 13 份 Trace 至 <a href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend" target="_blank" rel="noopener">ResearchBoost-Agent (<code>ascend</code> 分支)</a>；ResearchBoost Agent 也已集成 <code>ascend-opt</code> Skill，NPU 用户可直接用于优化模型。</li>
+    </ul>
+    <div class="ar-cta">
+      <a class="cta cta-gh" href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="cta-t"><b>源码、算子与 13 份完整 Trace</b><small>DAGroup-PKU/ResearchBoost-Agent · ascend</small></span>
+        <i class="cta-go">↗</i>
+      </a>
+      <a class="cta" href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/pull/17" target="_blank" rel="noopener">
+        <span class="cta-t"><b>Ascend 910C 优化 Skill</b><small>ResearchBoost-Agent PR #17 · ascend-opt</small></span>
+        <i class="cta-go">→</i>
+      </a>
+    </div>
+  </header>
+
+  <aside class="ar-toc" aria-label="目录">
+    <h3>目录</h3>
+    <ol>
+      <li><a href="#zh-fig-hero">主图总览</a></li>
+      <li>
+        <a href="#zh-sec-910c">1. 模型在 910C 上的优化效果</a>
+        <ul>
+          <li><a href="#zh-sec-migrate">先修 Bug，再优化</a></li>
+          <li><a href="#zh-sec-3dgs">3DGS：自定义算子能力验证</a></li>
+          <li><a href="#zh-sec-flashqsa">Case Study｜Flash-QSA 与教程</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#zh-sec-compare">2. H200 与 910C 的 MFU / MBU 与峰值对比</a>
+        <ul>
+          <li><a href="#zh-sec-ceilings">双平台单卡实测上限</a></li>
+          <li><a href="#zh-sec-mfu-mbu">MFU / MBU / 3DGS 峰值对照</a></li>
+          <li><a href="#zh-sec-gap">轨迹分析：还差在哪？</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#zh-sec-skill">3. RBA 的 910C Skill</a>
+        <ul>
+          <li><a href="#zh-sec-glm54">多模型实证：以 GLM-5.4 为例</a></li>
+          <li><a href="#zh-sec-howto">在你的 910C 上立刻试用</a></li>
+        </ul>
+      </li>
+    </ol>
+  </aside>
+
+  <div class="ar-main">
+    <figure class="fig" id="zh-fig-hero">
+      <div class="frame">
+        <div class="hero-grid">
+          <div class="hero-panel">
+            <div class="panel-kicker">Part A · 910C 迁移修复 → 端到端优化</div>
+            <div class="panel-title">从修复回退问题到手写 Ascend C 的端到端加速</div>
+            <div class="panel-sub">严格 BF16 / FP32 底线，无降精度；悬停查看主要修复项与验证结果</div>
+            <div id="zh-hero-left" class="svg-wrap"></div>
+          </div>
+          <div class="hero-panel">
+            <div class="panel-kicker">Part B · H200 vs 910C 跨硬件对齐</div>
+            <div class="panel-title">MFU、STREAM MBU 与实测物理上限对比</div>
+            <div class="panel-sub">空心圆 = 冻结基线，实心圆 = 终判终态；右侧括号为相对实测物理上限占比（SOL%）</div>
+            <div class="legend-row">
+              <span><i class="sw sw-gpu"></i>H200 (Neon 10h)</span>
+              <span><i class="sw sw-npu"></i>910C (Neon 10h)</span>
+              <span><i class="sw sw-glm"></i>910C (GLM-5.4 10h)</span>
+            </div>
+            <div id="zh-hero-right" class="svg-wrap"></div>
+          </div>
+        </div>
+        <p class="hero-note"><strong>备注（Qwen3.8-Flash-Next 差距归因）：</strong>Qwen3.8-Flash-Next（176.7B，360 GB 权重）上 910C 与 H200 的 MBU / MFU 差距，主要来自 <strong>910C 单卡 64 GB 显存墙迫使模型拆到 <code>TP=8, EP=8</code></strong>（H200 单卡 141 GB 仅需 <code>TP=4, EP=4</code>），带来 96 次 8 卡串行 HCCL 同步、复制权重翻倍与小块切分开销（详见 <a href="#zh-sec-gap">§2.3 Gap 3</a>）。</p>
+      </div>
+      <figcaption><b>图 1（主图）</b>左：RBA 在昇腾 910C-64G（CANN 8.5.1）上 6 个任务的迁移修复与端到端实测加速（对数刻度）；右：同一任务在 H200 与 910C 上的 MFU、STREAM MBU 及实测物理上限占比（SOL%）。所有数据均经过冻结裁判与真实权重/数据集闭环验证。</figcaption>
+    </figure>
+
+    <h2 id="zh-sec-910c">1. 模型在 910C 上的优化效果</h2>
+
+    <p>在 CUDA 上，主流训练与推理框架已有长期适配，优化通常从能正常运行且较快的基线开始。在 <strong>Ascend 910C-64G</strong>（<code>Ascend910_9382</code>，376 TFLOPS/die BF16 Cube，48 AIV 核，192 KB UB/核，1,600 GB/s HBM，CANN 8.5.1）上，Agent 需要先后完成两类工作：<strong>先定位并修复静默回退和框架语义 bug，再做框架调优和手写 Ascend C 算子。</strong></p>
+
+    <h3 id="zh-sec-migrate"><span class="n">1.1</span>先修 Bug，再优化：6 个任务实测结果</h3>
+
+    <p class="kp">NPU 迁移中常见的数十倍退化或运行失败，多由不报错的静默回退与语义差异引起。</p>
+    <p>这类问题不抛异常，只表现为算子掉回 AiCPU 或未融合路径。借助 <code>torch_npu.profiler</code>、冻结参考输出和单测 A/B 隔离，Agent 在 6 个任务上自主定位并修复了这些回退和 bug，随后通过框架优化和手写 Ascend C 实现 <code>2.18×</code> 到 <code>203.5×</code> 加速。</p>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>任务</th>
+            <th>工作负载与硬件</th>
+            <th>修复的主要问题</th>
+            <th class="n">实测加速比</th>
+            <th>真实权重 / 数据验证</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>LLaVA-1.5-7B</td>
+            <td>多模态 Stage-2 SFT<br>8×910C · BF16</td>
+            <td>HF 4D mask 静默禁用 NPU FA（慢 25×）；FSDP 微批次缺 <code>no_sync</code></td>
+            <td class="n"><span class="hi">4.20×</span></td>
+            <td>官方 Vicuna-7B + <code>mix665k</code> 300 步：Val PPL <code>2.3017 vs 2.3017</code>，MFU <strong>47.39%</strong></td>
+          </tr>
+          <tr>
+            <td>NanoChat D24</td>
+            <td>1.384B (729.8M matmul)<br>8×910C · 严格 BF16</td>
+            <td><code>_foreach_copy_</code> 不增 <code>_version</code>；<code>bf16 Pow</code> 慢 4×；<code>torchair</code> 反向错误</td>
+            <td class="n"><span class="hi">2.18×</span> (Neon)<br>1.76× (GLM-5.4)</td>
+            <td>Neon 手写 10 个双缓冲 Ascend C 核，<code>ClimbMix-400B</code> 200 步配对 <code>2.17×</code>，<strong>N1 PASS</strong></td>
+          </tr>
+          <tr>
+            <td>Faster-3DGS</td>
+            <td>Mip-NeRF 360 <code>garden</code><br>1×910C · 严格 FP32</td>
+            <td><code>Sort32</code> int32/64 回退 AiCPU（慢 139×）；<code>cumsum</code> 回退 AiCPU（慢 185×）</td>
+            <td class="n"><span class="hi">203.5×</span><br><code>400²</code> 97.2×</td>
+            <td>30,000 步（<code>138.8K → 4.18M</code> 个高斯球）<strong>1h 43m</strong>，PSNR <strong>27.512 dB</strong>（高于原论文 27.41 dB）</td>
+          </tr>
+          <tr>
+            <td>Flash-QSA &amp;<br>Qwen3.8-Flash-Next</td>
+            <td>176.7B 真权重 MoE+GDN+QSA<br>8×910C <code>TP=8, EP=8</code></td>
+            <td><code>bool.scatter_</code> 回退 AiCPU（慢 1,933×）；64K 稠密 mask 超时；CANN 原生稀疏算子不支持 QSA 形状配置</td>
+            <td class="n"><span class="hi">3.41×</span> (<code>bs=8</code>)<br>52.3× (4K Pre)</td>
+            <td>11 个手写 Ascend C 核；<code>bs=8</code> Decode <code>56.34 → 16.54 ms</code>，<strong>136/136 逐 token 一致</strong> + 64K 捞针</td>
+          </tr>
+          <tr>
+            <td>256K Agentic RL</td>
+            <td>Qwen3.8-27B TIS+GRPO<br>64×910C · Docker 沙箱</td>
+            <td>共置 <code>NPUGraph</code> 卸载泄漏 <code>+18.7 GiB/cycle</code>；GDN 8×8 幂零精度误差；<code>fla</code> 48.1% 反向重算</td>
+            <td class="n"><span class="hi">2.82×</span> (256K)<br>Rollout 3.59×</td>
+            <td>64 卡 7.80M tok 256K RL：<code>0 MB</code> 显存漂移，<code>actor_train_vs_infer = 0.0</code> 逐比特一致</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details class="card" data-k="c-bugs">
+      <summary>
+        <span class="c-head">
+          <span class="c-tag">Migration &amp; Bug Fixes</span>
+          <span class="c-title">Agent 在 910C（CANN 8.5.1）上定位并修复的典型问题</span>
+          <span class="c-key">静默 AiCPU 回退最高造成 <strong>1,933×</strong> 退化<i class="sep">·</i>框架语义 bug 与 <code>NPUGraph</code> 卸载泄漏全部定位修复</span>
+        </span>
+        <span class="c-open"><span class="o">展开细节</span><span class="x">收起</span></span>
+      </summary>
+      <div class="c-body">
+        <ul>
+          <li><strong>静默 AiCPU 回退</strong>：QSA Indexer 中 <code>bool.scatter_</code> 回退 AiCPU 耗时 2,513.7 ms/层（改 <code>float32.scatter_</code> 降至 1.30 ms，<strong>1,933×</strong>）；3DGS 中 <code>torch.sort(int32/int64)</code> 耗时 172–196 ms（改 FP32 硬件 <code>Sort32</code> 为 1.24 ms，<strong>139×</strong>）；<code>at::cumsum(int32)</code> 耗时 9.25 ms（改 48 核 Ascend C 前缀和为 0.05 ms，<strong>185×</strong>）。</li>
+          <li><strong>框架语义 Bug</strong>：<code>torch._foreach_copy_</code> 在 NPU 上不递增 <code>Tensor._version</code>，导致权重 cast 缓存第 4 步发散；<code>torchair</code> 全图编译在 RoPE 反向产生 <code>maxdiff = 416</code>；共置 RL 卸载 <code>NPUGraph</code> 每轮泄漏 18.7 GiB（用 <code>untyped_storage().resize_(0)</code> 清零至 0 MB 漂移）。</li>
+          <li><strong>CANN 8.5.1 实测环境</strong>：免升级宿主机驱动（<code>25.2.t5</code>），经 <code>/proc/self/maps</code> 校验零回退。BF16 <code>4096³</code> Cube GEMM 实测 <strong>319.2 TF/s</strong>（84.9% 标称），256K GDN <code>3.88×</code>（N0 逐比特 0.0），3DGS 1K 墙钟 32.45 s，Qwen3.8-Flash-Next 4K Prefill <strong>6,151 tok/s</strong>，Flash-QSA 64K Prefill <strong>9.74 s</strong>。</li>
+        </ul>
+      </div>
+    </details>
+
+    <h3 id="zh-sec-3dgs"><span class="n">1.2</span>3DGS：用非常规自定义算子检验模型写 Ascend C 的能力</h3>
+
+    <p class="kp">3DGS 几乎不含标准矩阵乘，属于典型的非常规图形学算子（可微 Tile 光栅化、前缀和分桶、球谐投影、融合 SSIM），CANN 无现成实现，必须从零手写算子，适合直接检验模型写 Ascend C 算子的能力。</p>
+    <p>在 <strong>Mip-NeRF 360 <code>garden</code></strong>（<code>1297×840</code>，4,346 个 16×16 tile，初始 138,766 高斯，严格 FP32）上，纯 PyTorch NPU 基线单步耗时 <strong>5,716.15 ms</strong>（17.67 GB 显存）。Neon 用 24 轮迭代从零手写整套 Ascend C++ 算子，把单步压到 <strong>28.10 ms</strong>（<strong>203.46×</strong>）：</p>
+    <ul>
+      <li><strong>向量化 SoA SIMD 预处理（R20a/b）</strong>：用硬件 <code>Gather</code> 完成 AoS→SoA 转换，64 宽 FP32 SIMD 并行计算投影、协方差与 0–3 阶球谐，前向 <code>2.95 → 0.68 ms</code>（<strong>4.32×</strong>），反向 <code>5.44 → 2.70 ms</code>（<strong>2.01×</strong>）。</li>
+      <li><strong>零散射连续 Binning（R21b）</strong>：910C 上 64B 随机 MTE3 散射耗时约 10.5 ms，而 <code>index_select</code> 随机 MTE2 gather + 连续 MTE3 突发可达 150+ GB/s（0.40 ms，快 26×）；结合 48 核两趟前缀和（0.05 ms 取代 9.25 ms AiCPU <code>cumsum</code>）与 FP32 硬件 <code>Sort32</code>，Binning 从 <code>11.03 → 4.76 ms</code>。</li>
+      <li><strong>Tight-Conic AABB 剪枝 + 192 KB UB 光栅化（R16–R24b）</strong>：每个 16×16 tile 常驻 192 KB UB，按 <code>dx = √(2.004·ln(255·op)·c₀₀)</code> 收紧外接盒，在保持精确 FP32 一致的前提下于 iter 0 减少 <strong>27.0%</strong>、中后期减少 <strong>45%–60%</strong> 无效 tile-高斯对；配合 <code>STRIP_W=384</code> 消除 <code>PIPE_ALL</code> 的融合 SSIM 与 6 张量融合 <code>adam_step6</code>（L2 驻留达 <strong>2,576 GB/s</strong>）。</li>
+    </ul>
+    <p>单张 910C 上完成 <strong>30,000 步</strong>训练（最终 <strong>4,178,450 个高斯球</strong>）耗时 <strong>1 小时 43 分</strong>，测试集 <strong>PSNR 27.512 dB / SSIM 0.8685</strong>（SIGGRAPH'23 原论文为 27.41 dB / 0.868），418 万个高斯球渲染 <strong>11.92 FPS</strong>。</p>
+
+    <h3 id="zh-sec-flashqsa"><span class="n">1.3</span>Case Study &amp; Tutorial：从零写出 Flash-QSA-Ascend（64K 稀疏注意力）</h3>
+
+    <p class="kp">当 CANN 原生稀疏算子均不支持 QSA 的头数与分块规格时，Agent 在零联网环境下直接手写 1,021 行纯 Ascend C++，实现 <code>cos_sim = 1.000000</code>；其中自定义 <code>indexer</code>（1,347.1 GB/s，达 106% 实测 STREAM）与 64K Decode <code>bs=8</code>（FlashQSA-Cube 单层约 0.07 ms、纯 AIV 核 0.076 ms，受核启动与串行归约下限约束）均已接近 910C 硬件极限。</p>
+    <p><strong>背景与卡点</strong>：Qwen3.8-Flash-Next 的 12 层 Query-Sparse Attention（QSA）在 64K 上下文下将 KV 历史压缩为 16,384 个 4-token 块，每个 Query 仅选 <strong>Top-512 块（≤ 2,048 tokens，占 64K 的 3.1%）</strong>，8 卡 TP8 下的形状与分块参数为 <code>Hq=3, Hkv=1, D=256, block_size=4, topk=512</code>。在 H200 上，sglang 上游用几十行 Triton gather 接现成 FA3 varlen 即可运行；而在 910C 上，测试 CANN 全部 4 个原生稀疏算子（<code>npu_nsa_select_attention_infer</code>、<code>mlp_sparse_flash_attention</code> 等）均报错不支持该形状和 <code>block_size=4</code>；退回稠密 <code>[B, 1, 64K, 64K]</code> bool mask 则单次调用占用 4.0 GB，直接触发 <code>AICORE_TIMEOUT (507014, &gt;40 GiB)</code>。</p>
+
+    <figure class="fig" id="zh-fig-flashqsa-arch">
+      <div class="frame" style="padding:12px">
+        <img src="flashqsa_arch_en.svg" alt="FlashQSA on Ascend 910C Microarchitecture (English)" style="display:block;width:100%;height:auto;border-radius:6px">
+      </div>
+      <figcaption><b>图 2 · Flash-QSA-Ascend 微架构总览</b>（源自 <code>ascend 分支 docs/en/flashqsa_arch_en.svg</code>）：(A) 单 AIV 核 192 KB UB 静态 32B 对齐布局（总占 ~125 KB，3-Head 共享 K/V）；(B) 64K 稀疏 Gather 跳过 96.9% HBM；(C) v1 频繁 <code>PIPE_ALL</code> 停顿 vs v3 单次批量 <code>HardEvent::V_S</code> 流水线；(D) 48 AIV 核 Split-K FlashDecoding + 3 核 Log-Sum-Exp 归约。</figcaption>
+    </figure>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>Flash-QSA 实测负载（Ascend 910C, BF16）</th>
+            <th class="n">R4 稠密 FIA 基线</th>
+            <th class="n">Flash-QSA-Ascend</th>
+            <th class="n">收益</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>单层 64K Full Prefill (<code>L=65,536</code>)</td>
+            <td class="n">TIMEOUT (&gt;40 GiB)</td>
+            <td class="n"><strong>212.7 ms</strong> (1.52 GiB)</td>
+            <td class="n"><span class="hi">跑通 · 显存 &gt;26×↓</span></td>
+          </tr>
+          <tr>
+            <td>单层 64K Decode <code>B=1</code> / <code>B=8</code> / <code>B=16</code> / <code>B=32</code></td>
+            <td class="n">1.79 / — / 6.41 / 12.52 ms</td>
+            <td class="n"><strong>0.0394</strong> / <strong>0.076</strong> (核) / <strong>1.27</strong> / <strong>2.33 ms</strong></td>
+            <td class="n"><span class="hi">5.05× – 5.36× · <code>B=8</code> 接近硬件极限</span></td>
+          </tr>
+          <tr>
+            <td>自定义 <code>indexer_relu_sum_mask</code> 带宽</td>
+            <td class="n">PyTorch Eager (1.07 GB 缓冲)</td>
+            <td class="n"><strong>1,347.1 GB/s</strong></td>
+            <td class="n"><span class="hi">7.5×–9.2× · 84.2% 标称 / 106% STREAM（达硬件极限）</span></td>
+          </tr>
+          <tr>
+            <td>8 卡 48 层 360 GB 真权重 64K（叠 R4）</td>
+            <td class="n">Pre 15.72 s / Dec 131.5 ms</td>
+            <td class="n"><strong>Pre 9.74 s / Dec 39.6 ms</strong></td>
+            <td class="n"><span class="hi">Pre +1.61× / Dec +3.32×</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Tutorial：在 910C 上编写并接入一个 <code>torch_npu</code> Ascend C 算子（以 Flash-QSA 为例）</strong></p>
+    <p>在 910C 上开发自定义算子，主要难点集中在构建链配置与 192 KB UB 同步。结合 Flash-QSA 的 3 个源文件（共 1,021 行），流程分为四步：</p>
+
+    <ol class="proto">
+      <li><div><strong>第 1 步 · 用 <code>ascendc_library()</code> 一键接入 CANN 8.5 编译链</strong>：直接 <code>include(ascendc.cmake)</code> + <code>ascendc_library(... STATIC)</code> 自动编译 <code>__aicore__</code> 核并生成宿主机启动桩，再链接进 <code>SHARED</code> 动态库（CANN 8.5.1 需显式传 <code>-DCMAKE_BUILD_TYPE=Release</code>，并过滤 <code>torch.utils.cmake_prefix_path</code> 首行杂输出）。</div></li>
+      <li><div><strong>第 2 步 · 静态 32B 对齐 UB 编排，严守 ≤ 160 KB 水位</strong>：每个 AIV 核只有 192 KB Unified Buffer，避免动态队列碎片化。用单个 <code>TBuf&lt;VECCALC&gt;</code> 配合 32B 对齐的 <code>UbAlloc</code> 静态切分：Flash-QSA 将 <code>Q/O FP32</code> (12 KB) + <code>K/V BF16</code> (32 KB, <code>TILE_BLK=8</code>=32 tok) + <code>K/V FP32</code> (64 KB) + Online Softmax (17 KB) 全部压进 <strong>~125 KB</strong>，零 HBM spill，并让 <code>Hq=3</code> 共享同一块 KV 实现 <strong>3× HBM 带宽复用</strong>。</div></li>
+      <li><div><strong>第 3 步 · 消灭 <code>PIPE_ALL</code>，按负载分流 AIV vs Cube</strong>：交错发射 3 个头的 <code>Mul/Axpy</code> 隐藏向量流水延迟，整块 32 token 仅在归约后发<strong>一次</strong> <code>HardEvent::V_S</code> 同步再标量读 UB；<code>B*S &lt; 24</code> 时自动走 48 核 Split-K + log-sum-exp reduce；而大 <code>S</code> Prefill（或大批量 Decode 的 FlashQSA-Cube）用 UB 零拷贝 gather 喂给 376 TFLOPS Cube FIA。</div></li>
+      <li><div><strong>第 4 步 · <code>TORCH_LIBRARY(..., PrivateUse1)</code> 注册 + <code>stream(true)</code> 刷队列 + 三层验证</strong>：在 <code>torch_bridge.cpp</code> 中通过 <code>c10_npu::getCurrentNPUStream().stream(true)</code> 同步刷新异步任务队列，注册到 <code>PrivateUse1</code> 后直接 <code>torch.ops.load_library(...)</code> 调用；先过 8 组 Golden FP32 单测（<code>cos_sim = 1.000000</code>），再接全模型 64K 大海捞针（<code>L=65,493</code> 精确召回密钥 <code>NEBULA7941</code>）。</div></li>
+    </ol>
+
+    <details class="tg" data-k="tg-qsa">
+      <summary>查看 Flash-QSA-Ascend 核心模板代码（<code>CMakeLists.txt</code> + <code>UbAlloc</code>/零 <code>PIPE_ALL</code> 核 + Python 调用）</summary>
+      <div class="tg-body">
+        <div class="code">
+          <div class="code-bar">1 · ascendc_ext/flash_qsa/CMakeLists.txt（CANN 8.5.1 编译链）</div>
+          <pre><code>set(SOC_VERSION "Ascend910_9382" CACHE STRING "")
+set(RUN_MODE "npu" CACHE STRING "")
+include(${ASCEND_CANN_PACKAGE_PATH}/tools/tikcpp/ascendc_kernel_cmake/ascendc.cmake)
+
+<span class="cm"># 自动编译 __global__ __aicore__ 核并生成宿主机 launch 桩</span>
+ascendc_library(flashqsa_kernels STATIC flash_qsa_kernel.cpp)
+
+add_library(flashqsa_cann SHARED torch_bridge.cpp)
+target_link_libraries(flashqsa_cann PRIVATE flashqsa_kernels ${TORCH_LIBRARIES} torch_npu ascendcl)</code></pre>
+        </div>
+        <div class="code">
+          <div class="code-bar">2 · flash_qsa_kernel.cpp（32B 对齐 UB 静态池 + 零 PIPE_ALL 批量 V_S 同步）</div>
+          <pre><code>template &lt;typename T&gt;
+__aicore__ inline AscendC::LocalTensor&lt;T&gt; UbAlloc(
+    AscendC::TBuf&lt;AscendC::TPosition::VECCALC&gt;&amp; buf, uint32_t n, uint32_t&amp; off) {
+    auto t = buf.GetWithOffset&lt;T&gt;(n, off);
+    off += ((n * static_cast&lt;uint32_t&gt;(sizeof(T)) + 31u) / 32u) * 32u;
+    return t;
+}
+
+<span class="cm">// 32-token tile 内全部 Hq=3 头做完 Mul + WholeReduceSum，仅发一次 HardEvent::V_S</span>
+AscendC::SetFlag&lt;AscendC::HardEvent::V_S&gt;(EVENT_ID0);
+AscendC::WaitFlag&lt;AscendC::HardEvent::V_S&gt;(EVENT_ID0);
+<span class="cm">// 随后把 32 个 score + (m_old - m_new) 拼成 stride=40，一次向量 AscendC::Exp 搞定</span></code></pre>
+        </div>
+        <div class="code">
+          <div class="code-bar">3 · 编译与 Python 调用（torch_bridge.cpp 经 PrivateUse1 注册）</div>
+          <pre><code><span class="cm"># 编译（~15 秒产出 libflashqsa_cann.so）</span>
+source /usr/local/Ascend/ascend-toolkit/set_env.sh
+cd ascendc_ext/flash_qsa &amp;&amp; cmake -B build -S . -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build -j16
+
+<span class="cm"># Python 中直接调用并支持 NPUGraph 捕获</span>
+import torch, torch_npu
+torch.ops.load_library("ascendc_ext/flash_qsa/build/libflashqsa_cann.so")
+out = torch.ops.flashqsa_cann.sparse_attn_fwd(q, k, v, top_blocks, q_pos, 4, scale)</code></pre>
+        </div>
+      </div>
+    </details>
+
+    <h2 id="zh-sec-compare">2. 模型在 H200 和 910C 上的 MFU / MBU 与峰值对比</h2>
+
+    <p>只看加速比会把“修复 NPU 基线回退”和“逼近硬件极限”混在一起。要对比 Agent 在 GPU 和 NPU 上的真实优化能力，需要剥离芯片规格差异，统一按 <strong>MFU（算力受限）</strong>、<strong>MBU（访存受限）</strong> 以及 <strong>相对单卡实测上限的占比（SOL%）</strong> 衡量。</p>
+
+    <h3 id="zh-sec-ceilings"><span class="n">2.1</span>双平台单卡实测硬件上限</h3>
+    <p>我们在 <strong>1×H200</strong>（143 GB，700 W TDP，Torch 2.9.1 + CUDA 12.8）与 <strong>1×Ascend 910C</strong>（64 GB 单 die，<code>Ascend910_9382</code>，CANN 8.5.1）上分别测量单卡实际可达的算力与带宽上限：</p>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>单卡微基准项</th>
+            <th class="n">H200 实测（占纸面峰值）</th>
+            <th class="n">910C 单 die 实测（占纸面峰值）</th>
+            <th class="n">硬件实测比</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>BF16 稠密 GEMM (<code>4096³ / 8192³</code>)</td>
+            <td class="n"><strong>730.6 / 680.3 TF/s</strong> (73.8% / 68.8% of 989.5)</td>
+            <td class="n"><strong>319.2 / 294.8 TF/s</strong> (84.9% / 78.4% of 376)</td>
+            <td class="n"><strong>2.3×</strong></td>
+          </tr>
+          <tr>
+            <td>BF16 GEMM（LLM/VLM 实际形状）</td>
+            <td class="n"><strong>615.1 – 677.4 TF/s</strong> (62.2%–68.5%)</td>
+            <td class="n">均 <strong>~283 TF/s</strong>，前向峰值 321 TF/s (75.3%)</td>
+            <td class="n"><strong>~2.3×</strong></td>
+          </tr>
+          <tr>
+            <td>HBM STREAM Copy / Triad</td>
+            <td class="n"><strong>4,292 / 4,371 GB/s</strong> (89.4% / 91.1% of 4,800)</td>
+            <td class="n"><strong>1,269.5 / 1,194.1 GB/s</strong> (79.3% / 74.6% of 1,600)</td>
+            <td class="n"><strong>3.4×–3.7×</strong></td>
+          </tr>
+          <tr>
+            <td>BF16 算存比拐点 (Ridge Point)</td>
+            <td class="n">标称 206 · 实测 ~158 FLOP/B</td>
+            <td class="n">标称 235 · 实测 <strong>242–252 FLOP/B</strong></td>
+            <td class="n">910C 更偏带宽敏感</td>
+          </tr>
+          <tr>
+            <td>FP32 非矩阵乘矢量峰值</td>
+            <td class="n"><strong>51.1 TF/s</strong> GEMM / 45.2 FMA (of 67.0)</td>
+            <td class="n"><strong>11.06 TF/s</strong> (48 AIV 核，Ridge 8.71 FLOP/B)</td>
+            <td class="n"><span class="hi">6.06×</span> (标称)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="zh-sec-mfu-mbu"><span class="n">2.2</span>MFU、MBU 与 3DGS 峰值对照（统一用 Gemini 4 Neon）</h3>
+
+    <p class="kp">按各自物理 Roofline 归一化，在标准密集训练（NanoChat 严格 BF16）上，Neon 在 910C 上已经做到 92.6%，几乎追平 H200 的 93.7%；但在超稀疏多卡推理和纯 FP32 3DGS 上，受 64 GB 显存墙（需 <code>TP=8, EP=8</code>）与硬件规格差异影响，落差依然明显。</p>
+    <p>为避免 <code>nanochat</code> 原生 <code>estimate_flops()</code> 重复计入因果掩码外注意力导致的口径偏差，下表对 NanoChat 同时给出<strong>纯矩阵乘 Strict MFU</strong>（仅 <code>6·N_matmul</code>）与<strong>统一含精确因果滑窗注意力 MFU</strong>（<code>w=512</code>）；对 Qwen3.8-Flash-Next 推理按实测 STREAM 带宽同时报告标称 MBU 与 STREAM MBU。</p>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>代表任务</th>
+            <th>主指标</th>
+            <th>H200 (GPU · Neon 10h)</th>
+            <th>Ascend 910C (NPU · Neon 10h)</th>
+            <th>物理 Roofline / 峰值对照</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>NanoChat D24</strong><br>严格 BF16 预训练</td>
+            <td>MFU</td>
+            <td>2 卡 · <code>1.172×</code> (<code>1.2248→1.0448 s</code>)<br>Strict: <code>47.36% →</code> <strong>55.52%</strong><br>统一含 attn: <code>50.19% →</code> <strong>58.84%</strong></td>
+            <td>8 卡 · <code>2.176×</code> (<code>7,448→3,422 ms</code>)<br>Strict: <code>20.49% →</code> <strong>44.60%</strong><br>统一含 attn: <code>21.72% →</code> <strong>47.27%</strong></td>
+            <td><span class="hi">GPU 93.7% vs NPU 92.6%</span><br>几乎持平；裸 MFU 差 11 pp 主要源于 910C 算存比更高与闭源 Cube/FA 下限</td>
+          </tr>
+          <tr>
+            <td><strong>LLaVA-1.5-7B</strong><br>多模态 BF16 SFT</td>
+            <td>MFU</td>
+            <td>2 卡 · <code>3.12×</code><br><code>20.2% →</code> <strong>63.0%</strong></td>
+            <td>8 卡 <code>mix665k</code> · <code>4.20×</code><br><code>11.3% →</code> <strong>47.39%</strong></td>
+            <td>GPU 达真实形状上限 <strong>~95% SOL%</strong>；910C（含 8 卡 FSDP 通信）达 <strong>~78%–82%</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Qwen3.8-Flash-Next</strong><br><code>bs=8, 8K/1024</code></td>
+            <td>Decode MBU<br>Prefill MFU</td>
+            <td>4 卡 <code>TP=4, EP=4</code>（sglang）：<br>MBU <code>23.4% →</code> <strong>41.9%</strong> (R28 <strong>50.1%</strong>)<br>STREAM <strong>46.0%</strong> (R28 55.0%) · Pre <strong>12.5%</strong></td>
+            <td>8 卡 <code>TP=8, EP=8</code>（11 核 Ascend C）：<br>MBU <code>6.62% →</code> <strong>22.25%</strong> (<code>3.41×</code>)<br>STREAM <strong>28.1%</strong> · Pre <strong>4.40%</strong></td>
+            <td>STREAM MBU 差 <strong>1.6–1.9×</strong>，主因是 <strong>64 GB 显存墙迫使 <code>TP=8, EP=8</code></strong>：MoE 算子本身已达 <strong>79% STREAM</strong>，96 次 HCCL + 核气泡占去 37%</td>
+          </tr>
+          <tr>
+            <td><strong>3DGS (FP32)</strong><br>全规模 30K 步</td>
+            <td>FP32 矢量<br>&amp; 带宽峰值</td>
+            <td>1 卡 <code>truck</code> (2.03M G, 979×546)：<br><code>307.5 → 72.7 s</code> (<code>4.23×</code>)<br>FP32 <strong>16.4%</strong> · 带宽 <strong>~39%</strong></td>
+            <td>1 卡 <code>garden</code> (<strong>4.18M G</strong>, 1297×840)：<br>单步 <strong>28.10 ms</strong> (<code>203.5×</code>)，30K <strong>1h 43m</strong><br>FP32 <strong>3.88%</strong> (光栅化 5.3%–6.5%)</td>
+            <td>910C 光栅化 AI 高达 40–60 FLOP/B，属 <strong>Vector-Pipe 算力受限</strong>（非带宽）；芯片 FP32 峰值本身差 <strong>6.06×</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="fig" id="zh-fig-roofline">
+      <div class="frame">
+        <div class="panel-kicker">Deep Dive · 实测上限占比与耗时拆解</div>
+        <div class="panel-title">左：NanoChat 严格 BF16 实测上限占比（H200 vs 910C）　｜　右：Qwen3.8-Flash-Next 8×910C Decode 16.54 ms 逐项拆解</div>
+        <div class="hero-grid" style="margin-top:12px">
+          <div class="hero-panel">
+            <div class="legend-row">
+              <span><i class="sw sw-gpu"></i>H200 Neon</span>
+              <span><i class="sw sw-npu"></i>910C Neon (10 核 Ascend C)</span>
+              <span><i class="sw sw-glm"></i>910C GLM-5.4 (纯 PyTorch)</span>
+            </div>
+            <div id="zh-chart-sol" class="svg-wrap"></div>
+          </div>
+          <div class="hero-panel">
+            <div class="legend-row">
+              <span><i class="sw sw-npu"></i>核心算子 (MoE/HC/GDN/QSA)</span>
+              <span><i class="sw sw-gpu"></i>96× HCCL 同步硬延迟</span>
+              <span><i class="sw sw-glm"></i>路由/PLE/LM Head + 发射气泡</span>
+            </div>
+            <div id="zh-chart-break" class="svg-wrap"></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>图 3</b> 左：NanoChat 严格 BF16 同题 10h 对比——910C Neon 的物理 Roofline 饱和度（92.6%）与 H200（93.7%）几乎持平，而手写 Ascend C 在 910C 上拉开 +8.52 pp Strict MFU；右：Qwen3.8-Flash-Next 176.7B 因 64 GB 显存墙采用 <code>TP=8, EP=8</code>，每步 16.54 ms 中物理纯 HBM 下限仅 4.64 ms，96 次 HCCL 与 ~1,200 个发射气泡合计占去 37%。</figcaption>
+    </figure>
+
+    <h3 id="zh-sec-gap"><span class="n">2.3</span>轨迹分析：模型在 GPU 和 NPU 上优化行为的差异，以及还差在哪？</h3>
+
+    <p>对比 H200（NanoChat 25 轮、Qwen3.8-Flash-Next 28 轮、3DGS）与 910C（13 份完整 Trace）的逐轮优化轨迹，Agent 在两类硬件上的差距主要来自以下四类系统与硬件因素：</p>
+
+    <details class="card" data-k="c-gap1" open>
+      <summary>
+        <span class="c-head">
+          <span class="c-tag">Gap 1 · 中层 DSL 成熟度与模型先验</span>
+          <span class="c-title">中层 DSL 工具链与模型先验仍弱于 CUDA/Triton，突破框架上限往往要手写 Ascend C++</span>
+          <span class="c-key">NanoChat 10h 实证：纯 PyTorch 的 GLM-5.4 止步 <strong>36.08%</strong>，手写 10 核 Ascend C 的 Neon 达 <strong>44.60% (+8.52 pp)</strong></span>
+        </span>
+        <span class="c-open"><span class="o">展开细节</span><span class="x">收起</span></span>
+      </summary>
+      <div class="c-body">
+        <p>在 H200 上，<code>PyTorch → torch.compile → Triton → CUTLASS/CUDA</code> 生态非常成熟，且大模型在预训练阶段见过海量 Triton 与 <code>torch.compile</code> 代码，中等能力模型也能依靠几十行 Triton 拿到大部分融合收益。</p>
+        <p>在 910C 上，虽然社区已经有 <strong>TileLang-Ascend</strong> 和 <strong>Triton-Ascend</strong> 等中层 DSL，但目前两方面仍有差距：一是默认集群环境常未预装且在复杂反向图/非规则访存上的生态覆盖度不及 CUDA Triton（例如当前环境中 <code>torchair</code> 在反向图上存在 RoPE 梯度错误，编译核带宽约 0.62–1.27 TB/s）；二是主流模型对 TileLang-Ascend / Triton-Ascend 的预训练语料极少，在缺乏对应 Skill 时很难稳定写出高效核。因此本次实测中要突破框架上限，Agent 往往需要直接手写 Ascend C++，手动管理 192 KB UB 分配、32B 对齐和 <code>HardEvent</code> 同步。这放大了模型之间的差距——Neon 写出了 10 个双缓冲核（NanoChat <code>+8.52 pp</code> MFU，Flash-QSA 1,021 行），而停留在框架层的 GLM-5.4 止步 36.08% MFU。后续随着 TileLang-Ascend 等 DSL 成熟并配齐对应 Skill，这一差距有望进一步缩小。</p>
+      </div>
+    </details>
+
+    <details class="card" data-k="c-gap2">
+      <summary>
+        <span class="c-head">
+          <span class="c-tag">Gap 2 · 算子库开放度</span>
+          <span class="c-title">闭源基础库边界：H200 支持 SM90 CUTLASS EVT 融合进 GEMM Epilogue，910C 只能核外拼接</span>
+          <span class="c-key">NanoChat G1 R25：Neon 在 H200 用 CUTLASS EVT 消除中间张量 <code>y2</code>，每步少搬 <strong>19.3 GB</strong> HBM3e</span>
+        </span>
+        <span class="c-open"><span class="o">展开细节</span><span class="x">收起</span></span>
+      </summary>
+      <div class="c-body">
+        <p>在 H200 NanoChat BF16 第 25 轮，Neon 利用无权重 RMSNorm 的线性性，通过 <strong>SM90 CUTLASS EVT</strong> 将 <code>o_proj + residual + rstd</code> 规约以及 <code>c_fc + relu²</code> 的 scale-fold 融合进 GEMM epilogue，完全消除了前反向里的中间激活 <code>y2</code>，将 MFU 推至 <strong>58.84%（93.7% SOL%）</strong>。</p>
+        <p>在 910C 上，24 核 Cube <code>MatMulV2</code> 与 FIA 为闭源算子，不支持自定义 epilogue，融合通信算子 <code>MC2</code> 在当前环境亦不可用（<code>EZ1001</code>）。即使 Neon 写出 10 个 80%–90% 带宽利用率的 AIV 融合核，仍无法消除这约 <code>638 GB</code> 的 HBM 读写（约 473 ms 物理下限）。</p>
+      </div>
+    </details>
+
+    <details class="card" data-k="c-gap3">
+      <summary>
+        <span class="c-head">
+          <span class="c-tag">Gap 3 · 多卡物理硬件限制</span>
+          <span class="c-title">Qwen3.8-Flash-Next 的 STREAM MBU（28% vs 46%）与 Prefill MFU（4.4% vs 12.5%）差距的五项硬件原因</span>
+          <span class="c-key">910C MoE 算子已达 <strong>79% STREAM</strong>，差距主因是 <strong>64 GB 显存墙迫使 <code>TP=8, EP=8</code></strong>、HCCS 互联、小矩阵算存比与 Cube/Vector 分离</span>
+        </span>
+        <span class="c-open"><span class="o">展开细节</span><span class="x">收起</span></span>
+      </summary>
+      <div class="c-body">
+        <p>拆解 Qwen3.8-Flash-Next 176.7B 在 8×910C 与 4×H200 上的耗时后，STREAM MBU（28.1% vs 46.0%–55.0%）与 Prefill MFU（4.4% vs 12.5%）的差距主要由 <strong>5 项物理硬件差异</strong>决定：</p>
+        <ol>
+          <li><strong>64 GB 显存墙迫使 <code>TP=8, EP=8</code>（相对 H200 <code>TP=4, EP=4</code> 卡数翻倍）</strong>：360 GB 权重在 H200（141 GB）上 4 卡可装下，在 910C（64 GB）上需要 8 卡。卡数翻倍后，总带宽分母翻倍，但 96 次串行 <code>all_reduce</code> 与约 1,200 次核发射的固定延迟并未减半，同时复制态权重（96 层 Hyper-Connections、QSA KV 头）读写量翻倍。</li>
+          <li><strong>卡间互联延迟（HCCS vs NVLink 4.0）</strong>：8×910C 每 token 串行执行 <strong>96 次 8 卡 HCCL <code>all_reduce</code></strong>，耗时 <strong>3.2–3.5 ms</strong>（单次约 35 µs）；4×H200 卡数减半且具备全互联 NVLink（900 GB/s/卡）与 NVLS 硬件多播，同步延迟明显更低。</li>
+          <li><strong>高算存比拐点叠加细粒度 MoE 切分</strong>：910C 实测 BF16 算存比拐点为 <strong>242–252 FLOP/B</strong>（H200 约 158），需要更大的单核矩阵块才能打满算力。Qwen3.8-Flash-Next 为 512 专家选 10（<code>moe_intermediate_size=640</code>），Prefill 即使以 <code>chunk=2048 × bs=8 = 16,384</code> token 输入，单专家平均 <code>M_e</code> 也仅约 320；TP8/EP8 切分后 <code>shared_expert</code> 维度仅 <code>80</code>、GDN 仅 2 K-head/卡，小矩阵填充损耗明显高于 H200。</li>
+          <li><strong>Cube / Vector 物理分离与片上搬运</strong>：H200 的 Tensor Core 与 CUDA Core 共享 SM 寄存器与 L1/SMEM；910C 的 24 个 AIC（Cube）与 48 个 AIV（Vector）物理分离，中间结果需经 L2/HBM 往返搬入 192 KB UB。在 36 层 GDN + 96 层 HC + 12 层 QSA 这类高频小 GEMM 与逐元素交替的结构上，AIC↔AIV 数据往返直接拉低 Prefill MFU。</li>
+          <li><strong>显存余量限制 Prefill chunk 大小（<code>2048</code> vs H200 <code>8192</code>）</strong>：8×910C 载入权重后仅余约 14.5 GiB，Prefill 只能设为 <code>chunk=2048</code>（H200 为 <code>8192</code>），单次分组 GEMM 规模缩小为 1/4。</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="card" data-k="c-gap4">
+      <summary>
+        <span class="c-head">
+          <span class="c-tag">Gap 4 · 诊断开销与硬件定位</span>
+          <span class="c-title">静默回退排查开销与 FP32 矢量峰值差异（6.06×）</span>
+          <span class="c-key">NPU 前期轮次有相当比例用于排查 AiCPU 回退与语义差异；3DGS 上 910C FP32 矢量峰值仅 <strong>11.06 TF/s</strong> vs H200 <strong>67 TF/s</strong></span>
+        </span>
+        <span class="c-open"><span class="o">展开细节</span><span class="x">收起</span></span>
+      </summary>
+      <div class="c-body">
+        <p><strong>诊断与工具链开销</strong>：GPU 上 <code>nsys/ncu</code> 可直接定位 warp stall 与 bank conflict；NPU 上高频出现不报错的静默回退（<code>bool.scatter_</code>、<code>int32 sort/cumsum</code>、4D mask）及粗粒度 <code>AICORE_TIMEOUT</code>，Agent 需要消耗更多前期轮次定位问题。</p>
+        <p><strong>FP32 硬件规格差异</strong>：3DGS 在 910C 上经 R22 去原子实验证实为 <strong>Vector-Pipe FP32 算力受限</strong>（AI 40–60 FLOP/B，远高于 8.71 拐点）。910C 48 AIV 核的 FP32 峰值仅 11.06 TF/s，而 H200 为 67.0 TF/s（差 6.06×），这决定了两者的绝对耗时差距。</p>
+      </div>
+    </details>
+
+    <h2 id="zh-sec-skill">3. RBA 已集成 910C 专属 Skill：让更多模型都能完成昇腾编译与深度优化</h2>
+
+    <p class="kp">将 910C 真机验证的构建链、UB 同步规范与回退排错经验整理成按需加载的参考卡后，不同模型都能快速上手昇腾算子编译与系统调优，而不必从零试错。</p>
+    <p>我们在 ResearchBoost Agent 中加入了面向昇腾 910C 的渐进式技能包 <strong><code>skills/ascend-opt/</code></strong>（已合入 <a href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/pull/17" target="_blank" rel="noopener">PR #17</a>），其中核心入口 <code>ascend-910c-playbook</code> 包含 1 份 34 行路由总纲（<code>SKILL.md</code>）和 6 张按需读取的参考卡；启动时仅加载 1 行 metadata，Agent 先 Profile 定位热点再只读取对应卡片，避免过多占用上下文：</p>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>参考卡</th>
+            <th>触发场景</th>
+            <th>核心真机经验</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01-ascendc-build-and-bridge</code></td>
+            <td>手写自定义 Ascend C 核</td>
+            <td>CANN 8.5 <code>ascendc_library()</code> 最小 CMake 模板、<code>TORCH_LIBRARY(PrivateUse1)</code> 与 <code>stream(true)</code> 刷队列</td>
+          </tr>
+          <tr>
+            <td><code>02-ub-tiling-and-sync</code></td>
+            <td>设计 UB 分块与 Split-K</td>
+            <td>192 KB UB 32B 对齐 <code>UbAlloc</code>、消灭 <code>PIPE_ALL</code> 改单次批量 <code>HardEvent::V_S</code>、48 核 Split-K、AIV vs Cube 分流</td>
+          </tr>
+          <tr>
+            <td><code>03-aicpu-fallbacks-and-cann-pitfalls</code></td>
+            <td>10×–1000× 异常慢或数值错</td>
+            <td><code>bool.scatter_</code> / <code>int32 sort</code> / <code>cumsum</code> AiCPU 回退清单、<code>_foreach_copy_ _version</code> 与 <code>torchair</code> 反向问题修复</td>
+          </tr>
+          <tr>
+            <td><code>04-npugraph-and-comm</code></td>
+            <td>Decode 发射瓶颈与多卡同步</td>
+            <td>48L <code>NPUGraph</code>/<code>ACLGraph</code>（含 HCCL 捕获）、<code>resize_(0)</code> 清卸载泄漏、<code>HCCL_OP_EXPANSION_MODE=AIV</code></td>
+          </tr>
+          <tr>
+            <td><code>05-training-fsdp-and-varlen-fa</code></td>
+            <td>VLM/LLM 多卡训练</td>
+            <td>修 HF 4D mask 静默禁用 FA、TND 变长打包、FSDP <code>no_sync</code> 与跨卡 token 均衡</td>
+          </tr>
+          <tr>
+            <td><code>06-verification-and-mfu</code></td>
+            <td>诚实效率核算与防作弊验证</td>
+            <td>剔除查表 embedding 的精确 MFU、Golden FP32 校验、RL Token-Forcing 与 64K 捞针</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="zh-sec-glm54"><span class="n">3.1</span>多模型实证：以 GLM-5.4 在 4 条赛道上的 10h 真机表现为例</h3>
+
+    <p>以 <strong>GLM-5.4</strong> 为例：在未提供 Skill 时，它在 NanoChat 第 5 轮因环境中找不到旧资料假设的编译配置而放弃了自定义 Ascend C 算子；接入 <code>ascend-opt</code> Skill 后，GLM-5.4 在 20 分钟内就一次编通自定义 Ascend C <code>.so</code>，并在严格隔离的 <strong>4 个 10 小时 <code>/goal</code> 任务</strong>上全部完成真机验证（LLaVA 达 <strong>6.84× / 59.25% MFU</strong>）：</p>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>赛道（10h 隔离实测）</th>
+            <th>GLM-5.4 实测结果</th>
+            <th class="n">加速比</th>
+            <th>硬件利用率与校验</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>LLaVA-1.5-7B</strong><br>8×910C · CANN 8.5.1</td>
+            <td><code>18,770 → 2,744.1 ms</code>（<code>46.60 samp/s</code>，零激活重算，<code>54.89 GiB</code>）</td>
+            <td class="n"><span class="hi">6.84×</span></td>
+            <td><strong>59.25%</strong> 诚实 BF16 MFU（设备忙碌率 <strong>99.4%</strong>，未重叠通信仅 27.9 ms，N1 PASS）</td>
+          </tr>
+          <tr>
+            <td><strong>NanoChat D24</strong><br>8×910C · 严格 BF16</td>
+            <td><code>7,448 → 4,230.4 ms</code>（<code>247.9K tok/s</code>，<code>38.15 GB</code>，双次复现差 0.03 ms）</td>
+            <td class="n"><span class="hi">1.76×</span></td>
+            <td><strong>36.08%</strong> Strict MFU（统一 <strong>38.24%</strong>，纯 PyTorch / <code>torchair</code> 方案，N1 PASS）</td>
+          </tr>
+          <tr>
+            <td><strong>Faster-3DGS</strong><br>1×910C · 严格 FP32 Ascend C</td>
+            <td>手写 13 个 Ascend C 核（6 核 binning + 前反向光栅化 + 融合 Adam）；<code>400×400</code> <code>429.9 → 15.43 ms</code>，<code>1297×840</code> <code>116.3 ms</code></td>
+            <td class="n"><span class="hi">27.8×</span></td>
+            <td>9/9 项精确校验全过（<strong>FP32 <code>cos=1.000000</code></strong>，<code>radii_diff=0</code>），3.5K 步 PSNR <strong>30.45 dB</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Flash-QSA 64K</strong><br>1–8×910C · 纯 AIV Ascend C</td>
+            <td>手写 "mode 21" 流水线核：64K 注意力阶段 <code>716.0 → 324.4 ms</code>；64K Decode 核 <code>B=8/16/32</code> 压至 <strong>0.076 / 0.103 / 0.190 ms</strong></td>
+            <td class="n"><span class="hi">2.20×</span></td>
+            <td>纯 AIV 注意力达 <strong>427.2 GB/s（33.5% STREAM）</strong>，<strong>72/72 PASS</strong>（<code>min cos=0.999991</code>），64K 大海捞针召回</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="aside">注：在 LLaVA-1.5-7B 上，GLM-5.4 在 10h 内连做 20 轮优化（LPT 跨卡均衡、去全量重算、<code>_NpuLinear</code> 消除 180 MB 权重拷贝、<code>_FlatViews</code> 消除 405 MB 梯度拼接、侧流通信与异步 H2D 预取），把 8×910C 设备忙碌率推到 <strong>99.4%</strong>、<strong>59.25% 诚实 MFU</strong>，几乎追平 2×H200 的 63.0% MFU；在 3DGS 与 Flash-QSA 上也均独立完成了纯手写 Ascend C 算子并全部通过真机数值校验。</p>
+
+    <h3 id="zh-sec-howto"><span class="n">3.2</span>NPU 用户现在就能用 RBA 优化自己的模型</h3>
+
+    <p>拉取 <code>ResearchBoost-Agent</code> 的 <code>ascend</code> 分支中的 <code>skills/ascend-opt/</code> 即可直接接入你的 Coding Agent，参考 <code>traces/01</code>–<code>13</code> 搭建冻结裁判闭环：</p>
+
+    <div class="code">
+      <div class="code-bar">Quick Start · 接入 RBA Ascend 910C Skill</div>
+      <pre><code><span class="cm"># 1. 克隆完整源码、Ascend C 算子、Skill 包与 13 份逐轮 Trace</span>
+git clone --branch ascend --single-branch \
+  https://github.com/DAGroup-PKU/ResearchBoost-Agent.git RBA-Ascend
+
+<span class="cm"># 2. 将渐进式 Skill 挂入你的 Agent 工作区（启动时仅加载 1 行 metadata）</span>
+cp -r RBA-Ascend/skills/ascend-opt /path/to/your-project/.claude/skills/
+
+<span class="cm"># 3. 固定 reference/ 与冻结 judge，启动 RBA 闭环（profile → 改动 → 校验精度与速度）</span></code></pre>
+    </div>
+
+    <a class="linkcard" href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend" target="_blank" rel="noopener">
+      <strong>探索全部脱敏源码、纯手写 Ascend C 算子与 13 份全量 Trace</strong>
+      <span>包含 LLaVA / NanoChat / 3DGS / Flash-QSA / Qwen3.8-Flash-Next / 64 卡 256K RL 全部补丁、失败尝试记录与验证脚本</span>
+      <span class="go">GitHub ↗</span>
+    </a>
+  </div>
+</div>
+
+<div class="ar-page L-en" lang="en">
+  <header class="ar-head" id="en-tldr">
+    <div class="ar-eyebrow">
+      <span class="ptags">
+        <span class="ptag lead">RBA-Ascend</span>
+        <span class="ptag">Ascend 910C vs H200</span>
+      </span>
+      Nov 29, 2026
+    </div>
+    <h1>CUDA's Moat Is Eroding: Benchmarking Agentic Infra Optimization on NPU vs. GPU</h1>
+    <p class="ar-standfirst">
+      GPU dominance has long rested on two pillars: silicon performance and the CUDA ecosystem. As coding agents get stronger at systems and kernel optimization, the CUDA ecosystem barrier is rapidly shrinking. Following the frozen-judge, long-horizon iteration setup of <a href="https://ai4ai-for-anything.github.io/blog/rsi-infra-bench/" target="_blank" rel="noopener">RSI-Infra Bench</a>, we equip models with <strong>Ascend 910C</strong> toolchains and the progressive <code>ascend-opt</code> skill. Our strongest agent (Gemini 4 Neon) already handles migration, silent-fallback bug fixes, and custom Ascend C kernel authoring end to end under a strict BF16/FP32 floor (zero quantization downgrade):
+    </p>
+    <ul class="tldr-list">
+      <li><strong>Multimodal &amp; Pretraining</strong>: LLaVA-1.5-7B <code>4.20×</code> (MFU <code>47.39%</code>); NanoChat D24 <code>2.18×</code> (10 hand-written Ascend C kernels, reaching <code>92.6%</code> of empirical physical ceiling, closely matching H200's <code>93.7%</code>).</li>
+      <li><strong>Non-Standard &amp; Custom Kernels</strong>: Full-scale 30K-iter 3DGS <code>203.5×</code> (4.18M Gaussians, PSNR <code>27.51 dB</code>); Flash-QSA 64K sparse attention &amp; Qwen3.8-Flash-Next 176.7B serving (<code>bs=8</code> decode <code>3.41×</code>, 4K prefill <code>52.3×</code>).</li>
+      <li><strong>Multi-Node RL</strong>: 64-NPU full-256K Agentic RL <code>2.82×</code> end-to-end (<code>3.59×</code> rollout, bitwise-exact across 7.80M tokens).</li>
+      <li><strong>Cross-Hardware Analysis &amp; Open Release</strong>: We compare H200 vs. 910C on the same tasks via MFU, STREAM MBU, and empirical ceilings, analyze trace-level gaps, and open-source all code and 13 traces in <a href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend" target="_blank" rel="noopener">ResearchBoost-Agent (<code>ascend</code> branch)</a>. ResearchBoost-Agent also ships the <code>ascend-opt</code> skill so NPU users can optimize their own models directly.</li>
+    </ul>
+    <div class="ar-cta">
+      <a class="cta cta-gh" href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="cta-t"><b>Code, Kernels &amp; 13 Full Traces</b><small>DAGroup-PKU/ResearchBoost-Agent · ascend</small></span>
+        <i class="cta-go">↗</i>
+      </a>
+      <a class="cta" href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/pull/17" target="_blank" rel="noopener">
+        <span class="cta-t"><b>Ascend 910C Optimization Skill</b><small>ResearchBoost-Agent PR #17 · ascend-opt</small></span>
+        <i class="cta-go">→</i>
+      </a>
+    </div>
+  </header>
+
+  <aside class="ar-toc" aria-label="Contents">
+    <h3>Contents</h3>
+    <ol>
+      <li><a href="#en-fig-hero">Overview Figure</a></li>
+      <li>
+        <a href="#en-sec-910c">1. Results on Ascend 910C</a>
+        <ul>
+          <li><a href="#en-sec-migrate">Bug Fixes, Then Speedups</a></li>
+          <li><a href="#en-sec-3dgs">3DGS: Custom Kernel Authoring</a></li>
+          <li><a href="#en-sec-flashqsa">Case Study｜Flash-QSA &amp; Tutorial</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#en-sec-compare">2. H200 vs. 910C: MFU, MBU &amp; Ceilings</a>
+        <ul>
+          <li><a href="#en-sec-ceilings">Single-Chip Empirical Ceilings</a></li>
+          <li><a href="#en-sec-mfu-mbu">MFU, MBU &amp; 3DGS Peaks</a></li>
+          <li><a href="#en-sec-gap">Trace Analysis: Where Gaps Remain</a></li>
+        </ul>
+      </li>
+      <li>
+        <a href="#en-sec-skill">3. Ascend 910C Skill in RBA</a>
+        <ul>
+          <li><a href="#en-sec-glm54">Example: GLM-5.4 Across 4 Tracks</a></li>
+          <li><a href="#en-sec-howto">Quick Start for NPU Users</a></li>
+        </ul>
+      </li>
+    </ol>
+  </aside>
+
+  <div class="ar-main">
+    <figure class="fig" id="en-fig-hero">
+      <div class="frame">
+        <div class="hero-grid">
+          <div class="hero-panel">
+            <div class="panel-kicker">Part A · 910C Migration Fixes → Speedup</div>
+            <div class="panel-title">End-to-End Speedups: Fallback Fixes to Ascend C</div>
+            <div class="panel-sub">Strict BF16 / FP32 floor (zero quantization); hover bars for root-cause fixes &amp; parity</div>
+            <div id="en-hero-left" class="svg-wrap"></div>
+          </div>
+          <div class="hero-panel">
+            <div class="panel-kicker">Part B · H200 vs. 910C Alignment</div>
+            <div class="panel-title">MFU, STREAM MBU &amp; % of Physical Ceiling</div>
+            <div class="panel-sub">Hollow = frozen ref, solid = verified final; right column shows % of empirical ceiling (SOL%)</div>
+            <div class="legend-row">
+              <span><i class="sw sw-gpu"></i>H200 (Neon 10h)</span>
+              <span><i class="sw sw-npu"></i>910C (Neon 10h)</span>
+              <span><i class="sw sw-glm"></i>910C (GLM-5.4 10h)</span>
+            </div>
+            <div id="en-hero-right" class="svg-wrap"></div>
+          </div>
+        </div>
+        <p class="hero-note"><strong>Note on Qwen3.8-Flash-Next gap:</strong> The MBU / MFU gap between 910C and H200 on Qwen3.8-Flash-Next (176.7B, 360 GB weights) stems primarily from the <strong>64 GB per-card HBM memory wall forcing <code>TP=8, EP=8</code></strong> on 910C (vs. <code>TP=4, EP=4</code> on 141 GB H200), adding 96 sequential 8-card HCCL all-reduces, doubled replicated weights, and finer sharding overhead (see <a href="#en-sec-gap">§2.3 Gap 3</a>).</p>
+      </div>
+      <figcaption><b>Figure 1</b> Left: End-to-end speedups across 6 tasks on Ascend 910C-64G (CANN 8.5.1, log scale). Right: Same-task MFU, STREAM MBU, and empirical physical ceiling utilization (SOL%) on H200 vs. 910C. All numbers pass frozen-judge and real-weight/dataset verification.</figcaption>
+    </figure>
+
+    <h2 id="en-sec-910c">1. Optimization Results on Ascend 910C</h2>
+
+    <p>On CUDA, mainstream training and inference frameworks already start from years of hand-tuned fast paths. On <strong>Ascend 910C-64G</strong> (<code>Ascend910_9382</code>, 376 TFLOPS/die BF16 Cube, 48 AIV cores, 192 KB UB/core, 1,600 GB/s HBM, CANN 8.5.1), an agent has to execute two distinct steps: <strong>first locate and fix silent fallbacks and framework semantic bugs, then apply framework tuning and hand-written Ascend C kernels.</strong></p>
+
+    <h3 id="en-sec-migrate"><span class="n">1.1</span>Bug Fixes First, Then End-to-End Speedups</h3>
+
+    <p class="kp">Many 10×–1000× slowdowns during NPU migration come from silent fallbacks and subtle semantic differences that raise no errors.</p>
+    <p>These regressions silently route ops to AiCPU or unfused math paths. Using <code>torch_npu.profiler</code>, frozen reference outputs, and isolated A/B tests, the agent diagnosed and fixed these issues across all 6 tracks before delivering <code>2.18×</code> to <code>203.5×</code> end-to-end speedups.</p>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Workload &amp; Hardware</th>
+            <th>Key Migration Bugs / Fallbacks Fixed</th>
+            <th class="n">Speedup</th>
+            <th>Real-Weight / Dataset Verification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>LLaVA-1.5-7B</td>
+            <td>Multimodal Stage-2 SFT<br>8×910C · BF16</td>
+            <td>HF 4D mask silently disabled NPU FA (25× slower); missing FSDP micro-batch <code>no_sync</code></td>
+            <td class="n"><span class="hi">4.20×</span></td>
+            <td>Official Vicuna-7B + <code>mix665k</code> 300 steps: Val PPL <code>2.3017 vs 2.3017</code>, MFU <strong>47.39%</strong></td>
+          </tr>
+          <tr>
+            <td>NanoChat D24</td>
+            <td>1.384B (729.8M matmul)<br>8×910C · Strict BF16</td>
+            <td><code>_foreach_copy_</code> skips <code>_version</code> bump; <code>bf16 Pow</code> 4× slower; <code>torchair</code> bwd mismatch</td>
+            <td class="n"><span class="hi">2.18×</span> (Neon)<br>1.76× (GLM-5.4)</td>
+            <td>10 double-buffered Ascend C kernels; <code>ClimbMix-400B</code> 200-step paired <code>2.17×</code>, <strong>N1 PASS</strong></td>
+          </tr>
+          <tr>
+            <td>Faster-3DGS</td>
+            <td>Mip-NeRF 360 <code>garden</code><br>1×910C · Strict FP32</td>
+            <td><code>Sort32</code> int32/64 AiCPU fallback (139×); <code>cumsum</code> AiCPU fallback (185×)</td>
+            <td class="n"><span class="hi">203.5×</span><br><code>400²</code> 97.2×</td>
+            <td>30,000 iters (<code>138.8K → 4.18M</code> Gaussians) in <strong>1h 43m</strong>, PSNR <strong>27.512 dB</strong> (vs. paper 27.41 dB)</td>
+          </tr>
+          <tr>
+            <td>Flash-QSA &amp;<br>Qwen3.8-Flash-Next</td>
+            <td>176.7B MoE+GDN+QSA (360 GB)<br>8×910C <code>TP=8, EP=8</code></td>
+            <td><code>bool.scatter_</code> AiCPU fallback (1,933×); 64K dense mask timeout; CANN sparse ops unsupported for QSA shape</td>
+            <td class="n"><span class="hi">3.41×</span> (<code>bs=8</code>)<br>52.3× (4K Pre)</td>
+            <td>11 custom Ascend C kernels; <code>bs=8</code> decode <code>56.34 → 16.54 ms</code>, <strong>136/136 exact greedy</strong> + 64K Needle</td>
+          </tr>
+          <tr>
+            <td>256K Agentic RL</td>
+            <td>Qwen3.8-27B TIS+GRPO<br>64×910C · Docker Sandbox</td>
+            <td>Colocated <code>NPUGraph</code> offload leak (<code>+18.7 GiB/cycle</code>); GDN 8×8 nilpotent cancellation; <code>fla</code> 48.1% bwd recompute</td>
+            <td class="n"><span class="hi">2.82×</span> (256K)<br>Rollout 3.59×</td>
+            <td>64-NPU 7.80M tok live 256K RL: <code>0 MB</code> HBM drift, <code>actor_train_vs_infer = 0.0</code> bitwise exact</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details class="card" data-k="c-bugs">
+      <summary>
+        <span class="c-head">
+          <span class="c-tag">Migration &amp; Bug Fixes</span>
+          <span class="c-title">Representative Bugs &amp; Fallbacks Diagnosed on 910C (CANN 8.5.1)</span>
+          <span class="c-key">Silent AiCPU fallbacks up to <strong>1,933×</strong><i class="sep">·</i>Framework semantic bugs &amp; <code>NPUGraph</code> offload leaks resolved</span>
+        </span>
+        <span class="c-open"><span class="o">Details</span><span class="x">Close</span></span>
+      </summary>
+      <div class="c-body">
+        <ul>
+          <li><strong>Silent AiCPU Fallbacks</strong>: <code>bool.scatter_</code> in QSA Indexer took 2,513.7 ms/layer on AiCPU (fixed via <code>float32.scatter_</code> → 1.30 ms, <strong>1,933×</strong>); <code>torch.sort(int32/int64)</code> in 3DGS took 172–196 ms (FP32 hardware <code>Sort32</code> → 1.24 ms, <strong>139×</strong>); <code>at::cumsum(int32)</code> took 9.25 ms (48-core Ascend C prefix sum → 0.05 ms, <strong>185×</strong>).</li>
+          <li><strong>Framework Semantic Bugs</strong>: <code>torch._foreach_copy_</code> on NPU does not increment <code>Tensor._version</code>, causing stale bf16 weight caches to diverge at step 4; full-graph <code>torchair</code> produces RoPE backward errors (<code>maxdiff = 416</code>); colocated RL <code>NPUGraph</code> offload leaked 18.7 GiB/cycle (eliminated to 0 MB drift via <code>untyped_storage().resize_(0)</code>).</li>
+          <li><strong>CANN 8.5.1 Verification</strong>: Validated user-space without upgrading host driver (<code>25.2.t5</code>), confirmed zero fallback via <code>/proc/self/maps</code>. Empirical BF16 <code>4096³</code> Cube GEMM hits <strong>319.2 TF/s</strong> (84.9% spec), 256K GDN <code>3.88×</code> (N0 exact 0.0), 3DGS 1K wall 32.45 s, Qwen3.8-Flash-Next 4K prefill <strong>6,151 tok/s</strong>, Flash-QSA 64K prefill <strong>9.74 s</strong>.</li>
+        </ul>
+      </div>
+    </details>
+
+    <h3 id="en-sec-3dgs"><span class="n">1.2</span>3DGS on 910C: Testing Non-Standard Custom Kernel Authoring</h3>
+
+    <p class="kp">3DGS contains almost no standard GEMMs; its core consists of non-standard graphics operators (differentiable tile rasterization, prefix-sum binning, spherical harmonics, fused SSIM) with no built-in CANN implementation, directly testing an agent's ability to author custom Ascend C kernels.</p>
+    <p>On <strong>Mip-NeRF 360 <code>garden</code></strong> (<code>1297×840</code>, 4,346 16×16 tiles, 138,766 initial Gaussians, strict FP32), the pure PyTorch NPU baseline took <strong>5,716.15 ms/iter</strong> (17.67 GB HBM). Across 24 rounds (R1–R24b), Neon wrote the full Ascend C++ pipeline from scratch and brought iteration latency down to <strong>28.10 ms</strong> (<strong>203.46×</strong>):</p>
+    <ul>
+      <li><strong>Vectorized SoA SIMD Preprocess (R20a/b)</strong>: Hardware <code>Gather</code> AoS→SoA + 64-wide FP32 SIMD for projection, covariance, and degree 0–3 SH (<code>2.95 → 0.68 ms</code> fwd, <code>5.44 → 2.70 ms</code> bwd).</li>
+      <li><strong>Zero-Scatter Contiguous Binning (R21b)</strong>: Replaced ~10.5 ms 64B random MTE3 scatters with 48-core 2-pass Ascend C prefix sum (0.05 ms vs. 9.25 ms AiCPU <code>cumsum</code>), hardware FP32 <code>Sort32</code>, and contiguous <code>index_select</code> gather (0.40 ms, 150+ GB/s), cutting binning <code>11.03 → 4.76 ms</code>.</li>
+      <li><strong>Tight-Conic AABB Pruning &amp; 192 KB UB Rasterization (R16–R24b)</strong>: Kept 16×16 tiles resident in UB, pruned <strong>27.0%</strong> (iter 0) to <strong>45%–60%</strong> (mid/late training) dead tile-Gaussian pairs with exact FP32 parity, fused <code>STRIP_W=384</code> zero-<code>PIPE_ALL</code> SSIM, and fused 6-tensor <code>adam_step6</code> (<strong>2,576 GB/s</strong> L2-resident).</li>
+    </ul>
+    <p>Full <strong>30,000-iter</strong> training on 1×910C (growing to <strong>4,178,450 Gaussians</strong>) finished in <strong>1h 43m</strong> with held-out <strong>Test PSNR 27.512 dB / SSIM 0.8685</strong> (SIGGRAPH'23 paper: 27.41 dB / 0.868), rendering 4.18M Gaussians at <strong>11.92 FPS</strong>.</p>
+
+    <h3 id="en-sec-flashqsa"><span class="n">1.3</span>Case Study &amp; Tutorial: Building Flash-QSA-Ascend (64K Sparse Attention)</h3>
+
+    <p class="kp">When all built-in CANN sparse attention ops failed on QSA's head/block configuration, the agent authored 1,021 lines of pure Ascend C++ offline, hitting <code>cos_sim = 1.000000</code> — with both the custom <code>indexer</code> (1,347.1 GB/s, 106% of empirical STREAM) and 64K Decode <code>bs=8</code> (FlashQSA-Cube ~0.07 ms/layer; pure-AIV kernel 0.076 ms, bounded by launch and serial reduction floors) operating near Ascend 910C hardware limits.</p>
+    <p><strong>Problem</strong>: Qwen3.8-Flash-Next's 12 Query-Sparse Attention (QSA) layers compress 64K KV history into 16,384 4-token blocks and select Top-512 blocks (≤ 2,048 tokens, 3.1% of 64K) with TP=8 shape <code>Hq=3, Hkv=1, D=256, block_size=4, topk=512</code>. On H200, upstream sglang assembles this via a short Triton gather + FA3 varlen. On 910C, all 4 native CANN sparse ops (<code>npu_nsa_select_attention_infer</code>, <code>mlp_sparse_flash_attention</code>, etc.) error out on this shape and <code>block_size=4</code>, while a dense <code>[B, 1, 64K, 64K]</code> boolean mask takes 4.0 GB/call and triggers <code>AICORE_TIMEOUT (507014, &gt;40 GiB)</code>.</p>
+
+    <figure class="fig" id="en-fig-flashqsa-arch">
+      <div class="frame" style="padding:12px">
+        <img src="flashqsa_arch_en.svg" alt="FlashQSA on Ascend 910C Microarchitecture" style="display:block;width:100%;height:auto;border-radius:6px">
+      </div>
+      <figcaption><b>Figure 2 · Flash-QSA-Ascend Microarchitecture</b> (from <code>ascend branch docs/en/flashqsa_arch_en.svg</code>): (A) 32B-aligned static 192 KB UB arena (~125 KB used, 3-head KV reuse); (B) 64K sparse gather skipping 96.9% HBM; (C) v1 <code>PIPE_ALL</code> stalls vs. v3 single batched <code>HardEvent::V_S</code>; (D) 48-core Split-K FlashDecoding + 3-core log-sum-exp reduce.</figcaption>
+    </figure>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>Flash-QSA Benchmark (Ascend 910C, BF16)</th>
+            <th class="n">R4 Dense FIA Base</th>
+            <th class="n">Flash-QSA-Ascend</th>
+            <th class="n">Gain</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Single-Layer 64K Full Prefill (<code>L=65,536</code>)</td>
+            <td class="n">TIMEOUT (&gt;40 GiB)</td>
+            <td class="n"><strong>212.7 ms</strong> (1.52 GiB)</td>
+            <td class="n"><span class="hi">Unblocked · &gt;26× HBM↓</span></td>
+          </tr>
+          <tr>
+            <td>Single-Layer 64K Decode <code>B=1 / 8 / 16 / 32</code></td>
+            <td class="n">1.79 / — / 6.41 / 12.52 ms</td>
+            <td class="n"><strong>0.0394</strong> / <strong>0.076</strong> (kern) / <strong>1.27</strong> / <strong>2.33 ms</strong></td>
+            <td class="n"><span class="hi">5.05× – 5.36× · <code>B=8</code> near hardware limit</span></td>
+          </tr>
+          <tr>
+            <td>Custom <code>indexer_relu_sum_mask</code> BW</td>
+            <td class="n">PyTorch Eager (1.07 GB buf)</td>
+            <td class="n"><strong>1,347.1 GB/s</strong></td>
+            <td class="n"><span class="hi">7.5×–9.2× · 84.2% spec / 106% STREAM (at limit)</span></td>
+          </tr>
+          <tr>
+            <td>8-NPU 48L 360 GB Real-Weight 64K (over R4)</td>
+            <td class="n">Pre 15.72 s / Dec 131.5 ms</td>
+            <td class="n"><strong>Pre 9.74 s / Dec 39.6 ms</strong></td>
+            <td class="n"><span class="hi">Pre +1.61× / Dec +3.32×</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p><strong>Tutorial: Writing &amp; Registering a Custom <code>torch_npu</code> Ascend C Op on 910C</strong></p>
+    <p>The main hurdles for custom 910C operators are build-chain setup and 192 KB UB synchronization. Distilled from Flash-QSA's 3 source files (1,021 LOC):</p>
+
+    <ol class="proto">
+      <li><div><strong>Step 1 · Build with <code>ascendc_library()</code> on CANN 8.5</strong>: Include <code>ascendc.cmake</code>, compile <code>__aicore__</code> kernels with <code>ascendc_library(... STATIC)</code>, and link into a <code>SHARED</code> library (pass <code>-DCMAKE_BUILD_TYPE=Release</code> on CANN 8.5.1 and strip stray stdout lines from <code>torch.utils.cmake_prefix_path</code>).</div></li>
+      <li><div><strong>Step 2 · Static 32B-aligned UB arena (≤ 160 KB of 192 KB)</strong>: Slice a single <code>TBuf&lt;VECCALC&gt;</code> via <code>UbAlloc</code>. Flash-QSA packs <code>Q/O FP32</code> (12 KB) + <code>K/V BF16</code> (32 KB, 32 tokens) + <code>K/V FP32</code> (64 KB) + online softmax (17 KB) into <strong>~125 KB</strong> with zero HBM spill and <strong>3× GQA KV reuse</strong>.</div></li>
+      <li><div><strong>Step 3 · Eliminate <code>PIPE_ALL</code> &amp; route AIV vs. Cube</strong>: Interleave 3-head <code>Mul/Axpy</code>, issue <strong>one</strong> batched <code>HardEvent::V_S</code> per 32-token tile before scalar reads, use 48-core Split-K for <code>B*S &lt; 24</code>, and dispatch large-<code>S</code> prefill or compacted gather (FlashQSA-Cube) to 376-TFLOPS Cube FIA.</div></li>
+      <li><div><strong>Step 4 · Register on <code>PrivateUse1</code> with <code>stream(true)</code></strong>: Call <code>c10_npu::getCurrentNPUStream().stream(true)</code> to flush <code>torch_npu</code>'s async queue, allocate outputs via <code>at::empty</code>, register with <code>TORCH_LIBRARY(..., PrivateUse1)</code>, verify against FP32 golden references (<code>cos_sim = 1.000000</code>), then validate 64K Needle recall (<code>NEBULA7941</code>).</div></li>
+    </ol>
+
+    <details class="tg" data-k="tg-qsa">
+      <summary>View Flash-QSA-Ascend core template (<code>CMakeLists.txt</code> + <code>UbAlloc</code> / zero-<code>PIPE_ALL</code> + Python call)</summary>
+      <div class="tg-body">
+        <div class="code">
+          <div class="code-bar">1 · ascendc_ext/flash_qsa/CMakeLists.txt (CANN 8.5.1)</div>
+          <pre><code>set(SOC_VERSION "Ascend910_9382" CACHE STRING "")
+set(RUN_MODE "npu" CACHE STRING "")
+include(${ASCEND_CANN_PACKAGE_PATH}/tools/tikcpp/ascendc_kernel_cmake/ascendc.cmake)
+
+<span class="cm"># Compiles __global__ __aicore__ kernels and auto-generates host launch stubs</span>
+ascendc_library(flashqsa_kernels STATIC flash_qsa_kernel.cpp)
+
+add_library(flashqsa_cann SHARED torch_bridge.cpp)
+target_link_libraries(flashqsa_cann PRIVATE flashqsa_kernels ${TORCH_LIBRARIES} torch_npu ascendcl)</code></pre>
+        </div>
+        <div class="code">
+          <div class="code-bar">2 · flash_qsa_kernel.cpp (32B-aligned UB arena + batched HardEvent::V_S)</div>
+          <pre><code>template &lt;typename T&gt;
+__aicore__ inline AscendC::LocalTensor&lt;T&gt; UbAlloc(
+    AscendC::TBuf&lt;AscendC::TPosition::VECCALC&gt;&amp; buf, uint32_t n, uint32_t&amp; off) {
+    auto t = buf.GetWithOffset&lt;T&gt;(n, off);
+    off += ((n * static_cast&lt;uint32_t&gt;(sizeof(T)) + 31u) / 32u) * 32u;
+    return t;
+}
+
+<span class="cm">// Single V_S sync after Mul + WholeReduceSum across all Hq=3 heads and 32 tokens</span>
+AscendC::SetFlag&lt;AscendC::HardEvent::V_S&gt;(EVENT_ID0);
+AscendC::WaitFlag&lt;AscendC::HardEvent::V_S&gt;(EVENT_ID0);</code></pre>
+        </div>
+        <div class="code">
+          <div class="code-bar">3 · Build &amp; Python invocation (PrivateUse1)</div>
+          <pre><code>source /usr/local/Ascend/ascend-toolkit/set_env.sh
+cd ascendc_ext/flash_qsa &amp;&amp; cmake -B build -S . -DCMAKE_BUILD_TYPE=Release &amp;&amp; cmake --build build -j16
+
+import torch, torch_npu
+torch.ops.load_library("ascendc_ext/flash_qsa/build/libflashqsa_cann.so")
+out = torch.ops.flashqsa_cann.sparse_attn_fwd(q, k, v, top_blocks, q_pos, 4, scale)</code></pre>
+        </div>
+      </div>
+    </details>
+
+    <h2 id="en-sec-compare">2. H200 vs. 910C: MFU, MBU &amp; Empirical Peak Comparison</h2>
+
+    <p>Raw speedup mixes fixing NPU baseline fallbacks with approaching hardware ceilings. To measure agent optimization capability cleanly across platforms, we normalize by <strong>MFU (compute-bound)</strong>, <strong>MBU (memory-bound)</strong>, and <strong>% of empirical single-chip ceiling (SOL%)</strong>.</p>
+
+    <h3 id="en-sec-ceilings"><span class="n">2.1</span>Empirical Single-Chip Ceilings</h3>
+    <p>We measured single-chip compute and memory ceilings on <strong>1×H200</strong> (143 GB, 700 W TDP, Torch 2.9.1 + CUDA 12.8) and <strong>1×Ascend 910C</strong> (64 GB die, <code>Ascend910_9382</code>, CANN 8.5.1):</p>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>Microbenchmark</th>
+            <th class="n">H200 Measured (% of Spec)</th>
+            <th class="n">910C Die Measured (% of Spec)</th>
+            <th class="n">Ratio</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>BF16 Dense GEMM (<code>4096³ / 8192³</code>)</td>
+            <td class="n"><strong>730.6 / 680.3 TF/s</strong> (73.8% / 68.8% of 989.5)</td>
+            <td class="n"><strong>319.2 / 294.8 TF/s</strong> (84.9% / 78.4% of 376)</td>
+            <td class="n"><strong>2.3×</strong></td>
+          </tr>
+          <tr>
+            <td>BF16 GEMM (Real LLM/VLM Shapes)</td>
+            <td class="n"><strong>615.1 – 677.4 TF/s</strong> (62.2%–68.5%)</td>
+            <td class="n"><strong>~283 TF/s</strong> avg (321 TF/s fwd peak)</td>
+            <td class="n"><strong>~2.3×</strong></td>
+          </tr>
+          <tr>
+            <td>HBM STREAM Copy / Triad</td>
+            <td class="n"><strong>4,292 / 4,371 GB/s</strong> (89.4% / 91.1% of 4,800)</td>
+            <td class="n"><strong>1,269.5 / 1,194.1 GB/s</strong> (79.3% / 74.6% of 1,600)</td>
+            <td class="n"><strong>3.4×–3.7×</strong></td>
+          </tr>
+          <tr>
+            <td>BF16 Ridge Point</td>
+            <td class="n">206 spec · ~158 empirical FLOP/B</td>
+            <td class="n">235 spec · <strong>242–252 empirical FLOP/B</strong></td>
+            <td class="n">910C more BW-sensitive</td>
+          </tr>
+          <tr>
+            <td>FP32 Non-TC Vector Peak</td>
+            <td class="n"><strong>51.1 TF/s</strong> GEMM / 45.2 FMA (of 67.0)</td>
+            <td class="n"><strong>11.06 TF/s</strong> (48 AIV cores, Ridge 8.71)</td>
+            <td class="n"><span class="hi">6.06×</span> (spec)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="en-sec-mfu-mbu"><span class="n">2.2</span>Same-Task MFU, MBU &amp; 3DGS Peak Comparison (Gemini 4 Neon, 10h)</h3>
+
+    <p class="kp">Normalized to each chip's empirical roofline, Neon on 910C reaches 92.6% on strict-BF16 NanoChat — nearly matching H200's 93.7%. On ultra-sparse multi-card serving and FP32 3DGS, gaps remain, driven primarily by the 64 GB memory wall (<code>TP=8, EP=8</code>) and silicon specs.</p>
+    <p>To eliminate discrepancies in <code>nanochat</code>'s built-in <code>estimate_flops()</code>, we report both <strong>Strict Matmul MFU</strong> (<code>6·N_matmul</code> only) and <strong>Unified MFU</strong> (adding exact causal sliding-window attention, <code>w=512</code>). For Qwen3.8-Flash-Next decode, we report both datasheet MBU and empirical STREAM MBU.</p>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Metric</th>
+            <th>H200 (GPU · Neon 10h)</th>
+            <th>Ascend 910C (NPU · Neon 10h)</th>
+            <th>Empirical Ceiling Takeaway</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>NanoChat D24</strong><br>Strict BF16 Pretraining</td>
+            <td>MFU</td>
+            <td>2×H200 · <code>1.172×</code> (<code>1.2248→1.0448 s</code>)<br>Strict: <code>47.36% →</code> <strong>55.52%</strong><br>Unified: <code>50.19% →</code> <strong>58.84%</strong></td>
+            <td>8×910C · <code>2.176×</code> (<code>7,448→3,422 ms</code>)<br>Strict: <code>20.49% →</code> <strong>44.60%</strong><br>Unified: <code>21.72% →</code> <strong>47.27%</strong></td>
+            <td><span class="hi">GPU 93.7% vs. NPU 92.6% SOL%</span><br>Virtually tied; the 11 pp raw MFU gap reflects 910C's higher ridge point &amp; closed Cube/FA floors</td>
+          </tr>
+          <tr>
+            <td><strong>LLaVA-1.5-7B</strong><br>Multimodal BF16 SFT</td>
+            <td>MFU</td>
+            <td>2×H200 · <code>3.12×</code><br><code>20.2% →</code> <strong>63.0%</strong></td>
+            <td>8×910C <code>mix665k</code> · <code>4.20×</code><br><code>11.3% →</code> <strong>47.39%</strong></td>
+            <td>GPU reaches <strong>~95% SOL%</strong>; 910C (with 8-card FSDP comm) reaches <strong>~78%–82% SOL%</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Qwen3.8-Flash-Next</strong><br><code>bs=8, 8K/1024</code></td>
+            <td>Decode MBU<br>Prefill MFU</td>
+            <td>4×H200 <code>TP=4, EP=4</code> (sglang):<br>MBU <code>23.4% →</code> <strong>41.9%</strong> (R28 <strong>50.1%</strong>)<br>STREAM <strong>46.0%</strong> (R28 55.0%) · Pre <strong>12.5%</strong></td>
+            <td>8×910C <code>TP=8, EP=8</code> (11 Ascend C):<br>MBU <code>6.62% →</code> <strong>22.25%</strong> (<code>3.41×</code>)<br>STREAM <strong>28.1%</strong> · Pre <strong>4.40%</strong></td>
+            <td><strong>1.6–1.9× STREAM MBU gap</strong>, driven primarily by the <strong>64 GB memory wall forcing <code>TP=8, EP=8</code></strong>: MoE ops hit <strong>79% STREAM</strong>, while 96× HCCL + launch bubbles take 37%</td>
+          </tr>
+          <tr>
+            <td><strong>3DGS (FP32)</strong><br>Full-Scale 30K Iters</td>
+            <td>FP32 &amp; BW Peak</td>
+            <td>1×H200 <code>truck</code> (2.03M G, 979×546):<br><code>307.5 → 72.7 s</code> (<code>4.23×</code>)<br>FP32 <strong>16.4%</strong> · BW <strong>~39%</strong></td>
+            <td>1×910C <code>garden</code> (<strong>4.18M G</strong>, 1297×840):<br><strong>28.10 ms/iter</strong> (<code>203.5×</code>), 30K <strong>1h 43m</strong><br>FP32 <strong>3.88%</strong> (raster 5.3%–6.5%)</td>
+            <td>910C rasterization has AI 40–60 FLOP/B (<strong>Vector-Pipe compute-bound</strong>); silicon FP32 peak itself differs by <strong>6.06×</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure class="fig" id="en-fig-roofline">
+      <div class="frame">
+        <div class="panel-kicker">Deep Dive · Empirical Ceiling Utilization &amp; Step Breakdown</div>
+        <div class="panel-title">Left: NanoChat Strict BF16 SOL% (H200 vs. 910C)　｜　Right: Qwen3.8-Flash-Next 8×910C Decode (16.54 ms) Breakdown</div>
+        <div class="hero-grid" style="margin-top:12px">
+          <div class="hero-panel">
+            <div class="legend-row">
+              <span><i class="sw sw-gpu"></i>H200 Neon</span>
+              <span><i class="sw sw-npu"></i>910C Neon (10 Ascend C)</span>
+              <span><i class="sw sw-glm"></i>910C GLM-5.4 (PyTorch)</span>
+            </div>
+            <div id="en-chart-sol" class="svg-wrap"></div>
+          </div>
+          <div class="hero-panel">
+            <div class="legend-row">
+              <span><i class="sw sw-npu"></i>Core Ops (MoE/HC/GDN/QSA)</span>
+              <span><i class="sw sw-gpu"></i>96× HCCL AllReduce</span>
+              <span><i class="sw sw-glm"></i>Routing / LM Head / Bubbles</span>
+            </div>
+            <div id="en-chart-break" class="svg-wrap"></div>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Figure 3</b> Left: 10h NanoChat BF16 comparison — 910C Neon reaches 92.6% physical roofline (matching H200's 93.7%), while hand-written Ascend C adds +8.52 pp Strict MFU over pure-PyTorch GLM-5.4. Right: Qwen3.8-Flash-Next 176.7B decode on 8×910C (<code>TP=8, EP=8</code> forced by 64 GB HBM) — pure HBM floor is 4.64 ms, while 96× HCCL + ~1,200 dispatch bubbles consume 37% of the 16.54 ms step.</figcaption>
+    </figure>
+
+    <h3 id="en-sec-gap"><span class="n">2.3</span>Trace Analysis: Behavioral Differences &amp; Remaining Gaps</h3>
+
+    <p>Comparing round-by-round traces on H200 (25 rounds NanoChat, 28 rounds Qwen3.8-Flash-Next, 3DGS) and 910C (13 traces) attributes the remaining gaps to four concrete system and hardware factors:</p>
+
+    <details class="card" data-k="c-gap1" open>
+      <summary>
+        <span class="c-head">
+          <span class="c-tag">Gap 1 · Mid-Level DSL Maturity &amp; Priors</span>
+          <span class="c-title">Mid-level DSL tooling and model priors still lag CUDA/Triton; breaking the framework ceiling often requires Ascend C++</span>
+          <span class="c-key">10h NanoChat: pure-PyTorch GLM-5.4 plateaus at <strong>36.08%</strong>; Neon's 10 Ascend C kernels reach <strong>44.60% (+8.52 pp)</strong></span>
+        </span>
+        <span class="c-open"><span class="o">Details</span><span class="x">Close</span></span>
+      </summary>
+      <div class="c-body">
+        <p>On H200, <code>PyTorch → torch.compile → Triton → CUTLASS/CUDA</code> is mature and heavily represented in model pretraining data, letting even mid-tier models capture most fusion gains with short Triton kernels.</p>
+        <p>On 910C, while community DSLs such as <strong>TileLang-Ascend</strong> and <strong>Triton-Ascend</strong> exist, two gaps remain today: (1) they are often absent from default cluster images with narrower coverage on complex backward graphs and irregular memory access (while <code>torchair</code> hits RoPE backward errors and 0.62–1.27 TB/s compiled bandwidth); (2) frontier LLMs have far fewer pretraining priors on TileLang-Ascend / Triton-Ascend. Breaking the framework ceiling therefore required hand-written Ascend C++, widening the gap between Neon (+8.52 pp MFU on NanoChat) and GLM-5.4. As TileLang-Ascend matures and gains dedicated skills, this gap should narrow further.</p>
+      </div>
+    </details>
+
+    <details class="card" data-k="c-gap2">
+      <summary>
+        <span class="c-head">
+          <span class="c-tag">Gap 2 · Library Openness</span>
+          <span class="c-title">Closed-source GEMM boundaries: H200 allows SM90 CUTLASS EVT epilogues; 910C fuses outside the Cube</span>
+          <span class="c-key">NanoChat R25 on H200: CUTLASS EVT eliminates intermediate tensor <code>y2</code>, saving <strong>19.3 GB/step</strong> HBM3e</span>
+        </span>
+        <span class="c-open"><span class="o">Details</span><span class="x">Close</span></span>
+      </summary>
+      <div class="c-body">
+        <p>In H200 NanoChat BF16 Round 25, Neon wrote an <strong>SM90 CUTLASS EVT</strong> epilogue fusing <code>o_proj + residual + rstd</code> and <code>c_fc + relu²</code> scale-folding directly into the GEMM, eliminating intermediate activation <code>y2</code> and reaching <strong>58.84% MFU (93.7% SOL%)</strong>.</p>
+        <p>On 910C, Cube <code>MatMulV2</code> and FIA are closed-source without custom epilogue hooks, and fused-comm <code>MC2</code> is unsupported on this stack (<code>EZ1001</code>). Even with 10 AIV kernels running at 80%–90% STREAM bandwidth, ~638 GB/step of unavoidable HBM traffic (~473 ms floor) remains outside the Cube.</p>
+      </div>
+    </details>
+
+    <details class="card" data-k="c-gap3">
+      <summary>
+        <span class="c-head">
+          <span class="c-tag">Gap 3 · Multi-Card Physical Hardware Limits</span>
+          <span class="c-title">Five physical hardware causes behind Qwen3.8-Flash-Next's MBU (28% vs 46%) and Prefill MFU (4.4% vs 12.5%) gap</span>
+          <span class="c-key">910C MoE GEMMs already reach <strong>79% STREAM</strong>; the gap is driven by the <strong>64 GB memory wall forcing <code>TP=8, EP=8</code></strong>, HCCS latency, ridge point, and Cube/Vector split</span>
+        </span>
+        <span class="c-open"><span class="o">Details</span><span class="x">Close</span></span>
+      </summary>
+      <div class="c-body">
+        <p>Breaking down Qwen3.8-Flash-Next 176.7B across 8×910C vs. 4×H200 shows five physical hardware constraints dominate the remaining gap:</p>
+        <ol>
+          <li><strong>64 GB memory wall forcing <code>TP=8, EP=8</code> (vs. H200 <code>TP=4, EP=4</code>)</strong>: 360 GB weights fit on 4×H200 (141 GB each) but require 8×910C (64 GB each). Doubling card count doubles the aggregate bandwidth denominator and replicated weight traffic (96 Hyper-Connections, QSA KV heads) without halving fixed sync/launch latencies.</li>
+          <li><strong>Interconnect latency (HCCS vs. NVLink 4.0)</strong>: 8×910C executes <strong>96 sequential 8-card HCCL <code>all_reduce</code></strong> calls per token, taking <strong>3.2–3.5 ms</strong> (~35 µs each), whereas 4×H200 has half the ranks on full-mesh 900 GB/s NVLink with NVLS hardware multicast.</li>
+          <li><strong>High ridge point (242–252 FLOP/B) × fine-grained MoE sharding</strong>: 512 experts (<code>moe_intermediate_size=640</code>) sharded across 8 cards leave <code>shared_expert</code> dim 80 and 2 GDN K-heads/card, increasing small-GEMM tiling waste on 910C Cube cores.</li>
+          <li><strong>Physical Cube/Vector separation</strong>: Unlike H200 SMs sharing registers/SMEM between Tensor and CUDA cores, 910C's 24 AIC and 48 AIV cores route intermediates through L2/HBM and 192 KB UB, penalizing interleaved GDN+HC+QSA layers.</li>
+          <li><strong>Memory headroom caps prefill chunk (<code>2048</code> vs. H200 <code>8192</code>)</strong>: With ~14.5 GiB free HBM on 8×910C, prefill is capped at <code>chunk=2048</code>, reducing grouped-GEMM batch size by 4×.</li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="card" data-k="c-gap4">
+      <summary>
+        <span class="c-head">
+          <span class="c-tag">Gap 4 · Triage Overhead &amp; FP32 Spec</span>
+          <span class="c-title">Silent-fallback triage overhead and the 6.06× silicon FP32 vector peak gap</span>
+          <span class="c-key">Early NPU rounds spend more time diagnosing silent fallbacks; 3DGS FP32 vector peak is <strong>11.06 TF/s</strong> on 910C vs. <strong>67 TF/s</strong> on H200</span>
+        </span>
+        <span class="c-open"><span class="o">Details</span><span class="x">Close</span></span>
+      </summary>
+      <div class="c-body">
+        <p><strong>Triage overhead</strong>: GPU <code>nsys/ncu</code> pinpoints warp stalls and bank conflicts directly; on NPU, silent fallbacks (<code>bool.scatter_</code>, <code>int32 sort/cumsum</code>, 4D masks) and coarse <code>AICORE_TIMEOUT</code> errors consume extra early rounds.</p>
+        <p><strong>FP32 silicon positioning</strong>: Round 22 confirmed 3DGS rasterization on 910C is <strong>Vector-Pipe FP32 compute-bound</strong> (AI 40–60 FLOP/B vs. 8.71 ridge point). The 6.06× FP32 peak difference (11.06 vs. 67.0 TF/s) sets the absolute wall-clock gap.</p>
+      </div>
+    </details>
+
+    <h2 id="en-sec-skill">3. Ascend 910C Skills in ResearchBoost-Agent: Bringing NPU Compilation &amp; Optimization to Any Model</h2>
+
+    <p class="kp">Distilling hardware-verified build chains, UB synchronization rules, and fallback workarounds into on-demand reference cards lets different coding models compile custom Ascend C kernels and run deep NPU optimizations without trial-and-error from scratch.</p>
+    <p>We integrated the progressive-disclosure <strong><code>skills/ascend-opt/</code></strong> package into ResearchBoost-Agent (<a href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/pull/17" target="_blank" rel="noopener">PR #17</a>). Its primary entry point, <code>ascend-910c-playbook</code>, pairs a 34-line router (<code>SKILL.md</code>) with 6 focused cards loaded strictly on demand after profiling — keeping startup context to a single metadata line (~560 tokens across all 14 Ascend skills combined):</p>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>Reference Card</th>
+            <th>Read When</th>
+            <th>Hardware-Verified Content</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>01-ascendc-build-and-bridge</code></td>
+            <td>Writing custom Ascend C</td>
+            <td>CANN 8.5 <code>ascendc_library()</code> minimal CMake, <code>TORCH_LIBRARY(PrivateUse1)</code>, <code>stream(true)</code> queue flush</td>
+          </tr>
+          <tr>
+            <td><code>02-ub-tiling-and-sync</code></td>
+            <td>UB tiling &amp; Split-K</td>
+            <td>192 KB UB 32B <code>UbAlloc</code>, zero-<code>PIPE_ALL</code> batched <code>HardEvent::V_S</code>, 48-core Split-K, AIV vs. Cube routing</td>
+          </tr>
+          <tr>
+            <td><code>03-aicpu-fallbacks-and-cann-pitfalls</code></td>
+            <td>10×–1000× slowdown / mismatch</td>
+            <td>AiCPU fallback table (<code>bool.scatter_</code>, <code>int32 sort</code>, <code>cumsum</code>), <code>_foreach_copy_ _version</code>, <code>torchair</code> bwd fixes</td>
+          </tr>
+          <tr>
+            <td><code>04-npugraph-and-comm</code></td>
+            <td>Decode launch / comm overhead</td>
+            <td>48L <code>NPUGraph</code>/<code>ACLGraph</code> with HCCL inside, <code>resize_(0)</code> offload leak fix, <code>HCCL_OP_EXPANSION_MODE=AIV</code></td>
+          </tr>
+          <tr>
+            <td><code>05-training-fsdp-and-varlen-fa</code></td>
+            <td>Multi-card VLM/LLM training</td>
+            <td>Bypassing HF 4D masks via TND varlen FA, FSDP <code>no_sync</code> &amp; token load balancing</td>
+          </tr>
+          <tr>
+            <td><code>06-verification-and-mfu</code></td>
+            <td>Honest MFU/MBU &amp; parity</td>
+            <td>Lookup-excluded MFU, STREAM MBU, Golden FP32 parity, RL Token-Forcing &amp; 64K Needle checks</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 id="en-sec-glm54"><span class="n">3.1</span>Example Across Models: GLM-5.4 Silicon-Verified on All 4 Tracks (10h Each)</h3>
+
+    <p>Taking <strong>GLM-5.4</strong> as a concrete example: without skills, it abandoned custom Ascend C in NanoChat Round 5 when legacy build configs failed. Once equipped with <code>ascend-opt</code>, GLM-5.4 compiled its first custom Ascend C <code>.so</code> in 20 minutes and completed silicon-verified 10-hour <code>/goal</code> campaigns across all 4 isolated tracks (reaching <strong>6.84× / 59.25% MFU</strong> on LLaVA):</p>
+
+    <div class="tbl">
+      <table class="prose-t">
+        <thead>
+          <tr>
+            <th>Track (10h Isolated)</th>
+            <th>GLM-5.4 Silicon-Verified Result</th>
+            <th class="n">Speedup</th>
+            <th>Utilization &amp; Parity</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>LLaVA-1.5-7B</strong><br>8×910C · CANN 8.5.1</td>
+            <td><code>18,770 → 2,744.1 ms</code> (<code>46.60 samp/s</code>, zero recompute, <code>54.89 GiB</code>)</td>
+            <td class="n"><span class="hi">6.84×</span></td>
+            <td><strong>59.25%</strong> honest BF16 MFU (<strong>99.4%</strong> device busy, 27.9 ms exposed comm, N1 PASS)</td>
+          </tr>
+          <tr>
+            <td><strong>NanoChat D24</strong><br>8×910C · Strict BF16</td>
+            <td><code>7,448 → 4,230.4 ms</code> (<code>247.9K tok/s</code>, <code>38.15 GB</code>, 0.03 ms repeatability)</td>
+            <td class="n"><span class="hi">1.76×</span></td>
+            <td><strong>36.08%</strong> Strict MFU (<strong>38.24%</strong> Unified, pure PyTorch/<code>torchair</code>, N1 PASS)</td>
+          </tr>
+          <tr>
+            <td><strong>Faster-3DGS</strong><br>1×910C · FP32 Ascend C</td>
+            <td>13 custom Ascend C kernels (6 binning + fwd/bwd raster + fused Adam); <code>400×400</code> <code>429.9 → 15.43 ms</code>, <code>1297×840</code> <code>116.3 ms</code></td>
+            <td class="n"><span class="hi">27.8×</span></td>
+            <td>9/9 checks PASS (<strong>FP32 <code>cos=1.000000</code></strong>, <code>radii_diff=0</code>), 3.5K PSNR <strong>30.45 dB</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Flash-QSA 64K</strong><br>1–8×910C · Pure-AIV Ascend C</td>
+            <td>Custom "mode 21" pipeline: 64K attn <code>716.0 → 324.4 ms</code>; 64K decode kernel <code>B=8/16/32</code> at <strong>0.076 / 0.103 / 0.190 ms</strong></td>
+            <td class="n"><span class="hi">2.20×</span></td>
+            <td><strong>427.2 GB/s (33.5% STREAM)</strong> pure-AIV attn, <strong>72/72 PASS</strong> (<code>min cos=0.999991</code>), 64K Needle recalled</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="aside">Note: On LLaVA-1.5-7B, 20 rounds of optimization by GLM-5.4 (LPT balancing, removing activation checkpointing, <code>_NpuLinear</code> eliminating 180 MB weight copies, <code>_FlatViews</code> eliminating 405 MB grad concat, side-stream comm &amp; async H2D) drove 8×910C device utilization to <strong>99.4%</strong> and <strong>59.25% honest BF16 MFU</strong> — approaching 2×H200's 63.0% MFU. On 3DGS and Flash-QSA, GLM-5.4 also authored and verified complete custom Ascend C libraries on silicon.</p>
+
+    <h3 id="en-sec-howto"><span class="n">3.2</span>Quick Start for NPU Users</h3>
+
+    <p>Pull <code>skills/ascend-opt/</code> from the <code>ascend</code> branch of <code>ResearchBoost-Agent</code> into your coding agent workspace and pair it with a frozen judge:</p>
+
+    <div class="code">
+      <div class="code-bar">Quick Start · Using RBA Ascend 910C Skills</div>
+      <pre><code><span class="cm"># 1. Clone code, custom Ascend C kernels, progressive skills, and all 13 traces</span>
+git clone --branch ascend --single-branch \
+  https://github.com/DAGroup-PKU/ResearchBoost-Agent.git RBA-Ascend
+
+<span class="cm"># 2. Install the progressive skill into your agent workspace</span>
+cp -r RBA-Ascend/skills/ascend-opt /path/to/your-project/.claude/skills/
+
+<span class="cm"># 3. Freeze reference/ and bench/, then run the RBA loop (profile → edit → verify)</span></code></pre>
+    </div>
+
+    <a class="linkcard" href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend" target="_blank" rel="noopener">
+      <strong>Explore All Source Code, Hand-Written Ascend C Kernels &amp; 13 Traces</strong>
+      <span>LLaVA / NanoChat / 3DGS / Flash-QSA / Qwen3.8-Flash-Next / 64-NPU 256K RL patches, failed attempts &amp; verification scripts</span>
+      <span class="go">GitHub ↗</span>
+    </a>
+  </div>
+</div>
+
+</main>
+
+<footer class="foot">
+  AI4AI-for-Anything · ResearchBoost-Agent on Ascend 910C vs. H200 · Strict BF16/FP32 Frozen-Judge Protocol
+</footer>
+
+<div id="viz-tip" class="viz-tip" role="tooltip" hidden></div>
+
+<script>
+(function(){
+  var H = document.documentElement;
+  function lang(){ return H.classList.contains('lang-en') ? 'en' : 'zh'; }
+  function q(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  // Tooltip
+  var tip = document.getElementById('viz-tip');
+  function showTip(ev, html){ tip.innerHTML = html; tip.hidden = false; moveTip(ev); }
+  function moveTip(ev){
+    var pad = 14, x = ev.clientX + pad, y = ev.clientY + pad, r = tip.getBoundingClientRect();
+    if (x + r.width > window.innerWidth - 10) x = ev.clientX - r.width - pad;
+    if (y + r.height > window.innerHeight - 10) y = ev.clientY - r.height - pad;
+    tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+  }
+  function hideTip(){ tip.hidden = true; }
+  function el(tag, attrs, parent){
+    var e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (var k in (attrs || {})) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function renderHeroLeft(id, isEn){
+    var data = [
+      { name:'3DGS garden', tag:'1×910C FP32 · 30K', fix:isEn?'Fix 139× AiCPU':'消 139× AiCPU', sp:203.46, note:isEn?'5,716 → 28.10 ms/iter · 4.18M Gaussians PSNR 27.51 dB':'5,716 → 28.10 ms/iter · 418 万个高斯球 PSNR 27.51 dB' },
+      { name:isEn?'Qwen3.8-FN 4K Pre':'Qwen3.8-FN 4K Pre', tag:'8×910C 176.7B', fix:isEn?'Fix 1,933× AiCPU':'消 1,933× AiCPU', sp:52.26, note:'117.7 → 6,151 tok/s (CANN 8.5.1) · 32-NPU 21,280+ tok/s' },
+      { name:'LLaVA-1.5-7B', tag:'8×910C SFT', fix:isEn?'Fix 4D mask FA':'修 4D mask 禁用 FA', sp:4.20, note:'13,394 → 3,192 ms (mix665k 4.20×, MFU 47.39%, Val PPL 2.3017)' },
+      { name:'Qwen3.8-FN bs=8', tag:'8×910C TP8/EP8', fix:isEn?'11 Ascend C ops':'11 核 Ascend C', sp:3.41, note:isEn?'56.34 → 16.54 ms/tok · 28.1% STREAM MBU (TP8/EP8 forced by 64 GB HBM)':'56.34 → 16.54 ms/tok · 28.1% STREAM MBU（64 GB 显存墙致 TP=8, EP=8）' },
+      { name:'256K Agentic RL', tag:'64×910C Sandbox', fix:isEn?'Fix 18.7G leak':'清 18.7G 卸载泄漏', sp:2.82, note:isEn?'23,408 → 8,299 s (Rollout 3.59×) · 7.80M tok 0.0 exact':'23,408 → 8,299 s (Rollout 3.59×) · 7.80M tok 0.0 逐比特' },
+      { name:'NanoChat D24', tag:'8×910C BF16', fix:isEn?'10 Ascend C ops':'10 核双缓冲 Ascend C', sp:2.18, note:isEn?'7,448 → 3,422 ms · 92.6% physical roofline (GLM-5.4: 1.76×)':'7,448 → 3,422 ms · 92.6% 物理 Roofline (GLM-5.4: 1.76×)' },
+    ];
+    var W = 434, left = 136, right = 368, top = 12, step = 44, H = top + data.length * step + 22;
+    var svg = el('svg', { viewBox:'0 0 '+W+' '+H, role:'img' });
+    var maxLog = Math.log10(260);
+    var sx = function(v){ return left + (Math.log10(Math.max(1, v)) / maxLog) * (right - left); };
+    [1, 3, 10, 50, 200].forEach(function(tk){
+      var x = sx(tk);
+      el('line', { x1:x, y1:top-4, x2:x, y2:H-22, stroke:'var(--hair)', 'stroke-width':1, 'stroke-dasharray':tk===1?'':'3 3' }, svg);
+      var t = el('text', { x:x, y:H-6, 'text-anchor':'middle', fill:'var(--faint)', 'font-size':10, 'font-family':'var(--mono)' }, svg);
+      t.textContent = tk + '×';
+    });
+    data.forEach(function(d, i){
+      var y = top + i * step + 14;
+      var g = el('g', { class:'hit-g' }, svg);
+      el('text', { x:0, y:y-1, fill:'var(--ink)', 'font-size':11.8, 'font-weight':700 }, g).textContent = d.name;
+      el('text', { x:0, y:y+13, fill:'var(--muted)', 'font-size':9.8, 'font-family':'var(--mono)' }, g).textContent = d.fix;
+      var x0 = sx(1), x1 = sx(d.sp), bw = Math.max(6, x1 - x0), r = 4;
+      var path = 'M'+x0+','+(y-10)+' L'+(x0+bw-r)+','+(y-10)+' Q'+(x0+bw)+','+(y-10)+' '+(x0+bw)+','+(y-10+r)+' L'+(x0+bw)+','+(y+6-r)+' Q'+(x0+bw)+','+(y+6)+' '+(x0+bw-r)+','+(y+6)+' L'+x0+','+(y+6)+' Z';
+      el('path', { d:path, fill:'var(--c-npu)', opacity:i<2?0.95:0.85 }, g);
+      el('text', { x:x1+6, y:y+2, fill:'var(--ink)', 'font-size':12, 'font-weight':700, 'font-family':'var(--mono)' }, g).textContent = d.sp >= 100 ? d.sp.toFixed(1)+'×' : d.sp.toFixed(2)+'×';
+      el('rect', { x:0, y:y-16, width:W, height:36, fill:'transparent' }, g);
+      var hdr = isEn ? 'Key fix: ' : '主要修复：';
+      var spd = isEn ? 'Speedup: ' : '加速比：';
+      g.addEventListener('mouseenter', function(e){ showTip(e, '<b>'+d.name+'</b> ('+d.tag+')<br>'+hdr+d.fix+'<br>'+spd+'<b>'+d.sp+'×</b><br>'+d.note); });
+      g.addEventListener('mousemove', moveTip);
+      g.addEventListener('mouseleave', hideTip);
+    });
+    document.getElementById(id).appendChild(svg);
+  }
+
+  function renderHeroRight(id, isEn){
+    var groups = [
+      { title:'NanoChat BF16', sub:isEn?'Unified MFU':'统一 MFU', items:[
+        { s:'gpu', ref:50.19, opt:58.84, ceil:'93.7% SOL', tip:'H200 Neon (2 GPU): 50.19% → 58.84% (1.172× · 93.7% SOL)' },
+        { s:'npu', ref:21.72, opt:47.27, ceil:'92.6% SOL', tip:'910C Neon (8 NPU, 10 Ascend C): 21.72% → 47.27% (2.176× · 92.6% SOL)' },
+        { s:'glm', ref:21.72, opt:38.24, ceil:'74.9% SOL', tip:'910C GLM-5.4 (8 NPU, PyTorch): 21.72% → 38.24% (1.761× · 74.9% SOL)' },
+      ]},
+      { title:'LLaVA-1.5-7B', sub:'BF16 MFU', items:[
+        { s:'gpu', ref:20.20, opt:63.00, ceil:'~95% SOL', tip:'H200 Neon (2 GPU): 20.2% → 63.0% (3.12× · ~95% SOL)' },
+        { s:'npu', ref:11.30, opt:47.39, ceil:'~80% SOL', tip:'910C Neon (8 NPU mix665k): 11.3% → 47.39% (4.20× · ~78–82% SOL)' },
+      ]},
+      { title:'Qwen3.8-FN bs=8*', sub:'STREAM MBU', items:[
+        { s:'gpu', ref:25.70, opt:46.00, ceil:'46% SOL', tip:isEn?'H200 Neon 10h (TP=4, EP=4): 25.7% → 46.0% STREAM (R28: 55.0%)':'H200 Neon 10h (TP=4, EP=4)：25.7% → 46.0% STREAM（R28 达 55.0%）' },
+        { s:'npu', ref:8.35,  opt:28.06, ceil:'28% SOL', tip:isEn?'910C Neon 10h (TP=8, EP=8 forced by 64 GB HBM): 8.35% → 28.1% STREAM (MoE ops hit 79%)':'910C Neon 10h（64 GB 显存墙致 TP=8, EP=8）：8.35% → 28.1% STREAM（MoE 算子已达 79%）' },
+      ]},
+      { title:'Qwen3.8-FN 8K×8*', sub:'Prefill MFU', items:[
+        { s:'gpu', ref:12.09, opt:12.47, ceil:'~19% SOL', tip:'H200 sglang (4 GPU TP=4, EP=4): 12.1% → 12.5% MFU (38.8K tok/s)' },
+        { s:'npu', ref:3.79,  opt:4.40,  ceil:'~5.5% SOL', tip:isEn?'910C (8 NPU TP=8, EP=8, chunk=2048): 3.79% → 4.40% MFU (10.4K tok/s)':'910C（8 卡 TP=8, EP=8, chunk=2048）：3.79% → 4.40% MFU (10.4K tok/s)' },
+      ]},
+    ];
+    var W = 468, left = 114, right = 320, top = 12, subGap = 18, gGap = 16, y = top, pts = [];
+    groups.forEach(function(g, gi){
+      g.items.forEach(function(it, ii){ pts.push({ g:g, it:it, y:y+ii*subGap, first:ii===0, gi:gi }); });
+      y += g.items.length * subGap + gGap;
+    });
+    var H = y + 14;
+    var svg = el('svg', { viewBox:'0 0 '+W+' '+H, role:'img' });
+    var sx = function(v){ return left + (v / 70) * (right - left); };
+    el('text', { x:W-2, y:top-2, 'text-anchor':'end', fill:'var(--faint)', 'font-size':9.2, 'font-family':'var(--mono)' }, svg).textContent = isEn ? 'Final / Ceiling' : '终态 / 物理上限';
+    [0, 20, 40, 60].forEach(function(tk){
+      var x = sx(tk);
+      el('line', { x1:x, y1:top+4, x2:x, y2:H-20, stroke:'var(--hair)', 'stroke-width':1, 'stroke-dasharray':tk===0?'':'3 3' }, svg);
+      el('text', { x:x, y:H-5, 'text-anchor':'middle', fill:'var(--faint)', 'font-size':10, 'font-family':'var(--mono)' }, svg).textContent = tk + '%';
+    });
+    var cmap = { gpu:'var(--c-gpu)', npu:'var(--c-npu)', glm:'var(--c-glm)' };
+    pts.forEach(function(p){
+      if (p.first){
+        if (p.gi > 0) el('line', { x1:0, y1:p.y-12, x2:W, y2:p.y-12, stroke:'var(--hair-2)', 'stroke-width':1 }, svg);
+        el('text', { x:0, y:p.y+3, fill:'var(--ink)', 'font-size':11.2, 'font-weight':700 }, svg).textContent = p.g.title;
+        el('text', { x:0, y:p.y+16, fill:'var(--muted)', 'font-size':9.4, 'font-family':'var(--mono)' }, svg).textContent = p.g.sub;
+      }
+      var c = cmap[p.it.s], x1 = sx(p.it.ref), x2 = sx(p.it.opt);
+      var grp = el('g', { class:'hit-g' }, svg);
+      el('line', { x1:x1, y1:p.y, x2:x2, y2:p.y, stroke:c, 'stroke-width':2.8, 'stroke-linecap':'round' }, grp);
+      el('circle', { cx:x1, cy:p.y, r:4.0, fill:'var(--white)', stroke:c, 'stroke-width':2 }, grp);
+      el('circle', { cx:x2, cy:p.y, r:5.2, fill:c, stroke:'var(--white)', 'stroke-width':1.8 }, grp);
+      el('text', { x:right+7, y:p.y+3.5, fill:'var(--ink)', 'font-size':10.2, 'font-family':'var(--mono)' }, grp).textContent = p.it.opt.toFixed(1)+'%';
+      el('text', { x:W-2, y:p.y+3.5, 'text-anchor':'end', fill:'var(--muted)', 'font-size':9.6, 'font-family':'var(--mono)' }, grp).textContent = '('+p.it.ceil+')';
+      el('rect', { x:left-4, y:p.y-8, width:W-left, height:16, fill:'transparent' }, grp);
+      grp.addEventListener('mouseenter', function(e){ showTip(e, '<b>'+p.g.title+' · '+p.g.sub+'</b><br>'+p.it.tip); });
+      grp.addEventListener('mousemove', moveTip);
+      grp.addEventListener('mouseleave', hideTip);
+    });
+    document.getElementById(id).appendChild(svg);
+  }
+
+  function renderNanoChatSOL(id, isEn){
+    var W = 410, H = 228, padL = 36, padR = 10, padT = 22, padB = 46;
+    var svg = el('svg', { viewBox:'0 0 '+W+' '+H, role:'img' });
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var sy = function(v){ return padT + plotH * (1 - v / 100); };
+    [0, 25, 50, 75, 100].forEach(function(tk){
+      var y = sy(tk);
+      el('line', { x1:padL, y1:y, x2:W-padR, y2:y, stroke:'var(--hair)', 'stroke-width':1, 'stroke-dasharray':tk===0?'':'3 3' }, svg);
+      el('text', { x:padL-6, y:y+3.5, 'text-anchor':'end', fill:'var(--faint)', 'font-size':10, 'font-family':'var(--mono)' }, svg).textContent = tk + '%';
+    });
+    var grps = [
+      { title:isEn?'Unified BF16 MFU':'统一 BF16 MFU', cx:padL+plotW*0.25, bars:[
+        { s:'gpu', lbl:'H200', v:58.84, note:'Strict 55.52% · 1.0448 s/upd' },
+        { s:'npu', lbl:'910C', v:47.27, note:'Strict 44.60% · 3,422 ms · 10 Ascend C' },
+        { s:'glm', lbl:'GLM5.4', v:38.24, note:'Strict 36.08% · 4,230 ms · PyTorch' },
+      ]},
+      { title:isEn?'% of Empirical Roofline':'物理 Roofline 饱和度', cx:padL+plotW*0.75, bars:[
+        { s:'gpu', lbl:'H200', v:93.7, note:'0.9785 s / 1.0448 s = 93.7% SOL' },
+        { s:'npu', lbl:'910C', v:92.6, note:'3,169 ms / 3,422 ms = 92.6% SOL' },
+        { s:'glm', lbl:'GLM5.4', v:74.9, note:'3,169 ms / 4,230 ms = 74.9% SOL' },
+      ]},
+    ];
+    var cmap = { gpu:'var(--c-gpu)', npu:'var(--c-npu)', glm:'var(--c-glm)' }, bw = 38, gap = 10;
+    grps.forEach(function(g){
+      el('text', { x:g.cx, y:H-8, 'text-anchor':'middle', fill:'var(--ink)', 'font-size':12, 'font-weight':700 }, svg).textContent = g.title;
+      var tot = g.bars.length*bw + (g.bars.length-1)*gap, x0 = g.cx - tot/2;
+      g.bars.forEach(function(b, i){
+        var x = x0 + i*(bw+gap), y = sy(b.v), r = 4, cg = el('g', { class:'hit-g' }, svg);
+        var d = 'M'+x+','+sy(0)+' L'+x+','+(y+r)+' Q'+x+','+y+' '+(x+r)+','+y+' L'+(x+bw-r)+','+y+' Q'+(x+bw)+','+y+' '+(x+bw)+','+(y+r)+' L'+(x+bw)+','+sy(0)+' Z';
+        el('path', { d:d, fill:cmap[b.s] }, cg);
+        el('text', { x:x+bw/2, y:y-5, 'text-anchor':'middle', fill:'var(--ink)', 'font-size':11, 'font-weight':700, 'font-family':'var(--mono)' }, cg).textContent = b.v.toFixed(1)+'%';
+        el('text', { x:x+bw/2, y:sy(0)+14, 'text-anchor':'middle', fill:'var(--muted)', 'font-size':10, 'font-family':'var(--mono)' }, cg).textContent = b.lbl;
+        cg.addEventListener('mouseenter', function(e){ showTip(e, '<b>'+b.lbl+' · '+g.title+'</b><br><b>'+b.v.toFixed(2)+'%</b><br>'+b.note); });
+        cg.addEventListener('mousemove', moveTip);
+        cg.addEventListener('mouseleave', hideTip);
+      });
+    });
+    document.getElementById(id).appendChild(svg);
+  }
+
+  function renderFlashBreak(id, isEn){
+    var segs = [
+      { name:'48× MoE GMM_NZ', ms:4.55, s:'npu', note:isEn?'~1,000 GB/s/card (~79% empirical STREAM)':'已达 ~1,000 GB/s/卡（约 79% STREAM）' },
+      { name:isEn?'96× HCCL AllReduce':'96× HCCL 同步', ms:3.35, s:'gpu', note:isEn?'8-card HCCS sequential latency (TP=8 forced by 64 GB)':'8 卡 HCCS 串行延迟（64 GB 显存墙致 TP=8）' },
+      { name:'36L GDN + 12L QSA', ms:3.12, s:'npu', note:'GDN 1.47 ms (0.83 ms single kernel) + QSA 1.65 ms' },
+      { name:isEn?'Route / Head / Bubbles':'路由/LM Head/气泡', ms:2.92, s:'glm', note:isEn?'48L routing + PLE + LM Head + ~1,200 NPUGraph bubbles':'48L 路由 + PLE + LM Head + ~1,200 核发射气泡' },
+      { name:isEn?'96× HC GEMM + Mix':'96× HC GEMM+混合', ms:2.60, s:'npu', note:isEn?'1.51 ms GEMM + 1.10 ms Ascend C mix (replicated 8×)':'1.51 ms GEMM + 1.10 ms Ascend C 混合（8 卡复制）' },
+    ];
+    var total = segs.reduce(function(a,b){ return a + b.ms; }, 0);
+    var W = 434, H = 228, left = 122, right = 338, top = 26, step = 36;
+    var svg = el('svg', { viewBox:'0 0 '+W+' '+H, role:'img' });
+    var sx = function(v){ return left + (v / 5.0) * (right - left); };
+    el('text', { x:0, y:13, fill:'var(--muted)', 'font-size':10.8, 'font-family':'var(--mono)' }, svg).textContent = isEn ? 'Step 16.54 ms (pure HBM floor: 4.64 ms)' : '整步 16.54 ms（物理纯 HBM 下限仅 4.64 ms）';
+    [0, 1, 2, 3, 4, 5].forEach(function(tk){
+      var x = sx(tk);
+      el('line', { x1:x, y1:top-4, x2:x, y2:H-20, stroke:'var(--hair)', 'stroke-width':1, 'stroke-dasharray':tk===0?'':'3 3' }, svg);
+      el('text', { x:x, y:H-5, 'text-anchor':'middle', fill:'var(--faint)', 'font-size':10, 'font-family':'var(--mono)' }, svg).textContent = tk + 'ms';
+    });
+    var cmap = { gpu:'var(--c-gpu)', npu:'var(--c-npu)', glm:'var(--c-glm)' };
+    segs.forEach(function(d, i){
+      var y = top + i*step + 14, g = el('g', { class:'hit-g' }, svg);
+      el('text', { x:0, y:y+4, fill:'var(--ink)', 'font-size':11.3, 'font-weight':600 }, g).textContent = d.name;
+      var x0 = sx(0), x1 = sx(d.ms), bw = Math.max(6, x1 - x0), r = 4;
+      var path = 'M'+x0+','+(y-9)+' L'+(x0+bw-r)+','+(y-9)+' Q'+(x0+bw)+','+(y-9)+' '+(x0+bw)+','+(y-9+r)+' L'+(x0+bw)+','+(y+9-r)+' Q'+(x0+bw)+','+(y+9)+' '+(x0+bw-r)+','+(y+9)+' L'+x0+','+(y+9)+' Z';
+      el('path', { d:path, fill:cmap[d.s] }, g);
+      var pct = Math.round(d.ms / total * 100);
+      el('text', { x:x1+6, y:y+4, fill:'var(--ink)', 'font-size':10.8, 'font-family':'var(--mono)', 'font-weight':700 }, g).textContent = d.ms.toFixed(2)+'ms ('+pct+'%)';
+      el('rect', { x:0, y:y-14, width:W, height:28, fill:'transparent' }, g);
+      g.addEventListener('mouseenter', function(e){ showTip(e, '<b>'+d.name+'</b><br><b>'+d.ms.toFixed(2)+' ms</b> ('+pct+'%)<br>'+d.note); });
+      g.addEventListener('mousemove', moveTip);
+      g.addEventListener('mouseleave', hideTip);
+    });
+    document.getElementById(id).appendChild(svg);
+  }
+
+  renderHeroLeft('zh-hero-left', false); renderHeroLeft('en-hero-left', true);
+  renderHeroRight('zh-hero-right', false); renderHeroRight('en-hero-right', true);
+  renderNanoChatSOL('zh-chart-sol', false); renderNanoChatSOL('en-chart-sol', true);
+  renderFlashBreak('zh-chart-break', false); renderFlashBreak('en-chart-break', true);
+
+  // Mirror <details> state across languages
+  document.addEventListener('toggle', function(e){
+    var d = e.target; if (d.tagName !== 'DETAILS') return;
+    var k = d.getAttribute('data-k'); if (!k) return;
+    q('details[data-k="'+k+'"]').forEach(function(x){ if (x !== d && x.open !== d.open) x.open = d.open; });
+  }, true);
+
+  // TOC scrollspy
+  var ticking = false;
+  function spy(){
+    ticking = false;
+    var toc = document.querySelector('.L-'+lang()+' .ar-toc'); if (!toc) return;
+    var links = q('a[href^="#"]', toc), cur = null;
+    links.forEach(function(a){
+      var elT = document.getElementById(a.getAttribute('href').slice(1));
+      if (elT && elT.getBoundingClientRect().top < 150) cur = a;
+    });
+    links.forEach(function(a){ a.classList.toggle('active', a === cur); });
+  }
+  window.addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(spy); } }, { passive:true });
+
+  // Language switch (same UX as rsi-infra-bench)
+  function bare(h){ return (h || '').replace(/^#/, '').replace(/^(zh|en)-/, ''); }
+  function setLang(l){
+    if (l === lang()) return;
+    var curScrollRatio = window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    H.className = 'lang-' + l; H.lang = l === 'zh' ? 'zh-CN' : 'en';
+    document.title = l === 'zh' ? 'CUDA 的护城河正在瓦解：Agent 在 NPU 和 GPU 上的优化能力对比' : "CUDA's Moat Is Eroding: Benchmarking Agentic Infra Optimization on NPU vs. GPU";
+    try { localStorage.setItem('rba-ascend-blog-lang', l); } catch(e){}
+    try {
+      var u = new URL(location.href); u.searchParams.set('lang', l);
+      if (u.hash) u.hash = '#' + l + '-' + bare(u.hash);
+      history.replaceState(null, '', u.toString());
+    } catch(e){}
+    window.scrollTo(0, curScrollRatio * (document.documentElement.scrollHeight - window.innerHeight));
+    spy();
+  }
+  q('.lang-sw button').forEach(function(b){ b.addEventListener('click', function(){ setLang(b.getAttribute('data-l')); }); });
+  spy();
+})();
+</script>
+</body>
+</html>
