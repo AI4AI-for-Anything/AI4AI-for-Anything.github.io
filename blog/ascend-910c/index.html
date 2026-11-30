@@ -281,7 +281,7 @@ nav.top>a.on{color:var(--red);border-bottom-color:var(--red)}
       GPU 过去的优势来自硬件算力和 CUDA 生态。随着 Agent 优化 Infra 的能力提升，CUDA 生态的门槛正在降低。沿用 <a href="https://ai4ai-for-anything.github.io/blog/rsi-infra-bench/" target="_blank" rel="noopener">RSI-Infra Bench</a> 的冻结裁判与长程迭代方式，我们为模型提供 <strong>Ascend 910C</strong> 工具链和 <code>ascend-opt</code> Skill。目前最强的 Agent（Gemini 4 Neon）已在 910C 上完成多类任务的迁移、修 bug 与手写 Ascend C 算子（全程 BF16/FP32，无降精度）：
     </p>
     <ul class="tldr-list">
-      <li><strong>多模态与预训练</strong>：LLaVA-1.5-7B <code>4.20×</code>（MFU <code>47.39%</code>）；NanoChat D24 <code>2.18×</code>（手写 10 个 Ascend C 核，达实测上限 <code>92.6%</code>，接近 H200 的 <code>93.7%</code>）。</li>
+      <li><strong>多模态与预训练</strong>：LLaVA-1.5-7B 10h 达 <code>6.46×</code>（MFU <code>56.52%</code>，达 <code>~91%</code> 实测上限；同题 GLM-5.4 <code>5.99×</code> / <code>51.90%</code>；300 步 <code>mix665k</code> <code>4.20×</code>）；NanoChat D24 <code>2.18×</code>（手写 10 个 Ascend C 核，达实测上限 <code>92.6%</code>，接近 H200 的 <code>93.7%</code>）。</li>
       <li><strong>非常规与自定义算子</strong>：3DGS 30K 步 <code>203.5×</code>（418 万个高斯球，PSNR <code>27.51 dB</code>）；Flash-QSA 64K 稀疏算子与 Qwen3.8-Flash-Next 176.7B 推理（<code>bs=8</code> Decode <code>3.41×</code>，4K Prefill <code>52.3×</code>）。</li>
       <li><strong>多机 RL</strong>：64 卡 256K Agentic RL 端到端 <code>2.82×</code>（Rollout <code>3.59×</code>，7.80M tok 逐比特一致）。</li>
       <li><strong>跨硬件对比与开源</strong>：通过 MFU、MBU 和实测上限对比 H200 与 910C 的优化差距，分析轨迹差异并开源全部代码与 13 份 Trace 至 <a href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend" target="_blank" rel="noopener">ResearchBoost-Agent (<code>ascend</code> 分支)</a>；ResearchBoost Agent 也已集成 <code>ascend-opt</code> Skill，NPU 用户可直接用于优化模型。</li>
@@ -379,10 +379,10 @@ nav.top>a.on{color:var(--red);border-bottom-color:var(--red)}
         <tbody>
           <tr>
             <td>LLaVA-1.5-7B</td>
-            <td>多模态 Stage-2 SFT<br>8×910C · BF16</td>
+            <td>多模态 Stage-2 SFT<br>8×910C · 严格 BF16</td>
             <td>HF 4D mask 静默禁用 NPU FA（慢 25×）；FSDP 微批次缺 <code>no_sync</code></td>
-            <td class="n"><span class="hi">4.20×</span></td>
-            <td>官方 Vicuna-7B + <code>mix665k</code> 300 步：Val PPL <code>2.3017 vs 2.3017</code>，MFU <strong>47.39%</strong></td>
+            <td class="n"><span class="hi">6.46×</span> (Neon)<br>5.99× (GLM-5.4)</td>
+            <td>同基线 10h 实测（<code>18,769.6 ms</code>）：Neon <code>2,906.7 ms</code>（<strong>56.52% MFU</strong>，R5）vs GLM-5.4 <code>3,132.6 ms</code>（<strong>51.90% MFU</strong>，R7），均 <strong>N1 PASS</strong>；<code>mix665k</code> 300 步 <code>4.20×</code>（Val PPL <code>2.3017 vs 2.3017</code>）</td>
           </tr>
           <tr>
             <td>NanoChat D24</td>
@@ -630,8 +630,8 @@ out = torch.ops.flashqsa_cann.sparse_attn_fwd(q, k, v, top_blocks, q_pos, 4, sca
             <td><strong>LLaVA-1.5-7B</strong><br>多模态 BF16 SFT</td>
             <td>MFU</td>
             <td>2 卡 · <code>3.12×</code><br><code>20.2% →</code> <strong>63.0%</strong></td>
-            <td>8 卡 <code>mix665k</code> · <code>4.20×</code><br><code>11.3% →</code> <strong>47.39%</strong></td>
-            <td>GPU 达真实形状上限 <strong>~95% SOL%</strong>；910C（含 8 卡 FSDP 通信）达 <strong>~78%–82%</strong></td>
+            <td>8 卡 10h 实测：<br>Neon <code>8.7% →</code> <strong>56.52%</strong> (<code>6.46×</code>)<br>GLM-5.4 <code>8.7% →</code> <strong>51.90%</strong> (<code>5.99×</code>)</td>
+            <td><span class="hi">GPU ~95% vs NPU ~91% SOL%</span><br>8 卡 ZeRO-2 / FSDP 通信下，Neon 已接近 H200 饱和度（GLM-5.4 达 <code>~84%</code>，配合完整 Skill 达 <code>59.25%</code>）</td>
           </tr>
           <tr>
             <td><strong>Qwen3.8-Flash-Next</strong><br><code>bs=8, 8K/1024</code></td>
@@ -798,7 +798,7 @@ out = torch.ops.flashqsa_cann.sparse_attn_fwd(q, k, v, top_blocks, q_pos, 4, sca
 
     <h3 id="zh-sec-glm54"><span class="n">3.1</span>多模型实证：以 GLM-5.4 在 4 条赛道上的 10h 真机表现为例</h3>
 
-    <p>以 <strong>GLM-5.4</strong> 为例：在未提供 Skill 时，它在 NanoChat 第 5 轮因环境中找不到旧资料假设的编译配置而放弃了自定义 Ascend C 算子；接入 <code>ascend-opt</code> Skill 后，GLM-5.4 在 20 分钟内就一次编通自定义 Ascend C <code>.so</code>，并在严格隔离的 <strong>4 个 10 小时 <code>/goal</code> 任务</strong>上全部完成真机验证（LLaVA 达 <strong>6.84× / 59.25% MFU</strong>）：</p>
+    <p>以 <strong>GLM-5.4</strong> 为例：在未提供 Skill 时，它在 NanoChat 第 5 轮因环境中找不到旧资料假设的编译配置而放弃了自定义 Ascend C 算子；接入 <code>ascend-opt</code> Skill 后，GLM-5.4 在 20 分钟内就一次编通自定义 Ascend C <code>.so</code>，并在严格隔离的 <strong>4 个 10 小时 <code>/goal</code> 任务</strong>上全部完成真机验证（LLaVA 达 <strong>5.99× / 51.90% MFU</strong>，配合完整 Skill 进一步达 <strong>6.84× / 59.25% MFU</strong>）：</p>
 
     <div class="tbl">
       <table class="prose-t">
@@ -812,10 +812,10 @@ out = torch.ops.flashqsa_cann.sparse_attn_fwd(q, k, v, top_blocks, q_pos, 4, sca
         </thead>
         <tbody>
           <tr>
-            <td><strong>LLaVA-1.5-7B</strong><br>8×910C · CANN 8.5.1</td>
-            <td><code>18,770 → 2,744.1 ms</code>（<code>46.60 samp/s</code>，零激活重算，<code>54.89 GiB</code>）</td>
-            <td class="n"><span class="hi">6.84×</span></td>
-            <td><strong>59.25%</strong> 诚实 BF16 MFU（设备忙碌率 <strong>99.4%</strong>，未重叠通信仅 27.9 ms，N1 PASS）</td>
+            <td><strong>LLaVA-1.5-7B</strong><br>8×910C · 严格 BF16</td>
+            <td><code>18,770 → 3,132.6 ms</code>（Judge <code>3,145.2 ms</code>，<code>43.82 GiB</code>）；配合完整 Skill 达 <code>2,744.1 ms</code>（零重算，<code>54.89 GiB</code>）</td>
+            <td class="n"><span class="hi">5.99×</span><br>6.84×（+Skill）</td>
+            <td><strong>51.90%</strong> MFU（同题 Neon <code>6.46× / 56.52%</code>）；+Skill 达 <strong>59.25%</strong> MFU（设备忙碌率 <strong>99.4%</strong>），均 <strong>N1 PASS</strong></td>
           </tr>
           <tr>
             <td><strong>NanoChat D24</strong><br>8×910C · 严格 BF16</td>
@@ -879,7 +879,7 @@ cp -r RBA-Ascend/skills/ascend-opt /path/to/your-project/.claude/skills/
       GPU dominance has long rested on two pillars: silicon performance and the CUDA ecosystem. As coding agents get stronger at systems and kernel optimization, the CUDA ecosystem barrier is rapidly shrinking. Following the frozen-judge, long-horizon iteration setup of <a href="https://ai4ai-for-anything.github.io/blog/rsi-infra-bench/" target="_blank" rel="noopener">RSI-Infra Bench</a>, we equip models with <strong>Ascend 910C</strong> toolchains and the progressive <code>ascend-opt</code> skill. Our strongest agent (Gemini 4 Neon) already handles migration, silent-fallback bug fixes, and custom Ascend C kernel authoring end to end under a strict BF16/FP32 floor (zero quantization downgrade):
     </p>
     <ul class="tldr-list">
-      <li><strong>Multimodal &amp; Pretraining</strong>: LLaVA-1.5-7B <code>4.20×</code> (MFU <code>47.39%</code>); NanoChat D24 <code>2.18×</code> (10 hand-written Ascend C kernels, reaching <code>92.6%</code> of empirical physical ceiling, closely matching H200's <code>93.7%</code>).</li>
+      <li><strong>Multimodal &amp; Pretraining</strong>: LLaVA-1.5-7B <code>6.46×</code> (MFU <code>56.52%</code>, <code>~91%</code> of empirical ceiling; GLM-5.4 <code>5.99×</code> / <code>51.90%</code>; 300-step <code>mix665k</code> <code>4.20×</code>); NanoChat D24 <code>2.18×</code> (10 hand-written Ascend C kernels, reaching <code>92.6%</code> of empirical physical ceiling, closely matching H200's <code>93.7%</code>).</li>
       <li><strong>Non-Standard &amp; Custom Kernels</strong>: Full-scale 30K-iter 3DGS <code>203.5×</code> (4.18M Gaussians, PSNR <code>27.51 dB</code>); Flash-QSA 64K sparse attention &amp; Qwen3.8-Flash-Next 176.7B serving (<code>bs=8</code> decode <code>3.41×</code>, 4K prefill <code>52.3×</code>).</li>
       <li><strong>Multi-Node RL</strong>: 64-NPU full-256K Agentic RL <code>2.82×</code> end-to-end (<code>3.59×</code> rollout, bitwise-exact across 7.80M tokens).</li>
       <li><strong>Cross-Hardware Analysis &amp; Open Release</strong>: We compare H200 vs. 910C on the same tasks via MFU, STREAM MBU, and empirical ceilings, analyze trace-level gaps, and open-source all code and 13 traces in <a href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/ascend" target="_blank" rel="noopener">ResearchBoost-Agent (<code>ascend</code> branch)</a>. ResearchBoost-Agent also ships the <code>ascend-opt</code> skill so NPU users can optimize their own models directly.</li>
@@ -977,10 +977,10 @@ cp -r RBA-Ascend/skills/ascend-opt /path/to/your-project/.claude/skills/
         <tbody>
           <tr>
             <td>LLaVA-1.5-7B</td>
-            <td>Multimodal Stage-2 SFT<br>8×910C · BF16</td>
+            <td>Multimodal Stage-2 SFT<br>8×910C · Strict BF16</td>
             <td>HF 4D mask silently disabled NPU FA (25× slower); missing FSDP micro-batch <code>no_sync</code></td>
-            <td class="n"><span class="hi">4.20×</span></td>
-            <td>Official Vicuna-7B + <code>mix665k</code> 300 steps: Val PPL <code>2.3017 vs 2.3017</code>, MFU <strong>47.39%</strong></td>
+            <td class="n"><span class="hi">6.46×</span> (Neon)<br>5.99× (GLM-5.4)</td>
+            <td>10h head-to-head (<code>18,769.6 ms</code> ref): Neon <code>2,906.7 ms</code> (<strong>56.52% MFU</strong>, R5) vs. GLM-5.4 <code>3,132.6 ms</code> (<strong>51.90% MFU</strong>, R7), both <strong>N1 PASS</strong>; <code>mix665k</code> 300-step <code>4.20×</code> (Val PPL <code>2.3017 vs 2.3017</code>)</td>
           </tr>
           <tr>
             <td>NanoChat D24</td>
@@ -1225,8 +1225,8 @@ out = torch.ops.flashqsa_cann.sparse_attn_fwd(q, k, v, top_blocks, q_pos, 4, sca
             <td><strong>LLaVA-1.5-7B</strong><br>Multimodal BF16 SFT</td>
             <td>MFU</td>
             <td>2×H200 · <code>3.12×</code><br><code>20.2% →</code> <strong>63.0%</strong></td>
-            <td>8×910C <code>mix665k</code> · <code>4.20×</code><br><code>11.3% →</code> <strong>47.39%</strong></td>
-            <td>GPU reaches <strong>~95% SOL%</strong>; 910C (with 8-card FSDP comm) reaches <strong>~78%–82% SOL%</strong></td>
+            <td>8×910C 10h:<br>Neon <code>8.7% →</code> <strong>56.52%</strong> (<code>6.46×</code>)<br>GLM-5.4 <code>8.7% →</code> <strong>51.90%</strong> (<code>5.99×</code>)</td>
+            <td><span class="hi">GPU ~95% vs. NPU ~91% SOL%</span><br>Under 8-card ZeRO-2 / FSDP comm, Neon closely approaches H200 saturation (GLM-5.4 reaches <code>~84%</code>, and <code>59.25%</code> with full skills)</td>
           </tr>
           <tr>
             <td><strong>Qwen3.8-Flash-Next</strong><br><code>bs=8, 8K/1024</code></td>
@@ -1393,7 +1393,7 @@ out = torch.ops.flashqsa_cann.sparse_attn_fwd(q, k, v, top_blocks, q_pos, 4, sca
 
     <h3 id="en-sec-glm54"><span class="n">3.1</span>Example Across Models: GLM-5.4 Silicon-Verified on All 4 Tracks (10h Each)</h3>
 
-    <p>Taking <strong>GLM-5.4</strong> as a concrete example: without skills, it abandoned custom Ascend C in NanoChat Round 5 when legacy build configs failed. Once equipped with <code>ascend-opt</code>, GLM-5.4 compiled its first custom Ascend C <code>.so</code> in 20 minutes and completed silicon-verified 10-hour <code>/goal</code> campaigns across all 4 isolated tracks (reaching <strong>6.84× / 59.25% MFU</strong> on LLaVA):</p>
+    <p>Taking <strong>GLM-5.4</strong> as a concrete example: without skills, it abandoned custom Ascend C in NanoChat Round 5 when legacy build configs failed. Once equipped with <code>ascend-opt</code>, GLM-5.4 compiled its first custom Ascend C <code>.so</code> in 20 minutes and completed silicon-verified 10-hour <code>/goal</code> campaigns across all 4 isolated tracks (reaching <strong>5.99× / 51.90% MFU</strong> on LLaVA head-to-head and <strong>6.84× / 59.25% MFU</strong> with full skill guidance):</p>
 
     <div class="tbl">
       <table class="prose-t">
@@ -1407,10 +1407,10 @@ out = torch.ops.flashqsa_cann.sparse_attn_fwd(q, k, v, top_blocks, q_pos, 4, sca
         </thead>
         <tbody>
           <tr>
-            <td><strong>LLaVA-1.5-7B</strong><br>8×910C · CANN 8.5.1</td>
-            <td><code>18,770 → 2,744.1 ms</code> (<code>46.60 samp/s</code>, zero recompute, <code>54.89 GiB</code>)</td>
-            <td class="n"><span class="hi">6.84×</span></td>
-            <td><strong>59.25%</strong> honest BF16 MFU (<strong>99.4%</strong> device busy, 27.9 ms exposed comm, N1 PASS)</td>
+            <td><strong>LLaVA-1.5-7B</strong><br>8×910C · Strict BF16</td>
+            <td><code>18,770 → 3,132.6 ms</code> (Judge <code>3,145.2 ms</code>, <code>43.82 GiB</code>); with full skill: <code>2,744.1 ms</code> (zero recompute, <code>54.89 GiB</code>)</td>
+            <td class="n"><span class="hi">5.99×</span><br>6.84× (+Skill)</td>
+            <td><strong>51.90%</strong> MFU (vs. Neon <code>6.46× / 56.52%</code>); +Skill hits <strong>59.25%</strong> MFU (<strong>99.4%</strong> device busy), both <strong>N1 PASS</strong></td>
           </tr>
           <tr>
             <td><strong>NanoChat D24</strong><br>8×910C · Strict BF16</td>
@@ -1495,7 +1495,7 @@ cp -r RBA-Ascend/skills/ascend-opt /path/to/your-project/.claude/skills/
     var data = [
       { name:'3DGS garden', tag:'1×910C FP32 · 30K', fix:isEn?'Fix 139× AiCPU':'消 139× AiCPU', sp:203.46, note:isEn?'5,716 → 28.10 ms/iter · 4.18M Gaussians PSNR 27.51 dB':'5,716 → 28.10 ms/iter · 418 万个高斯球 PSNR 27.51 dB' },
       { name:isEn?'Qwen3.8-FN 4K Pre':'Qwen3.8-FN 4K Pre', tag:'8×910C 176.7B', fix:isEn?'Fix 1,933× AiCPU':'消 1,933× AiCPU', sp:52.26, note:'117.7 → 6,151 tok/s (CANN 8.5.1) · 32-NPU 21,280+ tok/s' },
-      { name:'LLaVA-1.5-7B', tag:'8×910C SFT', fix:isEn?'Fix 4D mask FA':'修 4D mask 禁用 FA', sp:4.20, note:'13,394 → 3,192 ms (mix665k 4.20×, MFU 47.39%, Val PPL 2.3017)' },
+      { name:'LLaVA-1.5-7B', tag:'8×910C SFT', fix:isEn?'Fix 4D mask FA':'修 4D mask 禁用 FA', sp:6.46, note:isEn?'18,770 → 2,906.7 ms (Neon 6.46×, 56.5% MFU; GLM-5.4 5.99×, 51.9%; mix665k 4.20×)':'18,770 → 2,906.7 ms（Neon 6.46× / 56.5% MFU；GLM-5.4 5.99× / 51.9%；mix665k 4.20×）' },
       { name:'Qwen3.8-FN bs=8', tag:'8×910C TP8/EP8', fix:isEn?'11 Ascend C ops':'11 核 Ascend C', sp:3.41, note:isEn?'56.34 → 16.54 ms/tok · 28.1% STREAM MBU (TP8/EP8 forced by 64 GB HBM)':'56.34 → 16.54 ms/tok · 28.1% STREAM MBU（64 GB 显存墙致 TP=8, EP=8）' },
       { name:'256K Agentic RL', tag:'64×910C Sandbox', fix:isEn?'Fix 18.7G leak':'清 18.7G 卸载泄漏', sp:2.82, note:isEn?'23,408 → 8,299 s (Rollout 3.59×) · 7.80M tok 0.0 exact':'23,408 → 8,299 s (Rollout 3.59×) · 7.80M tok 0.0 逐比特' },
       { name:'NanoChat D24', tag:'8×910C BF16', fix:isEn?'10 Ascend C ops':'10 核双缓冲 Ascend C', sp:2.18, note:isEn?'7,448 → 3,422 ms · 92.6% physical roofline (GLM-5.4: 1.76×)':'7,448 → 3,422 ms · 92.6% 物理 Roofline (GLM-5.4: 1.76×)' },
@@ -1538,7 +1538,8 @@ cp -r RBA-Ascend/skills/ascend-opt /path/to/your-project/.claude/skills/
       ]},
       { title:'LLaVA-1.5-7B', sub:'BF16 MFU', items:[
         { s:'gpu', ref:20.20, opt:63.00, ceil:'~95% SOL', tip:'H200 Neon (2 GPU): 20.2% → 63.0% (3.12× · ~95% SOL)' },
-        { s:'npu', ref:11.30, opt:47.39, ceil:'~80% SOL', tip:'910C Neon (8 NPU mix665k): 11.3% → 47.39% (4.20× · ~78–82% SOL)' },
+        { s:'npu', ref:8.70,  opt:56.52, ceil:'~91% SOL', tip:isEn?'910C Neon (8 NPU 10h): 8.7% → 56.52% (6.46× · ~91% SOL, N1 PASS)':'910C Neon（8 卡 10h）：8.7% → 56.52%（6.46× · ~91% SOL，N1 PASS）' },
+        { s:'glm', ref:8.70,  opt:51.90, ceil:'~84% SOL', tip:isEn?'910C GLM-5.4 (8 NPU 10h): 8.7% → 51.90% (5.99× · ~84% SOL; 6.84× / 59.25% with full skill)':'910C GLM-5.4（8 卡 10h）：8.7% → 51.90%（5.99× · ~84% SOL；完整 Skill 达 6.84× / 59.25%）' },
       ]},
       { title:'Qwen3.8-FN bs=8*', sub:'STREAM MBU', items:[
         { s:'gpu', ref:25.70, opt:46.00, ceil:'46% SOL', tip:isEn?'H200 Neon 10h (TP=4, EP=4): 25.7% → 46.0% STREAM (R28: 55.0%)':'H200 Neon 10h (TP=4, EP=4)：25.7% → 46.0% STREAM（R28 达 55.0%）' },
