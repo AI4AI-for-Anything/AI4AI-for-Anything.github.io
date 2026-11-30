@@ -228,6 +228,31 @@ nav.top>a.on{color:var(--red);border-bottom-color:var(--red)}
 .hero-note strong{color:var(--ink)}
 .hero-note code{font:400 .86em var(--mono);background:var(--paper-2);border-radius:3px;padding:1px 4px}
 .hero-note a{color:var(--ink);background:linear-gradient(var(--red-line),var(--red-line)) 0 100%/100% 1px no-repeat;padding-bottom:1px}
+/* Right-margin X post rail (inspired by wenhaochai.com x-card) */
+.ar-page{max-width:1540px;grid-template-columns:var(--toc) minmax(0,var(--col)) minmax(220px,280px)}
+.x-rail{grid-column:3;grid-row:2;position:sticky;top:104px;align-self:start;margin-top:48px;min-width:0;max-height:calc(100vh - 128px);overflow-y:auto;scrollbar-width:thin}
+.x-stack{display:flex;flex-direction:column;gap:14px}
+.x-card{padding:14px 15px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--white);font-family:var(--sans);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.x-card:hover{border-color:#c9c5bc;box-shadow:0 6px 20px #1514120d}
+.x-card a{color:inherit;text-decoration:none;background:none;padding:0;border:0}
+.x-card a.x-card-top{display:block}
+.x-card-head{display:flex;align-items:center;gap:9px;min-width:0}
+.x-card-av{width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover;background:var(--paper-2);border:1px solid var(--hair)}
+.x-card-who{display:flex;flex-direction:column;min-width:0;font-size:13px;line-height:1.28}
+.x-card-name{font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x-card-handle{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x-card-mark{margin-left:auto;width:15px;height:15px;flex:none;fill:var(--ink);align-self:flex-start;margin-top:2px}
+.x-card-text{display:block;margin:10px 0 0;font-size:13px;line-height:1.52;color:var(--body);white-space:pre-line;overflow-wrap:anywhere}
+.x-card-media{display:block;margin:10px 0 0}
+.x-card-media img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--hair);background:var(--paper-2)}
+.x-card-foot{display:flex;align-items:center;gap:5px;margin:10px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.x-card-foot svg{width:14px;height:14px;fill:#F91880;flex:none}
+.x-card-foot>span{color:#F91880;font-weight:500}
+.x-card-foot .x-card-open{margin-left:auto;color:var(--muted);font-size:12px;transition:color .15s}
+.x-card a.x-card-open:hover,.x-card a.x-card-top:hover .x-card-name{color:var(--red)}
+@media (max-width:1399px){.ar-page{grid-template-columns:var(--toc) minmax(0,var(--col)) minmax(200px,250px)}}
+@media (max-width:1149px){.ar-page{grid-template-columns:var(--toc) minmax(0,1fr)}.x-rail{display:none}}
+@media (max-width:999px){.ar-page{display:block}.x-rail{display:none}}
 </style>
 </head>
 <body>
@@ -863,6 +888,35 @@ cp -r RBA-Ascend/skills/ascend-opt /path/to/your-project/.claude/skills/
       <span class="go">GitHub ↗</span>
     </a>
   </div>
+
+  <aside class="x-rail" aria-label="X 帖子">
+    <div class="x-stack">
+      <div class="x-card">
+        <a class="x-card-top" href="https://x.com/XuHuang1031/status/2127410116060402098" target="_blank" rel="noopener">
+          <span class="x-card-head">
+            <img class="x-card-av" src="x-avatar.jpg" alt="Xu Huang">
+            <span class="x-card-who">
+              <span class="x-card-name">Xu Huang</span>
+              <span class="x-card-handle">@XuHuang1031 · Nov 30, 2026</span>
+            </span>
+            <svg class="x-card-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </span>
+          <span class="x-card-text">英伟达的成功离不开 CUDA 的生态，然而我们系统地对比了 AI Agent (Neon 和 GLM5.4) 在 GPU 和 NPU 上的优化效果，发现这一护城河正在瓦解:
+1. Agent 已能够快速将代码迁移到 NPU 上，修复 bug, 跑通 baseline
+2. 在此基础上, Agent 在 NPU 上能够反复迭代调度和 CANN 算子实现，实现数倍乃至数十倍的加速比 (也有 NPU 基线差的原因)，排除掉硬件差异，达到物理上限的比例已经接近在 GPU 上的结果
+3. 最强的开源模型 (如 GLM5.4), 在合适的编译工具链和优化 skill 下也能实现相当不错的结果.</span>
+        </a>
+        <a class="x-card-media" href="https://x.com/XuHuang1031/status/2127410116060402098" target="_blank" rel="noopener">
+          <img src="x-2127410116060402098.jpg" alt="Ascend 910C vs H200 overview" width="1742" height="1336" loading="lazy">
+        </a>
+        <span class="x-card-foot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
+          <span>6</span>
+          <a class="x-card-open" href="https://x.com/XuHuang1031/status/2127410116060402098" target="_blank" rel="noopener">在 X 查看 ↗</a>
+        </span>
+      </div>
+    </div>
+  </aside>
 </div>
 
 <div class="ar-page L-en" lang="en">
@@ -1458,6 +1512,35 @@ cp -r RBA-Ascend/skills/ascend-opt /path/to/your-project/.claude/skills/
       <span class="go">GitHub ↗</span>
     </a>
   </div>
+
+  <aside class="x-rail" aria-label="Post on X">
+    <div class="x-stack">
+      <div class="x-card">
+        <a class="x-card-top" href="https://x.com/XuHuang1031/status/2127410116060402098" target="_blank" rel="noopener">
+          <span class="x-card-head">
+            <img class="x-card-av" src="x-avatar.jpg" alt="Xu Huang">
+            <span class="x-card-who">
+              <span class="x-card-name">Xu Huang</span>
+              <span class="x-card-handle">@XuHuang1031 · Nov 30, 2026</span>
+            </span>
+            <svg class="x-card-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </span>
+          <span class="x-card-text">英伟达的成功离不开 CUDA 的生态，然而我们系统地对比了 AI Agent (Neon 和 GLM5.4) 在 GPU 和 NPU 上的优化效果，发现这一护城河正在瓦解:
+1. Agent 已能够快速将代码迁移到 NPU 上，修复 bug, 跑通 baseline
+2. 在此基础上, Agent 在 NPU 上能够反复迭代调度和 CANN 算子实现，实现数倍乃至数十倍的加速比 (也有 NPU 基线差的原因)，排除掉硬件差异，达到物理上限的比例已经接近在 GPU 上的结果
+3. 最强的开源模型 (如 GLM5.4), 在合适的编译工具链和优化 skill 下也能实现相当不错的结果.</span>
+        </a>
+        <a class="x-card-media" href="https://x.com/XuHuang1031/status/2127410116060402098" target="_blank" rel="noopener">
+          <img src="x-2127410116060402098.jpg" alt="Ascend 910C vs H200 overview" width="1742" height="1336" loading="lazy">
+        </a>
+        <span class="x-card-foot">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
+          <span>6</span>
+          <a class="x-card-open" href="https://x.com/XuHuang1031/status/2127410116060402098" target="_blank" rel="noopener">View on X ↗</a>
+        </span>
+      </div>
+    </div>
+  </aside>
 </div>
 
 </main>
