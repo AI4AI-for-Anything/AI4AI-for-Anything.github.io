@@ -403,7 +403,7 @@ nav.top>a.on{color:var(--red);border-bottom-color:var(--red)}
             <td>176.7B 真权重 MoE+GDN+QSA<br>8×910C <code>TP=8, EP=8</code></td>
             <td><code>bool.scatter_</code> 回退 AiCPU（慢 1,933×）；64K 稠密 mask 超时；CANN 原生稀疏算子不支持 QSA 形状配置</td>
             <td class="n"><span class="hi">3.41×</span> (<code>bs=8</code>)<br>52.3× (4K Pre)</td>
-            <td>11 个手写 Ascend C 核；<code>bs=8</code> Decode <code>56.34 → 16.54 ms</code>，<strong>136/136 逐 token 一致</strong> + 64K 捞针</td>
+            <td>11 个手写 Ascend C 核；<code>B=1</code> 8K <code>96.4 tok/s</code> / 64K <code>94.4 tok/s</code>；<code>bs=8</code> Decode <code>56.34 → 16.54 ms</code>（<code>483.8 tok/s</code>），<strong>136/136 逐 token 一致</strong> + 64K 捞针</td>
           </tr>
           <tr>
             <td>256K Agentic RL</td>
@@ -429,7 +429,7 @@ nav.top>a.on{color:var(--red);border-bottom-color:var(--red)}
         <ul>
           <li><strong>静默 AiCPU 回退</strong>：QSA Indexer 中 <code>bool.scatter_</code> 回退 AiCPU 耗时 2,513.7 ms/层（改 <code>float32.scatter_</code> 降至 1.30 ms，<strong>1,933×</strong>）；3DGS 中 <code>torch.sort(int32/int64)</code> 耗时 172–196 ms（改 FP32 硬件 <code>Sort32</code> 为 1.24 ms，<strong>139×</strong>）；<code>at::cumsum(int32)</code> 耗时 9.25 ms（改 48 核 Ascend C 前缀和为 0.05 ms，<strong>185×</strong>）。</li>
           <li><strong>框架语义 Bug</strong>：<code>torch._foreach_copy_</code> 在 NPU 上不递增 <code>Tensor._version</code>，导致权重 cast 缓存第 4 步发散；<code>torchair</code> 全图编译在 RoPE 反向产生 <code>maxdiff = 416</code>；共置 RL 卸载 <code>NPUGraph</code> 每轮泄漏 18.7 GiB（用 <code>untyped_storage().resize_(0)</code> 清零至 0 MB 漂移）。</li>
-          <li><strong>CANN 8.5.1 实测环境</strong>：免升级宿主机驱动（<code>25.2.t5</code>），经 <code>/proc/self/maps</code> 校验零回退。BF16 <code>4096³</code> Cube GEMM 实测 <strong>319.2 TF/s</strong>（84.9% 标称），256K GDN <code>3.88×</code>（N0 逐比特 0.0），3DGS 1K 墙钟 32.45 s，Qwen3.8-Flash-Next 4K Prefill <strong>6,151 tok/s</strong>，Flash-QSA 64K Prefill <strong>9.74 s</strong>。</li>
+          <li><strong>CANN 8.5.1 实测环境</strong>：免升级宿主机驱动（<code>25.2.t5</code>），经 <code>/proc/self/maps</code> 校验零回退。BF16 <code>4096³</code> Cube GEMM 实测 <strong>319.2 TF/s</strong>（84.9% 标称），256K GDN <code>3.88×</code>（N0 逐比特 0.0），3DGS 1K 墙钟 32.45 s，Qwen3.8-Flash-Next 4K Prefill <strong>6,151 tok/s</strong>，Flash-QSA 64K Prefill <strong>9.69 s</strong>（Decode <code>B=1</code> <strong>94.37 tok/s</strong>）。</li>
         </ul>
       </div>
     </details>
@@ -487,10 +487,10 @@ nav.top>a.on{color:var(--red);border-bottom-color:var(--red)}
             <td class="n"><span class="hi">7.5×–9.2× · 84.2% 标称 / 106% STREAM（达硬件极限）</span></td>
           </tr>
           <tr>
-            <td>8 卡 48 层 360 GB 真权重 64K（叠 R4）</td>
+            <td>8 卡 48 层 360 GB 真权重 64K（<code>L=65,536, B=1</code>）</td>
             <td class="n">Pre 15.72 s / Dec 131.5 ms</td>
-            <td class="n"><strong>Pre 9.74 s / Dec 39.6 ms</strong></td>
-            <td class="n"><span class="hi">Pre +1.61× / Dec +3.32×</span></td>
+            <td class="n"><strong>Pre 9.69 s / Dec 10.60 ms</strong>（94.37 tok/s）</td>
+            <td class="n"><span class="hi">Pre +1.62× / Dec 12.41×</span></td>
           </tr>
         </tbody>
       </table>
@@ -1001,7 +1001,7 @@ cp -r RBA-Ascend/skills/ascend-opt /path/to/your-project/.claude/skills/
             <td>176.7B MoE+GDN+QSA (360 GB)<br>8×910C <code>TP=8, EP=8</code></td>
             <td><code>bool.scatter_</code> AiCPU fallback (1,933×); 64K dense mask timeout; CANN sparse ops unsupported for QSA shape</td>
             <td class="n"><span class="hi">3.41×</span> (<code>bs=8</code>)<br>52.3× (4K Pre)</td>
-            <td>11 custom Ascend C kernels; <code>bs=8</code> decode <code>56.34 → 16.54 ms</code>, <strong>136/136 exact greedy</strong> + 64K Needle</td>
+            <td>11 custom Ascend C kernels; <code>B=1</code> 8K <code>96.4 tok/s</code> / 64K <code>94.4 tok/s</code>; <code>bs=8</code> decode <code>56.34 → 16.54 ms</code> (<code>483.8 tok/s</code>), <strong>136/136 exact greedy</strong> + 64K Needle</td>
           </tr>
           <tr>
             <td>256K Agentic RL</td>
@@ -1027,7 +1027,7 @@ cp -r RBA-Ascend/skills/ascend-opt /path/to/your-project/.claude/skills/
         <ul>
           <li><strong>Silent AiCPU Fallbacks</strong>: <code>bool.scatter_</code> in QSA Indexer took 2,513.7 ms/layer on AiCPU (fixed via <code>float32.scatter_</code> → 1.30 ms, <strong>1,933×</strong>); <code>torch.sort(int32/int64)</code> in 3DGS took 172–196 ms (FP32 hardware <code>Sort32</code> → 1.24 ms, <strong>139×</strong>); <code>at::cumsum(int32)</code> took 9.25 ms (48-core Ascend C prefix sum → 0.05 ms, <strong>185×</strong>).</li>
           <li><strong>Framework Semantic Bugs</strong>: <code>torch._foreach_copy_</code> on NPU does not increment <code>Tensor._version</code>, causing stale bf16 weight caches to diverge at step 4; full-graph <code>torchair</code> produces RoPE backward errors (<code>maxdiff = 416</code>); colocated RL <code>NPUGraph</code> offload leaked 18.7 GiB/cycle (eliminated to 0 MB drift via <code>untyped_storage().resize_(0)</code>).</li>
-          <li><strong>CANN 8.5.1 Verification</strong>: Validated user-space without upgrading host driver (<code>25.2.t5</code>), confirmed zero fallback via <code>/proc/self/maps</code>. Empirical BF16 <code>4096³</code> Cube GEMM hits <strong>319.2 TF/s</strong> (84.9% spec), 256K GDN <code>3.88×</code> (N0 exact 0.0), 3DGS 1K wall 32.45 s, Qwen3.8-Flash-Next 4K prefill <strong>6,151 tok/s</strong>, Flash-QSA 64K prefill <strong>9.74 s</strong>.</li>
+          <li><strong>CANN 8.5.1 Verification</strong>: Validated user-space without upgrading host driver (<code>25.2.t5</code>), confirmed zero fallback via <code>/proc/self/maps</code>. Empirical BF16 <code>4096³</code> Cube GEMM hits <strong>319.2 TF/s</strong> (84.9% spec), 256K GDN <code>3.88×</code> (N0 exact 0.0), 3DGS 1K wall 32.45 s, Qwen3.8-Flash-Next 4K prefill <strong>6,151 tok/s</strong>, Flash-QSA 64K prefill <strong>9.69 s</strong> (<code>B=1</code> decode <strong>94.37 tok/s</strong>).</li>
         </ul>
       </div>
     </details>
@@ -1085,10 +1085,10 @@ cp -r RBA-Ascend/skills/ascend-opt /path/to/your-project/.claude/skills/
             <td class="n"><span class="hi">7.5×–9.2× · 84.2% spec / 106% STREAM (at limit)</span></td>
           </tr>
           <tr>
-            <td>8-NPU 48L 360 GB Real-Weight 64K (over R4)</td>
+            <td>8-NPU 48L 360 GB Real-Weight 64K (<code>L=65,536, B=1</code>)</td>
             <td class="n">Pre 15.72 s / Dec 131.5 ms</td>
-            <td class="n"><strong>Pre 9.74 s / Dec 39.6 ms</strong></td>
-            <td class="n"><span class="hi">Pre +1.61× / Dec +3.32×</span></td>
+            <td class="n"><strong>Pre 9.69 s / Dec 10.60 ms</strong> (94.37 tok/s)</td>
+            <td class="n"><span class="hi">Pre +1.62× / Dec 12.41×</span></td>
           </tr>
         </tbody>
       </table>
