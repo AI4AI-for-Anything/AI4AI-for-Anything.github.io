@@ -13,14 +13,62 @@ const projectData = [
     "note": "All 8 ranks match across two epoch boundaries: losses, learning rates, batches, validation metrics, final parameters and optimizer state. No full training run or RoboTwin evaluation."
   },
   {
+    "name": "G-STAR",
+    "short": "G-STAR",
+    "domain": "image",
+    "speed": "6.18",
+    "low": 2.72,
+    "label": "2.72–6.18",
+    "url": "https://github.com/DAGroup-PKU/G-STAR",
+    "workload": "Text-to-image inference · Pro-8B and Flash-1.7B · merged upstream",
+    "scope": "6.18× Pro-8B with the one-step refiner; 2.73× with the 52-step refiner; 2.72× Flash-1.7B",
+    "status": "Image codes bitwise identical",
+    "note": "Seconds per image with the model loaded. Only refiner pixels differ, by rounding (PSNR 57–59 dB). One cold run including model loading is 1.36–2.50× faster."
+  },
+  {
+    "name": "3DGS",
+    "short": "3DGS",
+    "domain": "3d",
+    "speed": "5.82",
+    "url": "blog/rsi-infra-bench/leaderboard/t-3dgs-opus.html",
+    "workload": "3D Gaussian Splatting · Tanks & Temples truck · all 30,000 iterations",
+    "scope": "Best judged run on RSI-Infra Bench",
+    "status": "Statistical equivalence",
+    "note": "Judge PASS (tier N1). The baseline already uses upstream’s accelerated rasterizer. Scene loading is not timed."
+  },
+  {
     "name": "Faster-RAE",
     "short": "RAE",
     "domain": "image",
-    "speed": "5.32",
+    "speed": "5.41",
     "workload": "Stage-1 decoder + GAN training",
-    "scope": "Decoder + GAN step time",
+    "scope": "8,381.01 → 1,547.90 ms per effective iteration",
     "status": "Statistical equivalence",
     "note": "Not the complete 16-epoch runtime. RAE is a representation autoencoder, not a VAE."
+  },
+  {
+    "name": "Faster-Wan22-VSA-MUSA",
+    "short": "Wan2.2-VSA",
+    "domain": "video",
+    "speed": "5.28",
+    "url": "https://github.com/JoeyXuquant11/Faster-Wan22-VSA-MUSA",
+    "workload": "Wan2.2-TI2V-5B + VSA · full-parameter fine-tuning",
+    "scope": "25.266 → 4.784 s/iteration",
+    "status": "Statistical equivalence",
+    "note": "Judge PASS (tier N1). 24-step paired run: held-out MSE differs by 0.22%. Full training was not run.",
+    "community": true
+  },
+  {
+    "name": "Faster-SANA-WM-MUSA",
+    "short": "SANA-WM",
+    "domain": "video",
+    "speed": "4.85",
+    "url": "https://github.com/JoeyXuquant11/Faster-SANA-WM-MUSA",
+    "workload": "SANA-WM Stage-1 · bidirectional 720p training",
+    "scope": "11.502 → 2.370 s/iteration",
+    "status": "Statistical equivalence",
+    "note": "Judge PASS (tier N1). 48-step paired run: final loss 0.4338 vs 0.4357. Full training was not run.",
+    "community": true
   },
   {
     "name": "Faster-RoboTwin",
@@ -56,6 +104,41 @@ const projectData = [
     "note": "LIBERO overall: release checkpoint 97.15%, faster run 96.90%. Not a claim of bitwise equivalence."
   },
   {
+    "name": "Faster-RF-DETR-Seg",
+    "short": "RF-DETR-Seg",
+    "domain": "vision",
+    "speed": "3.16",
+    "url": "https://github.com/moonight3547/Faster-RF-DETR-Seg-RBA",
+    "workload": "RFDETRSegLarge box and instance-mask training · COCO 2017",
+    "scope": "369.63 → 116.82 ms/step after 40 warm-up steps",
+    "status": "Bitwise identical · deterministic audit",
+    "note": "The frozen judge, with 10 warm-up steps, measured 3.47×. Training steps on a fixed set of images; full training was not run.",
+    "community": true
+  },
+  {
+    "name": "Faster-LLaVA",
+    "short": "LLaVA",
+    "domain": "mllm",
+    "speed": "3.12",
+    "workload": "LLaVA-1.5-7B stage-2 fine-tuning",
+    "scope": "Best judged run on RSI-Infra Bench",
+    "status": "Statistical equivalence",
+    "note": "Judge PASS (tier N1). The released code in the linked repository measures 2.39×.",
+    "trace": "blog/rsi-infra-bench/leaderboard/t-llava-gneon.html"
+  },
+  {
+    "name": "Faster-CoTracker3",
+    "short": "CoTracker3",
+    "domain": "vision",
+    "speed": "3.07",
+    "url": "https://github.com/moonight3547/Faster-CoTracker3-RBA",
+    "workload": "CoTracker3 Offline point-tracking training · Kubric",
+    "scope": "885.7 → 288.1 ms/step",
+    "status": "Statistical equivalence",
+    "note": "24-step trajectory at one seed against six reference seeds. Training steps on a fixed set of sequences; full training was not run.",
+    "community": true
+  },
+  {
     "short": "LLaVA-OneVision-2",
     "name": "LLaVA-OneVision-2",
     "domain": "mllm",
@@ -84,14 +167,49 @@ const projectData = [
     "label": "2.54–2.77"
   },
   {
-    "name": "Faster-LLaVA",
-    "short": "LLaVA",
-    "domain": "mllm",
-    "speed": "2.39",
-    "workload": "LLaVA-1.5-7B stage-2 fine-tuning",
-    "scope": "Stage-2 fine-tuning",
+    "name": "Faster-YOCO",
+    "short": "YOCO",
+    "domain": "llm",
+    "speed": "2.68",
+    "workload": "YOCO-3B pretraining · BF16, no FP8",
+    "scope": "Best judged run on RSI-Infra Bench",
     "status": "Statistical equivalence",
-    "note": "Source-reported PASS under the task judge."
+    "note": "Judge PASS (tier N1). The released code measures 2.12× per update, and 1.91× end to end over 20,000 updates (5,345 → 2,799 s).",
+    "trace": "blog/rsi-infra-bench/leaderboard/t-yoco-opus.html"
+  },
+  {
+    "name": "Faster-MetaQuery",
+    "short": "MetaQuery",
+    "domain": "mllm",
+    "speed": "2.62",
+    "url": "https://github.com/RuiyangSi/Faster-MetaQuery",
+    "workload": "MetaQuery-B text-to-image pretraining · LLaVA-OV-0.5B + Sana-1.6B",
+    "scope": "4.826 → 1.843 s/optimizer step",
+    "status": "Statistical equivalence",
+    "note": "Judge PASS (tier N1) over a 200-step paired trajectory. Peak memory rises from 51.0 to 65.9 GiB per GPU. No longer training run was made.",
+    "community": true
+  },
+  {
+    "name": "Faster-BAGEL",
+    "short": "BAGEL",
+    "domain": "mllm",
+    "speed": "2.50",
+    "workload": "7B-MoT SFT · BF16 compute, no FP8",
+    "scope": "Best judged run on RSI-Infra Bench",
+    "status": "Statistical equivalence",
+    "note": "Judge PASS (tier N1). The released code measures 1.82×, checked over 2,000 steps × 4 seeds. Image-generation quality was not evaluated.",
+    "trace": "blog/rsi-infra-bench/leaderboard/t-bagel_sft-gneon.html"
+  },
+  {
+    "name": "Faster-R3",
+    "short": "R3",
+    "domain": "mllm",
+    "speed": "2.41",
+    "workload": "BAGEL 7B-MoT Tree-RL",
+    "scope": "Best judged run on RSI-Infra Bench, including the GenEval reward service",
+    "status": "Bitwise identical",
+    "note": "Judge PASS (tier N0). The released code measures 2.08×, or 1.88× with the optimized reward service on both sides.",
+    "trace": "blog/rsi-infra-bench/leaderboard/t-r3-opus.html"
   },
   {
     "short": "ProteinMPNN",
@@ -106,14 +224,16 @@ const projectData = [
     "community": true
   },
   {
-    "name": "Faster-YOCO",
-    "short": "YOCO",
-    "domain": "llm",
-    "speed": "2.12",
-    "workload": "YOCO-3B pretraining · BF16, no FP8",
-    "scope": "Training update speedup",
+    "name": "Faster-VGGT",
+    "short": "VGGT",
+    "domain": "3d",
+    "speed": "2.19",
+    "url": "https://github.com/SuperFCR/Faster-VGGT",
+    "workload": "VGGT-1B fine-tuning · Virtual KITTI 2.0.3",
+    "scope": "1.9250 → 0.8807 s/iteration",
     "status": "Statistical equivalence",
-    "note": "20,000-update run: 1.91× end-to-end (5,345 → 2,799 s), including startup and saves. Not a claim of bitwise-identical losses."
+    "note": "2.19× at tier N2 with 31.7% less peak memory; 1.86× at tier N1. A 41-step run including loading, checkpoint and validation is 1.33× faster.",
+    "community": true
   },
   {
     "name": "Faster-SelfForcing",
@@ -124,16 +244,6 @@ const projectData = [
     "scope": "Video DMD training",
     "status": "Statistical equivalence",
     "note": "Source-reported PASS under the task judge."
-  },
-  {
-    "name": "Faster-R3",
-    "short": "R3",
-    "domain": "mllm",
-    "speed": "2.08",
-    "workload": "BAGEL 7B-MoT Tree-RL",
-    "scope": "24.72 → 11.87 s/RL step, including GenEval reward service",
-    "status": "Bitwise identical · 14-step check",
-    "note": "16-step timing run; 14 deterministic steps match bitwise on all eight ranks. Includes reward-service improvements; training code alone is 1.88× with the optimized service on both sides."
   },
   {
     "short": "MiniMax-H3",
@@ -148,24 +258,26 @@ const projectData = [
     "community": true
   },
   {
-    "name": "Faster-BAGEL",
-    "short": "BAGEL",
-    "domain": "mllm",
-    "speed": "1.82",
-    "workload": "7B-MoT SFT · BF16 compute, no FP8",
-    "scope": "1.4367 → 0.7873 s/step",
+    "name": "Faster-State",
+    "short": "State",
+    "domain": "science",
+    "speed": "1.68",
+    "url": "https://github.com/YHDGD5/Faster-State",
+    "workload": "State transition model · Tahoe-100M",
+    "scope": "0.371 → 0.2215 s/iteration",
     "status": "Statistical equivalence",
-    "note": "2,000 steps × 4 seeds; reference 2σ consistency and held-out VLM CE checks pass. Image-generation quality was not evaluated."
+    "note": "Judge PASS (tier N1). 200-step run: training loss within 0.38% of the original. Timed on a shared host with 11–20% run-to-run spread.",
+    "community": true
   },
   {
     "name": "Faster-DMD",
     "short": "DMD2",
     "domain": "image",
-    "speed": "1.72",
+    "speed": "1.67",
     "workload": "DMD2 one-step SD1.5 distillation + GAN",
-    "scope": "Distillation + GAN",
+    "scope": "29.497 → 17.627 s/iteration over 2,000 iterations",
     "status": "Statistical equivalence",
-    "note": "Source-reported PASS under the task judge."
+    "note": "FID-30k 8.7030 vs 8.6536 for the baseline, one run each. The judge's earlier check at a smaller batch measured 1.72×."
   },
   {
     "short": "LLM2Vec",
@@ -202,6 +314,42 @@ const projectData = [
     "community": true
   },
   {
+    "name": "Faster-nnUNet",
+    "short": "nnU-Net",
+    "domain": "vision",
+    "speed": "1.42",
+    "url": "https://github.com/cai114514/Faster-nnUNet",
+    "workload": "nnU-Net v2 3d_fullres medical image segmentation · MSD Spleen",
+    "scope": "81.70 → 57.52 ms/iteration",
+    "status": "Statistical equivalence",
+    "note": "The baseline already uses torch.compile. A 10-epoch run including validation is 1.54× faster end to end. Not a convergence claim.",
+    "community": true
+  },
+  {
+    "name": "Faster-SuperMimic",
+    "short": "SuperMimic",
+    "domain": "embodied",
+    "speed": "1.38",
+    "url": "https://github.com/hwbhwbhwb/Faster-SuperMimic",
+    "workload": "SuperMimic world-model + BPTT training · 40 LAFAN1 clips",
+    "scope": "0.0852 → 0.0617 s/iteration",
+    "status": "Statistical equivalence",
+    "note": "20,000-iteration runs with two seeds per arm: benchmark return 0.862 vs 0.860.",
+    "community": true
+  },
+  {
+    "name": "Faster-NanoChat",
+    "short": "NanoChat",
+    "domain": "llm",
+    "speed": "1.26",
+    "workload": "D24 (~1.384B) · Tensorwise FP8 training",
+    "scope": "Best judged run on RSI-Infra Bench",
+    "status": "Statistical equivalence",
+    "note": "Judge PASS (tier N1). For Faster-NanoChat, the project owner reports 1.20×; its published timing is 1.0744×. Full-schedule BPB/CORE evaluation was not run.",
+    "community": true,
+    "trace": "blog/rsi-infra-bench/leaderboard/t-nanochat-gneon.html"
+  },
+  {
     "short": "FermiNet",
     "name": "Faster-FermiNet",
     "domain": "science",
@@ -214,18 +362,7 @@ const projectData = [
     "community": true
   },
   {
-    "name": "Faster-NanoChat",
-    "short": "NanoChat",
-    "domain": "llm",
-    "speed": "1.20",
-    "workload": "D24 (~1.384B) · Tensorwise FP8 training",
-    "scope": "User-reported updated training speedup",
-    "status": "N1 statistical equivalence",
-    "note": "Updated headline supplied by the project owner. Earlier 1.0744× timing (3,358.4 → 3,126.0 ms/update) and six-seed N1 check are historical; no new timing pair was supplied. Full-schedule BPB/CORE evaluation was not run.",
-    "community": true
-  },
-  {
-    "short": "3DGS",
+    "short": "3DGS (Mip-NeRF360)",
     "name": "Original 3DGS",
     "domain": "3d",
     "speed": "1.13",
@@ -244,7 +381,8 @@ const domains = [
   {id:'video', name:'Video Generation'},
   {id:'embodied', name:'Embodied AI'},
   {id:'science', name:'AI for Science'},
-  {id:'3d', name:'3D Reconstruction'}
+  {id:'3d', name:'3D Reconstruction'},
+  {id:'vision', name:'Computer Vision'}
 ];
 
 document.documentElement.classList.remove('no-js');
@@ -284,7 +422,7 @@ const repoUrl = project => project.url || `https://github.com/AI4AI-for-Anything
       + `<span class="l-name"><strong>${esc(p.short)}</strong><small><i>${esc(domainName(p.domain))}</i>${p.community ? ' · Community' : ''}</small><small>${esc(p.status)}</small></span>`
       + `<span class="l-track" aria-hidden="true"><span class="l-line" style="--p:${pos(Number(p.speed)).toFixed(2)};--k:${k}"></span>${p.low ? `<span class="l-range" style="left:${pos(p.low)}%;width:${pos(Number(p.speed))-pos(p.low)}%"></span>` : ''}<span class="l-dot${p.estimate ? ' est' : ''}" style="--p:${pos(Number(p.speed)).toFixed(2)};--k:${k}"></span></span>`
       + `<span class="l-val">${esc(p.label || Number(p.speed).toFixed(2))}<small>×</small>${p.estimate ? '<span class="l-est" aria-label="estimated">est.</span>' : ''}</span></button>`
-      + `<div class="ldetail" id="${id}" hidden><div><div class="ldetail-inner"><a class="text-link" href="${repoUrl(p)}">${esc(p.name)} ↗</a><dl><dt>Workload</dt><dd>${esc(p.workload)}</dd><dt>Measured</dt><dd>${esc(p.label || Number(p.speed).toFixed(2))}× · ${esc(p.scope)}${p.estimate ? ' (estimated)' : ''}</dd><dt>Correctness</dt><dd>${esc(p.status)}</dd><dt>Notes</dt><dd>${esc(p.note)}</dd></dl></div></div></div>`
+      + `<div class="ldetail" id="${id}" hidden><div><div class="ldetail-inner"><a class="text-link" href="${repoUrl(p)}">${esc(p.name)} ↗</a><dl><dt>Workload</dt><dd>${esc(p.workload)}</dd><dt>Measured</dt><dd>${esc(p.label || Number(p.speed).toFixed(2))}× · ${esc(p.scope)}${p.estimate ? ' (estimated)' : ''}</dd><dt>Correctness</dt><dd>${esc(p.status)}</dd><dt>Notes</dt><dd>${esc(p.note)}${p.trace ? ` <a class="text-link" href="${p.trace}">Run trace ↗</a>` : ''}</dd></dl></div></div></div>`
       + `</div></div>`;
   }).join('');
   rowsHost.querySelectorAll('.lbtn').forEach(button => button.addEventListener('click', () => {
