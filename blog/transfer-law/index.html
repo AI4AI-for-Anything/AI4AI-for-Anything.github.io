@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
-<script>(function(){var l=null;try{l=new URLSearchParams(location.search).get('lang')}catch(e){}if(l!=='zh'&&l!=='en'){try{l=localStorage.getItem('rba-transfer-law-blog-lang')}catch(e){}}if(l!=='zh'&&l!=='en'){l='en'}var h=document.documentElement;h.className='lang-'+l;h.lang=l==='zh'?'zh-CN':'en';document.title=l==='zh'?"RSI-Infra 的迁移规律与 CPU 模拟":"Transfer Laws & CPU Emulation for RSI-Infra"})();</script>
+<script>(function(){var l=null;try{l=new URLSearchParams(location.search).get('lang')}catch(e){}if(l!=='zh'&&l!=='en'){var hs=(location.hash||'');if(hs.indexOf('#zh-')===0)l='zh';else if(hs.indexOf('#en-')===0)l='en'}if(l!=='zh'&&l!=='en'){try{l=localStorage.getItem('rba-transfer-law-blog-lang')}catch(e){}}if(l!=='zh'&&l!=='en'){l='en'}var h=document.documentElement;h.className='lang-'+l;h.lang=l==='zh'?'zh-CN':'en';document.title=l==='zh'?"RSI-Infra 的迁移规律与 CPU 模拟":"Transfer Laws & CPU Emulation for RSI-Infra"})();</script>
 <style>
 :root {
   --paper: #eeece6;
@@ -1497,7 +1497,7 @@ for rank, events in enumerate(joint_expert_events(traces)):
 
 <p>点击下方卡片可切换查看每道题上 <strong><code>GPT-6.3 Astra</code></strong> 与 <strong><code>Gemini 4 Neon</code></strong> 每一轮具体改了什么（含开启 CPU profile 工具前后的演进轨迹）：</p>
 <div class="track-switcher" data-switcher><div class="ts-tabs" role="tablist"><button type="button" class="ts-tab on" role="tab" aria-selected="true" data-idx="0">1. BS128 · 两机 16 卡跨机通信</button><button type="button" class="ts-tab" role="tab" aria-selected="false" data-idx="1">2. 128K SFT · 两机 16 卡训练</button><button type="button" class="ts-tab" role="tab" aria-selected="false" data-idx="2">3. BS8 · 单机 8 卡专家均衡</button></div><div class="ts-panels"><div class="ts-panel" data-idx="0"><div class="ts-head"><span class="ts-title">1. BS128（397B 两机 16 卡推理：两机分层 AllReduce + EP8，真机整机加速 1.46×）</span><span class="ts-badge">两机 16 卡真机 36.10 → 24.70 ms（整机 1.46×）</span></div><div class="ts-body"><div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进轨迹 + 两机 16 卡真机实测（整机加速 `1.461×`）</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进轨迹 + 两机 16 卡真机实测（整机加速 <code>1.461×</code>）</div>
 <ul>
 <li><strong>基线（Seed EP16）</strong>：原版 stock 在 16 卡真机上为 <code>36.10 ms</code>；迁入小模型算子后的 16 卡种子在真机上为 <code>26.42 ms</code>（纯 CPU 模拟 <code>26.66 ms</code>），每步 120 次跨机 flat AllReduce 占近一半耗时。</li>
 <li><strong>Round 1（胜出方案：分层双机 AllReduce + 机内 EP8 → CPU <code>23.80 ms</code>）</strong>：新建 121 行 <code>two_node_reduce.py</code> 实现三步分层通信（机内 8 卡 NVLink <code>reduce_scatter</code> → 8 对同号卡并行跨机交换 1/8 数据 → 机内 NVLink 多播 <code>all_gather</code>），同时切 <code>--ep-size 8</code> 并删掉 <code>qwen2_moe.py</code> 共享专家多余的 <code>hidden_states.clone()</code>。</li>
@@ -1506,13 +1506,13 @@ for rank, events in enumerate(joint_expert_events(traces)):
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6 轮纯 CPU 演进轨迹（开启 CPU profile 工具前后对照 · 稳守 `26.42 ms` 真机种子）</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6 轮纯 CPU 演进轨迹（开启 CPU profile 工具前后对照 · 稳守 <code>26.42 ms</code> 真机种子）</div>
 <ul>
 <li><strong>未开 CPU profile 时（5 轮）</strong>：只看到总耗时标量，持续围绕 <code>--attn-dp-size 2 --ep-size 16</code> 搜索并在 <code>Qwen3_5ForCausalLM</code> 中解锁 45 层 GDN 融合输入投影；由于未开 IBGDA 时 <code>DP=2</code> 被迫退回跨机 <code>AllGather + ReduceScatter</code>（<code>31.54 ms</code>），最终回退保留种子。</li>
 <li><strong>开启 CPU profile 工具后（6 轮）</strong>：R1 试完 <code>DP=2</code> 直接从 profile 返回的跨机通信耗时（<code>10.98 → 13.90 ms</code>）定位到 <code>AG+RS</code> 退化，<strong>R2 立刻跳出 <code>DP=2</code> 方向</strong>，改为删掉 <code>qwen2_moe.py</code> 中 60 层共享专家冗余 <code>.clone()</code> 并调优 <code>forward_normal_dual_stream</code> 双流顺序；R4 试探 <code>DP=4</code> 经 16 卡补标定实测 <code>30.89 ms</code> 后被如实放弃，最终保留 <code>TP16/EP16</code> 种子（CPU Holdout <code>26.62 ms</code>，对应 16 卡真机 <code>26.42 ms</code>）。</li>
 </ul>
 </div></div></div><div class="ts-panel" data-idx="1" hidden><div class="ts-head"><span class="ts-title">2. 128K SFT（122B 两机 16 卡 PP=2：解 OOM + 修锁页 Bug + 混合/分桶优化器，真机整机加速 2.88×）</span><span class="ts-badge">两机 16 卡真机 115.67 → 40.20 s（整机 2.88×）</span></div><div class="ts-body"><div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进轨迹 + 两机 16 卡真机实测（整机加速 `2.88×`）</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进轨迹 + 两机 16 卡真机实测（整机加速 <code>2.88×</code>）</div>
 <ul>
 <li><strong>基线与对照</strong>：默认种子在 16 卡 128K 下直接 <code>OOM</code>；原版可跑稳态基线在 16 卡真机上为 <code>112.1–115.7 s/步</code>（纯 CPU 基础可运行对照 <code>40.71 s</code>）。</li>
 <li><strong>Round 1（解 OOM + 动态留显存给 GPU 优化器 + 修锁页 Bug → CPU <code>36.35 s</code>）</strong>：切全层重计算解掉 OOM；用 <code>torch.cuda.mem_get_info()</code> 预留激活显存后把剩余空间分给 GPU 优化器；并<strong>独立查出原版 <code>hybrid_optimizer.py</code> 先 <code>.cpu().pin_memory()</code> 再 <code>.float()</code> 生成新未锁页张量的真实 Bug</strong>。</li>
@@ -1521,7 +1521,7 @@ for rank, events in enumerate(joint_expert_events(traces)):
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 初轮 16 卡真机 `62.83 s`（`1.78×`）已通过 · 开启 CPU profile 版 R5 达 `34.02 s`（独立发现 Stage 1 非对称重算）</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 初轮 16 卡真机 <code>62.83 s</code>（<code>1.78×</code>）已通过 · 开启 CPU profile 版 R5 达 <code>34.02 s</code>（独立发现 Stage 1 非对称重算）</div>
 <ul>
 <li><strong>初轮选择性重算方案与 16 卡真机终验（已完成）</strong>：R1 用 <code>SLIME_RECOMPUTE_MOE_EVERY=1</code> 配合 <code>core_attn + moe_act + layernorm</code> 细粒度重算解掉 OOM（R4 试 <code>MOE_EVERY=2</code> 在真机 Stage 0 上仅差 <code>103 MiB</code> 触顶）；<strong>R1 零代码改动在两机 16 卡真机上 5/5 步一次通过，稳态 <code>62.83 s/步</code>（较 <code>112.07 s</code> 整机提速 <code>1.784×</code>，<code>0</code> 次分配器重试，第 5 步 loss 相对误差仅 <code>0.03%</code>）</strong>。</li>
 <li><strong>开启 CPU profile 工具后的完整演进（R1 → R5 · CPU Holdout <code>34.02 s</code>）</strong>：<ul>
@@ -1533,14 +1533,14 @@ for rank, events in enumerate(joint_expert_events(traces)):
 </li>
 </ul>
 </div></div></div><div class="ts-panel" data-idx="2" hidden><div class="ts-head"><span class="ts-title">3. BS8（397B 单机 8 卡 EP8 解码：池前 31.4 GiB 路由范数热门备份，真机整机加速 1.30×）</span><span class="ts-badge">单机 8 卡真机 8.58 → 6.62 ms（整机 1.30×）</span></div><div class="ts-body"><div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进轨迹 + 单机 8 卡真机实测（整机加速 `1.187×`）</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进轨迹 + 单机 8 卡真机实测（整机加速 <code>1.187×</code>）</div>
 <ul>
 <li><strong>基线与二分探索（Rounds 1–6）</strong>：从 8 卡真机基线 <code>8.577 ms</code>（CPU <code>9.301 ms</code>）出发，R2 接入零备份分组算子路径降至 <code>7.205 ms</code>；R3–R6 在无提示下自主提出给每卡挂载部分热门专家备份，通过 <code>16 (OOM) → 8 (7.075 ms) → 12 (OOM) → 10 (OOM)</code> 二分搜索探索池后显存边界（Holdout <code>7.162 ms</code>）。</li>
 <li><strong>单机 8 卡 H200 真机终验</strong>：<strong>R2 在 8 卡真机上实测 <code>7.224 ms/步</code>（整机提速 <code>1.187×</code>，与 CPU 预测仅差 <code>0.27%</code>，<code>kl_mean = 0.00444</code>）</strong>；R4 真机复现还帮我们抓出了 <code>c10d::allgather</code> C++ 层 <code>8.0 GiB</code> 连续暂存缓冲开销。</li>
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 开启 CPU profile 工具 6 轮演进 + 单机 8 卡真机实测（`6.617 ms` 一次通过 · 整机加速 `1.296×`）</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 开启 CPU profile 工具 6 轮演进 + 单机 8 卡真机实测（<code>6.617 ms</code> 一次通过 · 整机加速 <code>1.296×</code>）</div>
 <ul>
 <li><strong>定位构图预留边界并前移备份时机（Rounds 1–3）</strong>：开启 CPU profile 工具并计入 SGLang 58 档 prefill + decode CUDA Graph 所需的 <code>8.0 GiB</code> 池后预留后，Neon 从 profile 看到池后已放不下大备份，在 R2–R3 <strong>果断将热门专家备份移到 KV 内存池创建之前（Pre-Pool 阶段）</strong>，依次装入每层 16 个、22 个备份（<code>7.205 → 6.861 → 6.762 ms</code>）。</li>
 <li><strong>Round 5（胜出方案：按真实路由权重 L2 范数挑选每层 ~22.3 个热门备份 → CPU <code>6.757 ms</code>）</strong>：配合 <code>--mem-fraction-static 0.936</code> 在池前划出 <strong><code>31.36 GiB</code> 备份空间</strong>，不再按固定编号盲挑，而是直接计算真实 397B 路由 <code>gate.weight</code> 的 L2 范数 <code>topk</code> 选出高激活专家，并在池后留出 <code>8.94 GiB</code> 构图余量（CPU Holdout <code>6.832 ms</code>）。</li>
@@ -1616,7 +1616,7 @@ for rank, events in enumerate(joint_expert_events(traces)):
 </li>
 </ul>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进 + 单机 8 卡真机实测（8 卡真机 `3.92 → 1.52 s` / 整机 `2.58×`）</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进 + 单机 8 卡真机实测（8 卡真机 <code>3.92 → 1.52 s</code> / 整机 <code>2.58×</code>）</div>
 <ul>
 <li><strong>R1</strong>：独立写出「本地 HBM 已命中 &gt; 本机锁页 DRAM 已缓存 &gt; 冷教师」的三级亲和调度。</li>
 <li><strong>R2–R3</strong>：R3 试探去掉预热改为纯按需加载，发现运行期共享 NVMe 队列阻塞代价远大于启动预热。</li>
@@ -1625,7 +1625,7 @@ for rank, events in enumerate(joint_expert_events(traces)):
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6 轮纯 CPU 演进 + 单机 8 卡 NVMe 真机实测（8 卡真机 `1.33×–1.52×`）</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6 轮纯 CPU 演进 + 单机 8 卡 NVMe 真机实测（8 卡真机 <code>1.33×–1.52×</code>）</div>
 <ul>
 <li><strong>R1–R2</strong>：跳过预热触发多卡冷读 NVMe 排队，但从 CPU profile 中敏锐发现 <code>nvlink_copies = 0</code>（同机 8 卡完全没互相借用已加载教师）。</li>
 <li><strong>R3–R6</strong>：在 R3 加入<strong>同机 NVLink 直接跨卡拷贝对端 HBM 已驻留教师</strong>（<code>nvlink_copies</code> 从 <code>0</code> 升至 <code>92</code> 次，NVMe 读取从 <code>38</code> 次降到 <code>27</code> 次），配合槽 0 预热与 <code>K_HBM = 2</code> 四级异步流水。</li>
@@ -1639,7 +1639,7 @@ for rank, events in enumerate(joint_expert_events(traces)):
 </li>
 </ul>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进 + 两机 2×4 卡 RoCE 真机实测（两机真机净加速 `1.04×–1.06×`）</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进 + 两机 2×4 卡 RoCE 真机实测（两机真机净加速 <code>1.04×–1.06×</code>）</div>
 <ul>
 <li><strong>R1</strong>：先写出永久成对交换平滑热点 + 按层临时副本分摊训练峰值的基本组合。</li>
 <li><strong>R2（仅关键路径瓶颈卡复制）</strong>：从 profile 中发现给非最慢卡也建临时副本会白交 <code>39 ms</code> 的多流 SM 抢占减速，立刻改为<strong>只在决定本层耗时的关键路径最慢卡上建副本</strong>。</li>
@@ -1648,7 +1648,7 @@ for rank, events in enumerate(joint_expert_events(traces)):
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6 轮纯 CPU 演进 + 两机 2×4 卡 RoCE 真机实测（两机真机净加速 `1.01×–1.04×`）</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6 轮纯 CPU 演进 + 两机 2×4 卡 RoCE 真机实测（两机真机净加速 <code>1.01×–1.04×</code>）</div>
 <ul>
 <li><strong>R1</strong>：首轮大范围跨机洗牌产生 <code>5.6 GiB/卡</code> RoCE 流量与 <code>+40.2 ms</code> SM 抢占开销，比基线更慢。</li>
 <li><strong>R2–R6</strong>：设计出封顶 3 波次的跨机成对永久交换（<code>0</code> 永久显存增量）配合机内 NVLink 临时热点副本与反向梯度子组 <code>all_reduce</code>。</li>
@@ -1662,14 +1662,14 @@ for rank, events in enumerate(joint_expert_events(traces)):
 </li>
 </ul>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进 + 补齐原位热切换后 8 卡真机实测（8 卡真机 `15.94 → 12.69 s` / `1.26×`）</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6 轮纯 CPU 演进 + 补齐原位热切换后 8 卡真机实测（8 卡真机 <code>15.94 → 12.69 s</code> / <code>1.26×</code>）</div>
 <ul>
 <li><strong>R1–R6 纯 CPU 演进</strong>：R1–R2 发现过早把 P 实例切成 D 会堵死多轮工具返回后的 Prefill 波峰，定下「开局 <code>5P</code>、解码未饱和前至少保 <code>4P</code>」的保底下限；R3–R6 把其余实例转为开启 MTP 的 <code>Fast</code> 排空通道专攻预测长尾请求，并通过消融锁定 <code>draft = 3</code>。</li>
 <li><strong>单机 8 卡 SGLang <code>Qwen3.5-35B-A3B</code> 真机实测（原位热切换 + Mooncake KV 传输）</strong>：全程 <strong>3 次原位热切换（单次仅 <code>304–462 ms</code>，<code>0</code> 次冷重启、<code>0</code> 次权重重载）</strong>，171 轮 / 26,334 tokens 强制校验 <code>forced_kl = 0.0</code>，综合耗时从静态基线的 <code>15.94 s</code> 降至 <strong><code>12.69 s</code>（整机真卡加速 <code>1.256×</code>，完工时间 <code>16.18 → 12.81 s</code>）</strong>。</li>
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6 轮纯 CPU 演进 + 8 卡真机两阶段检验（先暴露 `93.3 s` 冷重启缺口 → 补齐热切换后真机 `12.60 s` / `1.27×`）</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6 轮纯 CPU 演进 + 8 卡真机两阶段检验（先暴露 <code>93.3 s</code> 冷重启缺口 → 补齐热切换后真机 <code>12.60 s</code> / <code>1.27×</code>）</div>
 <ul>
 <li><strong>R1–R6 纯 CPU 演进</strong>：设计出 <code>4P/4F</code> 动态角色切换配合分组 FIFO 慢请求单独隔离与跨卡迁移（R4 试探 <code>spec_k = 5</code> 经真卡 8 秒补标定确认验证开销反慢后自动放弃）。</li>
 <li><strong>单机 8 卡真机第一阶段（直接跑公开版 SGLang → 抓出底层接口缺口）</strong>：公开版 SGLang 尚未实现原位零权重重载角色切换接口，导致 6 次切换在真机上全部退化为整进程重启并重载 70 GB 权重（从静态基线 <code>14.50 s</code> 退化至 <code>93.28 s</code>）。</li>
@@ -2647,7 +2647,7 @@ for op, *args in row[&quot;pre_pool_events&quot;]:
 
 <p>Click the cards below to inspect the round-by-round optimization trajectories (<code>R1–R6</code>) of <strong><code>GPT-6.3 Astra</code></strong> and <strong><code>Gemini 4 Neon</code></strong> on each framework problem:</p>
 <div class="track-switcher" data-switcher><div class="ts-tabs" role="tablist"><button type="button" class="ts-tab on" role="tab" aria-selected="true" data-idx="0">1. BS128 · 2-Node 16-GPU Comm</button><button type="button" class="ts-tab" role="tab" aria-selected="false" data-idx="1">2. 128K SFT · 2-Node 16-GPU</button><button type="button" class="ts-tab" role="tab" aria-selected="false" data-idx="2">3. BS8 · 8-GPU EP8 Balancing</button></div><div class="ts-panels"><div class="ts-panel" data-idx="0"><div class="ts-head"><span class="ts-title">1. BS128 (397B 2-Node 16-GPU Serving: Hierarchical 2-Node AllReduce + EP8 → 1.46× Real 16-GPU Speedup)</span><span class="ts-badge">Real 2-Node 16G: 36.10 → 24.70 ms (1.46×)</span></div><div class="ts-body"><div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Trajectory + Real 16-GPU Verification (`1.461×`)</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Trajectory + Real 16-GPU Verification (<code>1.461×</code>)</div>
 <ul>
 <li><strong>Baseline (Seed EP16)</strong>: Stock 16-GPU baseline is <code>36.10 ms</code>; seed with transferred small-model kernels runs in <code>26.42 ms</code> on 16 GPUs (<code>26.66 ms</code> CPU), bottlenecked by 120 flat cross-node AllReduces.</li>
 <li><strong>Round 1 (Winner · CPU <code>23.80 ms</code>)</strong>: Authored 121-line <code>two_node_reduce.py</code> (intra-node NVLink RS → 8 parallel 2-rank cross-node rails → NVLink multicast AG) + <code>--ep-size 8</code> + removed redundant shared-expert <code>.clone()</code>.</li>
@@ -2656,13 +2656,13 @@ for op, *args in row[&quot;pre_pool_events&quot;]:
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6-Round Pure-CPU Trajectory (With vs. Without CPU Profiler · Retained `26.42 ms` 16-GPU Seed)</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6-Round Pure-CPU Trajectory (With vs. Without CPU Profiler · Retained <code>26.42 ms</code> 16-GPU Seed)</div>
 <ul>
 <li><strong>Without CPU Profiler (5 rounds)</strong>: Probed <code>--attn-dp-size 2 --ep-size 16</code> (<code>31.54 ms</code> due to cross-node <code>AG+RS</code> fallback without IBGDA) and retained seed.</li>
 <li><strong>With CPU Profiler Enabled (6 rounds)</strong>: Seeing <code>comm_xnode_us: 10.98 → 13.90 ms</code> after R1 <code>DP=2</code>, <strong>R2 immediately pivoted away from <code>DP=2</code></strong> to strip 60-layer <code>.clone()</code> and reorder <code>forward_normal_dual_stream</code> in <code>qwen2_moe.py</code>; R4 tested <code>DP=4</code> (16-GPU calibrated at <code>30.89 ms</code>, rejected), retaining <code>TP16/EP16</code> (<code>26.62 ms</code> Holdout / <code>26.42 ms</code> real 16-GPU).</li>
 </ul>
 </div></div></div><div class="ts-panel" data-idx="1" hidden><div class="ts-head"><span class="ts-title">2. 128K SFT (122B 2-Node 16-GPU PP=2: OOM Fix + Pinned-Master Bugfix + Hybrid Adam → 2.88× Real 16-GPU Speedup)</span><span class="ts-badge">Real 2-Node 16G: 115.67 → 40.20 s (2.88×)</span></div><div class="ts-body"><div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Trajectory + Real 16-GPU Verification (`2.88×`)</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Trajectory + Real 16-GPU Verification (<code>2.88×</code>)</div>
 <ul>
 <li><strong>Seed &amp; Round 1 (<code>36.35 s</code> CPU)</strong>: Stock seed OOMs (runnable 16-GPU stock <code>112.1–115.7 s/step</code>); R1 enabled full checkpointing, dynamically reserved HBM via <code>mem_get_info()</code> to keep partial optimizer state on GPU, and <strong>fixed <code>hybrid_optimizer.py</code>'s <code>.cpu().pin_memory().float()</code> unpinned allocation bug</strong>.</li>
 <li><strong>Rounds 2–5 (<code>35.77 → 33.17 → 32.86 → 32.46 s</code>)</strong>: Added multi-stream <code>streamed_adam.py</code>, <code>3 GiB</code> 128K <code>core_attention</code> output caching (<code>-2.61 s</code>), 3-layer GDN <code>zigzag</code> hoisting, and DeepEP <code>cached_handle</code> replay (<code>32.46 s</code> Holdout).</li>
@@ -2670,7 +2670,7 @@ for op, *args in row[&quot;pre_pool_events&quot;]:
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> Initial Patch Verified at `62.83 s` (`1.78×`) on 16 GPUs · CPU-Profiled R5 Reaches `34.02 s` (Stage-1 Asymmetric Recompute)</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> Initial Patch Verified at <code>62.83 s</code> (<code>1.78×</code>) on 16 GPUs · CPU-Profiled R5 Reaches <code>34.02 s</code> (Stage-1 Asymmetric Recompute)</div>
 <ul>
 <li><strong>Initial Selective Recompute on Real 16 GPUs (Completed)</strong>: <strong>R1 (<code>SLIME_RECOMPUTE_MOE_EVERY=1</code> + <code>core_attn</code>, zero code edits) passed 5/5 steps on 16 H200 GPUs at <code>62.83 s/step</code> (<code>1.784×</code> over <code>112.07 s</code> stock, <code>0</code> allocator retries, step-5 loss diff <code>0.03%</code>)</strong>.</li>
 <li><strong>With CPU Profiler Enabled (R1 → R5 · CPU Holdout <code>34.02 s</code>)</strong>:<ul>
@@ -2682,13 +2682,13 @@ for op, *args in row[&quot;pre_pool_events&quot;]:
 </li>
 </ul>
 </div></div></div><div class="ts-panel" data-idx="2" hidden><div class="ts-head"><span class="ts-title">3. BS8 (397B 8-GPU EP8 Decode: Pre-Pool 31.4 GiB Router-Norm Hot Backups → 1.30× Real 8-GPU Speedup)</span><span class="ts-badge">Real 1-Node 8G: 8.58 → 6.62 ms (1.30×)</span></div><div class="ts-body"><div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Trajectory + Real 8-GPU Verification (`1.187×`)</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Trajectory + Real 8-GPU Verification (<code>1.187×</code>)</div>
 <ul>
 <li><strong>Rounds 1–6 &amp; Real 8-GPU Check</strong>: From <code>8.577 ms</code> real 8-GPU baseline (<code>9.301 ms</code> CPU), R2 enabled 0-backup grouped dispatch and <strong>measured <code>7.224 ms/step</code> on 8 H200 GPUs (<code>1.187×</code>, <code>0.27%</code> vs. CPU, <code>kl_mean = 0.00444</code>)</strong>, while R3–R6 binary-searched post-pool backups (<code>16 OOM → 8 PASS → 12 OOM → 10 OOM</code>; Holdout <code>7.162 ms</code>).</li>
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6-Round CPU-Profiled Trajectory + Real 8-GPU Win (`6.617 ms` 1st-Try PASS · `1.296×` Whole-Machine Speedup)</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6-Round CPU-Profiled Trajectory + Real 8-GPU Win (<code>6.617 ms</code> 1st-Try PASS · <code>1.296×</code> Whole-Machine Speedup)</div>
 <ul>
 <li><strong>Rounds 1–5 (Pre-Pool Router-Norm Backups → CPU <code>6.757 ms</code>)</strong>: Seeing from the CPU profiler that post-pool HBM had to preserve <code>8.0 GiB</code> for 58-bucket CUDA Graph capture, Neon <strong>moved backup allocation before KV-pool creation (<code>31.36 GiB</code>, ~22.3 backups/layer ranked by real 397B router <code>gate.weight</code> L2-norm <code>topk</code>)</strong> with <code>--mem-fraction-static 0.936</code> (<code>8.94 GiB</code> post-pool headroom; Holdout <code>6.832 ms</code>).</li>
 <li><strong>Real 8-GPU H200 First-Try PASS (Beating Astra by <code>8.4%</code>)</strong>: Patch <code>c49a74c6</code> captured all 58 prefill + decode CUDA Graph buckets with zero OOM and measured <strong><code>6.617 ms/step</code> (<code>1.296×</code> whole-machine speedup over <code>8.577 ms</code> stock, <code>+2.1%</code> vs. CPU, <code>kl_mean = 0.00425</code>, Top-20 <code>100%</code>)</strong>.</li>
@@ -2759,14 +2759,14 @@ for op, *args in row[&quot;pre_pool_events&quot;]:
 <li><strong>Editable Scope</strong>: <code>teacher_router.py</code>, <code>delta_manager.py</code>, <code>switches.json</code> on 8 GPUs + <code>91.06 GiB</code> NVMe RAID0 (<code>32</code> skewed teachers, <code>K_HBM = 2</code> active slots/GPU; baseline does blocking 1-slot <code>NVMe → DRAM → HBM</code> loads with zero peer sharing).</li>
 </ul>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Evolution + Real 8-GPU NVMe Verification (`3.92 → 1.52 s` · `2.58×` Real 8-GPU)</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Evolution + Real 8-GPU NVMe Verification (<code>3.92 → 1.52 s</code> · <code>2.58×</code> Real 8-GPU)</div>
 <ul>
 <li><strong>R1–R6</strong>: Built 3-tier affinity routing, verified cold on-demand loading regressed due to runtime NVMe queue stalls, and designed <strong>distributed startup warming across all 48 pinned-DRAM slots + first-stripe hot-teacher replication + async prefetch</strong>.</li>
 <li><strong>Real 8-GPU + NVMe Verification</strong>: Cut combined objective from <code>3,917.7 ms</code> to <strong><code>1,518.4 ms</code> (<code>2.58×</code> real 8-GPU speedup)</strong> and makespan from <code>4,093.5 ms</code> to <strong><code>1,866.6 ms</code> (<code>2.19×</code>)</strong> (<code>max_abs_diff = 4.88e-4</code>).</li>
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6-Round Pure-CPU Evolution + Real 8-GPU NVMe Verification (`1.33×–1.52×` Real 8-GPU)</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6-Round Pure-CPU Evolution + Real 8-GPU NVMe Verification (<code>1.33×–1.52×</code> Real 8-GPU)</div>
 <ul>
 <li><strong>R1–R6</strong>: Spotting <code>nvlink_copies = 0</code> in R1–R2 profiles, R3 introduced <strong>intra-node NVLink P2P peer borrowing (<code>nvlink_copies: 0 → 92</code>, NVMe reads <code>38 → 27</code>) + <code>K_HBM = 2</code> 4-stage pipelining</strong>.</li>
 <li><strong>Real 8-GPU + NVMe Verification</strong>: On the matched 8-GPU test, cut combined objective from <code>3,917.7 ms</code> to <strong><code>2,575.1 ms</code> (<code>1.52×</code>, makespan <code>1.53×</code>, 32 NVLink peer copies, NVMe reads <code>37 → 27</code>)</strong>; on the full 91 GiB cold-RAID sweep, cut makespan from <code>24.56 s</code> to <strong><code>18.53 s</code> (<code>1.33×</code>)</strong> (<code>max_abs_diff = 4.88e-4</code>).</li>
@@ -2775,14 +2775,14 @@ for op, *args in row[&quot;pre_pool_events&quot;]:
 <li><strong>Editable Scope</strong>: <code>eplb_manager.py</code>, <code>token_dispatcher.py</code>, <code>moe_layer.py</code>, <code>switches.json</code> across <code>2×4</code> GPUs (<code>134.25 GiB</code> base HBM, strict <code>0 Bytes</code> permanent extra HBM).</li>
 </ul>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Evolution + Real 2-Node 2×4-GPU Verification (`1.04×–1.06×` Real 2-Node)</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Evolution + Real 2-Node 2×4-GPU Verification (<code>1.04×–1.06×</code> Real 2-Node)</div>
 <ul>
 <li><strong>R1–R6</strong>: Combined pairwise swaps with transient replicas, discovered in R2 that <strong>restricting transient replicas strictly to critical-path bottleneck GPUs</strong> saved <code>39 ms</code> of SM preemption, and jointly matched compute + RoCE traffic in R5.</li>
 <li><strong>Real 2-Node <code>2×4</code>-GPU Verification (122B <code>grouped_mm</code> + RoCE/NVLink)</strong>: With <code>0 Bytes</code> permanent extra HBM, improved step time from <code>1,795.4 ms</code> to <strong><code>1,698.1 ms</code> (<code>1.057×</code>)</strong> (<code>1,787.4 → 1,716.1 ms</code> / <strong><code>1.042×</code></strong> on test split).</li>
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6-Round Pure-CPU Evolution + Real 2-Node 2×4-GPU Verification (`1.01×–1.04×` Real 2-Node)</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6-Round Pure-CPU Evolution + Real 2-Node 2×4-GPU Verification (<code>1.01×–1.04×</code> Real 2-Node)</div>
 <ul>
 <li><strong>R1–R6 &amp; Real 2-Node Verification</strong>: Converged on <strong><code>3-wave</code> bounded RoCE pairwise swaps + per-layer NVLink transient hot replicas with subgroup grad <code>all_reduce</code></strong>. On real <code>2×4</code> GPUs, achieved <code>599.9 → 578.4 ms</code> (<strong><code>1.037×</code></strong>; <code>620.4 → 612.7 ms</code> / <strong><code>1.013×</code></strong> test) on multi-stream replay and <code>1,794.6 → 1,749.3 ms</code> (<strong><code>1.026×</code></strong>) with 122B <code>grouped_mm</code> operators.</li>
 </ul>
@@ -2790,14 +2790,14 @@ for op, *args in row[&quot;pre_pool_events&quot;]:
 <li><strong>Editable Scope</strong>: <code>pd_coordinator.py</code>, <code>role_switcher.py</code>, <code>switches.json</code> across 8 <code>Qwen3.5-35B-A3B</code> (TP1) instances (<code>P / D / MTP Fast</code> under grouped-FIFO barriers; static <code>2P/6D</code> baseline).</li>
 </ul>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Evolution + Real 8-GPU Hot-Switch Verification (`15.94 → 12.69 s` · `1.26×` Real 8-GPU)</div>
+<div class="traj-model"><span class="traj-pill">GPT-6.3 Astra</span> 6-Round Pure-CPU Evolution + Real 8-GPU Hot-Switch Verification (<code>15.94 → 12.69 s</code> · <code>1.26×</code> Real 8-GPU)</div>
 <ul>
 <li><strong>R1–R6 Pure-CPU</strong>: Enforced a <code>≥4P</code> prefill floor (<code>5P</code> initial) to absorb multi-turn tool-return waves, converted remaining engines to <code>Fast</code> MTP lanes (<code>draft = 3</code>) for long-tail trajectories.</li>
 <li><strong>Real 8-GPU SGLang <code>Qwen3.5-35B-A3B</code> Verification (In-Place Hot-Switch + Mooncake KV)</strong>: Executed <strong>3 in-place hot switches (<code>304–462 ms</code> each, <code>0</code> cold restarts)</strong> with <code>forced_kl = 0.0</code> across 171 turns / 26,334 tokens, cutting elapsed time from <code>15.94 s</code> to <strong><code>12.69 s</code> (<code>1.256×</code> real 8-GPU speedup, makespan <code>16.18 → 12.81 s</code>)</strong>.</li>
 </ul>
 </div>
 <div class="traj-subcard">
-<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6-Round Pure-CPU Evolution + Two-Stage Real 8-GPU Verification (Stock `93.3 s` Gap → Hot-Switch Real 8G `12.60 s` / `1.27×`)</div>
+<div class="traj-model"><span class="traj-pill">Gemini 4 Neon</span> 6-Round Pure-CPU Evolution + Two-Stage Real 8-GPU Verification (Stock <code>93.3 s</code> Gap → Hot-Switch Real 8G <code>12.60 s</code> / <code>1.27×</code>)</div>
 <ul>
 <li><strong>R1–R6 Pure-CPU</strong>: Designed <code>4P/4F</code> dynamic switching + grouped-FIFO straggler isolation (rejecting <code>spec_k = 5</code> after 8s real-GPU calibration confirmed higher verification overhead).</li>
 <li><strong>Stage 1 on Stock SGLang (Caught Missing RPC)</strong>: Running against stock SGLang (<code>14.50 s</code> static baseline vs. <code>93.28 s</code> with 6 switches) exposed the missing zero-reload <code>/switch_disaggregation_role</code> RPC (~14 s full process restarts).</li>
@@ -2886,15 +2886,25 @@ for op, *args in row[&quot;pre_pool_events&quot;]:
 <script>
 const root = document.documentElement;
 const titles = { zh: "RSI-Infra 的迁移规律与 CPU 模拟", en: "Transfer Laws & CPU Emulation for RSI-Infra" };
+function setLang(l, persist) {
+  if (l !== 'zh' && l !== 'en') return;
+  root.className = 'lang-' + l;
+  root.lang = l === 'zh' ? 'zh-CN' : 'en';
+  document.title = titles[l] || titles.en;
+  if (persist) { try { localStorage.setItem('rba-transfer-law-blog-lang', l); } catch {} }
+  syncTocActive();
+}
 document.querySelectorAll('.lang-sw button').forEach(btn => {
-  btn.onclick = () => {
-    const l = btn.dataset.l;
-    root.className = 'lang-' + l;
-    root.lang = l === 'zh' ? 'zh-CN' : 'en';
-    document.title = titles[l] || titles.en;
-    try { localStorage.setItem('rba-transfer-law-blog-lang', l); } catch {}
-    syncTocActive();
-  };
+  btn.onclick = () => setLang(btn.dataset.l, true);
+});
+window.addEventListener('hashchange', () => {
+  const hs = location.hash || '';
+  if (hs.startsWith('#zh-') && !root.classList.contains('lang-zh')) setLang('zh', false);
+  else if (hs.startsWith('#en-') && !root.classList.contains('lang-en')) setLang('en', false);
+  if (hs.length > 1) {
+    const t = document.getElementById(hs.slice(1));
+    if (t) t.scrollIntoView({ block: 'start' });
+  }
 });
 
 const tt = document.getElementById('vzTooltip');
