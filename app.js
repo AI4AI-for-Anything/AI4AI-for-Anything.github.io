@@ -10,7 +10,9 @@ const projectData = [
     "workload": "RoboTwin 2.0 fine-tuning · 27,244 episodes",
     "scope": "7.468 → 0.779 s/iteration",
     "status": "Bitwise identical · 1,100 iterations",
-    "note": "All 8 ranks match across two epoch boundaries: losses, learning rates, batches, validation metrics, final parameters and optimizer state. No full training run or RoboTwin evaluation."
+    "note": "All 8 ranks match across two epoch boundaries: losses, learning rates, batches, validation metrics, final parameters and optimizer state. No full training run or RoboTwin evaluation.",
+    "chip": "nvidia",
+    "tier": "n0"
   },
   {
     "name": "G-STAR",
@@ -23,7 +25,10 @@ const projectData = [
     "workload": "Text-to-image inference · Pro-8B and Flash-1.7B · merged upstream",
     "scope": "6.18× Pro-8B with the one-step refiner; 2.73× with the 52-step refiner; 2.72× Flash-1.7B",
     "status": "Image codes bitwise identical",
-    "note": "Seconds per image with the model loaded. Only refiner pixels differ, by rounding (PSNR 57–59 dB). One cold run including model loading is 1.36–2.50× faster."
+    "note": "Seconds per image with the model loaded. Only refiner pixels differ, by rounding (PSNR 57–59 dB). One cold run including model loading is 1.36–2.50× faster.",
+    "chip": "nvidia",
+    "tier": "n0",
+    "upstream": true
   },
   {
     "name": "3DGS",
@@ -34,7 +39,10 @@ const projectData = [
     "workload": "3D Gaussian Splatting · Tanks & Temples truck · all 30,000 iterations",
     "scope": "Best judged run on RSI-Infra Bench",
     "status": "Statistical equivalence",
-    "note": "Judge PASS (tier N1). The baseline already uses upstream’s accelerated rasterizer. Scene loading is not timed."
+    "note": "Judge PASS (tier N1). The baseline already uses upstream’s accelerated rasterizer. Scene loading is not timed.",
+    "chip": "nvidia",
+    "tier": "n1",
+    "bench": true
   },
   {
     "name": "Faster-RAE",
@@ -44,7 +52,9 @@ const projectData = [
     "workload": "Stage-1 decoder + GAN training",
     "scope": "8,381.01 → 1,547.90 ms per effective iteration",
     "status": "Statistical equivalence",
-    "note": "Not the complete 16-epoch runtime. RAE is a representation autoencoder, not a VAE."
+    "note": "Not the complete 16-epoch runtime. RAE is a representation autoencoder, not a VAE.",
+    "chip": "nvidia",
+    "tier": "n1"
   },
   {
     "name": "Faster-Wan22-VSA-MUSA",
@@ -56,7 +66,9 @@ const projectData = [
     "scope": "25.266 → 4.784 s/iteration",
     "status": "Statistical equivalence",
     "note": "Judge PASS (tier N1). 24-step paired run: held-out MSE differs by 0.22%. Full training was not run.",
-    "community": true
+    "community": true,
+    "chip": "musa",
+    "tier": "n1"
   },
   {
     "name": "Faster-SANA-WM-MUSA",
@@ -68,7 +80,9 @@ const projectData = [
     "scope": "11.502 → 2.370 s/iteration",
     "status": "Statistical equivalence",
     "note": "Judge PASS (tier N1). 48-step paired run: final loss 0.4338 vs 0.4357. Full training was not run.",
-    "community": true
+    "community": true,
+    "chip": "musa",
+    "tier": "n1"
   },
   {
     "name": "Faster-RoboTwin",
@@ -79,7 +93,9 @@ const projectData = [
     "workload": "π0.5 policy evaluation · RoboTwin 2.0",
     "scope": "Estimated 73.5 → 16.8 h benchmark wall-clock",
     "status": "Compared episodes match bitwise",
-    "note": "Seven-task smoke checks, 2–10 episodes/job; the full 10,000-episode run was not performed."
+    "note": "Seven-task smoke checks, 2–10 episodes/job; the full 10,000-episode run was not performed.",
+    "chip": "nvidia",
+    "tier": "n0"
   },
   {
     "short": "PIDG (module)",
@@ -91,7 +107,9 @@ const projectData = [
     "scope": "9,369.79 → 2,244.31 ms/module group",
     "status": "Task metric · module numerical checks",
     "note": "R06 generic module PASS; formal benefit verdict UNAVAILABLE_SHARED_WORKLOAD. Excludes complete training; not formal ResearchBoost acceptance.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "other"
   },
   {
     "name": "Faster-FastWAM",
@@ -101,7 +119,9 @@ const projectData = [
     "workload": "FastWAM-LIBERO training recipe",
     "scope": "1,541.4 → 445.7 ms/iteration",
     "status": "Task metric · LIBERO evaluation reproduced",
-    "note": "LIBERO overall: release checkpoint 97.15%, faster run 96.90%. Not a claim of bitwise equivalence."
+    "note": "LIBERO overall: release checkpoint 97.15%, faster run 96.90%. Not a claim of bitwise equivalence.",
+    "chip": "nvidia",
+    "tier": "other"
   },
   {
     "name": "Faster-RF-DETR-Seg",
@@ -113,7 +133,9 @@ const projectData = [
     "scope": "369.63 → 116.82 ms/step after 40 warm-up steps",
     "status": "Bitwise identical · deterministic audit",
     "note": "The frozen judge, with 10 warm-up steps, measured 3.47×. Training steps on a fixed set of images; full training was not run.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n0"
   },
   {
     "name": "Faster-LLaVA",
@@ -124,7 +146,10 @@ const projectData = [
     "scope": "Best judged run on RSI-Infra Bench",
     "status": "Statistical equivalence",
     "note": "Judge PASS (tier N1). The released code in the linked repository measures 2.39×.",
-    "trace": "blog/rsi-infra-bench/leaderboard/t-llava-gneon.html"
+    "trace": "blog/rsi-infra-bench/leaderboard/t-llava-gneon.html",
+    "chip": "nvidia",
+    "tier": "n1",
+    "bench": true
   },
   {
     "name": "Faster-CoTracker3",
@@ -136,7 +161,9 @@ const projectData = [
     "scope": "885.7 → 288.1 ms/step",
     "status": "Statistical equivalence",
     "note": "24-step trajectory at one seed against six reference seeds. Training steps on a fixed set of sequences; full training was not run.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n1"
   },
   {
     "short": "LLaVA-OneVision-2",
@@ -150,7 +177,10 @@ const projectData = [
     "note": "One-epoch fixed evaluation loss checks. Hopper preset was timed on GPUs with more than 80 GB; not yet tested on 80 GB cards.",
     "community": true,
     "low": 2.2,
-    "label": "2.2–3.0"
+    "label": "2.2–3.0",
+    "chip": "nvidia",
+    "tier": "n1",
+    "upstream": true
   },
   {
     "short": "OpenWAM",
@@ -164,7 +194,10 @@ const projectData = [
     "note": "Measured without checkpointing or an 80 GiB cap versus all-layer checkpointing. LIBERO 99.05% vs released checkpoint 99.2%. Merged upstream.",
     "community": true,
     "low": 2.54,
-    "label": "2.54–2.77"
+    "label": "2.54–2.77",
+    "chip": "nvidia",
+    "tier": "other",
+    "upstream": true
   },
   {
     "name": "Faster-YOCO",
@@ -175,7 +208,10 @@ const projectData = [
     "scope": "Best judged run on RSI-Infra Bench",
     "status": "Statistical equivalence",
     "note": "Judge PASS (tier N1). The released code measures 2.12× per update, and 1.91× end to end over 20,000 updates (5,345 → 2,799 s).",
-    "trace": "blog/rsi-infra-bench/leaderboard/t-yoco-opus.html"
+    "trace": "blog/rsi-infra-bench/leaderboard/t-yoco-opus.html",
+    "chip": "nvidia",
+    "tier": "n1",
+    "bench": true
   },
   {
     "name": "Faster-MetaQuery",
@@ -187,7 +223,9 @@ const projectData = [
     "scope": "4.826 → 1.843 s/optimizer step",
     "status": "Statistical equivalence",
     "note": "Judge PASS (tier N1) over a 200-step paired trajectory. Peak memory rises from 51.0 to 65.9 GiB per GPU. No longer training run was made.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n1"
   },
   {
     "name": "Faster-BAGEL",
@@ -198,7 +236,10 @@ const projectData = [
     "scope": "Best judged run on RSI-Infra Bench",
     "status": "Statistical equivalence",
     "note": "Judge PASS (tier N1). The released code measures 1.82×, checked over 2,000 steps × 4 seeds. Image-generation quality was not evaluated.",
-    "trace": "blog/rsi-infra-bench/leaderboard/t-bagel_sft-gneon.html"
+    "trace": "blog/rsi-infra-bench/leaderboard/t-bagel_sft-gneon.html",
+    "chip": "nvidia",
+    "tier": "n1",
+    "bench": true
   },
   {
     "name": "Faster-R3",
@@ -209,7 +250,10 @@ const projectData = [
     "scope": "Best judged run on RSI-Infra Bench, including the GenEval reward service",
     "status": "Bitwise identical",
     "note": "Judge PASS (tier N0). The released code measures 2.08×, or 1.88× with the optimized reward service on both sides.",
-    "trace": "blog/rsi-infra-bench/leaderboard/t-r3-opus.html"
+    "trace": "blog/rsi-infra-bench/leaderboard/t-r3-opus.html",
+    "chip": "nvidia",
+    "tier": "n0",
+    "bench": true
   },
   {
     "short": "ProteinMPNN",
@@ -221,7 +265,9 @@ const projectData = [
     "scope": "450.65 → 200.52 s/epoch, epochs 2–6",
     "status": "Exploratory comparison",
     "note": "Six of 150 epochs per arm; validation perplexity 5.884 vs 5.934 / 5.897. Not a frozen-judge four-gate PASS or full-training convergence claim.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "other"
   },
   {
     "name": "Faster-VGGT",
@@ -233,7 +279,9 @@ const projectData = [
     "scope": "1.9250 → 0.8807 s/iteration",
     "status": "Statistical equivalence",
     "note": "2.19× at tier N2 with 31.7% less peak memory; 1.86× at tier N1. A 41-step run including loading, checkpoint and validation is 1.33× faster.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n2"
   },
   {
     "name": "Faster-SelfForcing",
@@ -243,7 +291,9 @@ const projectData = [
     "workload": "Self-Forcing video DMD training",
     "scope": "Video DMD training",
     "status": "Statistical equivalence",
-    "note": "Source-reported PASS under the task judge."
+    "note": "Source-reported PASS under the task judge.",
+    "chip": "nvidia",
+    "tier": "n1"
   },
   {
     "short": "MiniMax-H3",
@@ -255,7 +305,9 @@ const projectData = [
     "scope": "LoRA fine-tuning",
     "status": "Statistical equivalence",
     "note": "Source-reported statistical equivalence; see project evidence for the fixed workload.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n1"
   },
   {
     "name": "Faster-State",
@@ -267,7 +319,9 @@ const projectData = [
     "scope": "0.371 → 0.2215 s/iteration",
     "status": "Statistical equivalence",
     "note": "Judge PASS (tier N1). 200-step run: training loss within 0.38% of the original. Timed on a shared host with 11–20% run-to-run spread.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n1"
   },
   {
     "name": "Faster-DMD",
@@ -277,7 +331,9 @@ const projectData = [
     "workload": "DMD2 one-step SD1.5 distillation + GAN",
     "scope": "29.497 → 17.627 s/iteration over 2,000 iterations",
     "status": "Statistical equivalence",
-    "note": "FID-30k 8.7030 vs 8.6536 for the baseline, one run each. The judge's earlier check at a smaller batch measured 1.72×."
+    "note": "FID-30k 8.7030 vs 8.6536 for the baseline, one run each. The judge's earlier check at a smaller batch measured 1.72×.",
+    "chip": "nvidia",
+    "tier": "n1"
   },
   {
     "short": "LLM2Vec",
@@ -289,7 +345,9 @@ const projectData = [
     "scope": "1.60× SimCSE; 1.29× MNTP",
     "status": "Statistical equivalence · historical N1 checks",
     "note": "Three seeds, 60 updates each. Full-schedule training, MTEB quality and MNTP-to-SimCSE handoff untested; combined source has not been revalidated on GPU.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n1"
   },
   {
     "name": "Faster-JiT",
@@ -299,7 +357,9 @@ const projectData = [
     "workload": "JiT-B/16 · ImageNet 256 training",
     "scope": "100.02 → 64.04 ms/step",
     "status": "Statistical equivalence",
-    "note": "BF16, no FP8. Separate 40-epoch, single-seed check: FID50k 39.07 vs 39.24; 600 epochs not run."
+    "note": "BF16, no FP8. Separate 40-epoch, single-seed check: FID50k 39.07 vs 39.24; 600 epochs not run.",
+    "chip": "nvidia",
+    "tier": "n1"
   },
   {
     "short": "Protenix",
@@ -311,7 +371,9 @@ const projectData = [
     "scope": "1,503.99 → 968.83 s whole process",
     "status": "Manual review",
     "note": "216/216 training and 135/138 normal/EMA comparisons passed; three EMA deviations accepted within reference-repeat variance. Full-corpus convergence outside scope.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "other"
   },
   {
     "name": "Faster-nnUNet",
@@ -323,7 +385,9 @@ const projectData = [
     "scope": "81.70 → 57.52 ms/iteration",
     "status": "Statistical equivalence",
     "note": "The baseline already uses torch.compile. A 10-epoch run including validation is 1.54× faster end to end. Not a convergence claim.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n1"
   },
   {
     "name": "Faster-SuperMimic",
@@ -335,7 +399,9 @@ const projectData = [
     "scope": "0.0852 → 0.0617 s/iteration",
     "status": "Statistical equivalence",
     "note": "20,000-iteration runs with two seeds per arm: benchmark return 0.862 vs 0.860.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n1"
   },
   {
     "name": "Faster-NanoChat",
@@ -347,7 +413,10 @@ const projectData = [
     "status": "Statistical equivalence",
     "note": "Judge PASS (tier N1). For Faster-NanoChat, the project owner reports 1.20×; its published timing is 1.0744×. Full-schedule BPB/CORE evaluation was not run.",
     "community": true,
-    "trace": "blog/rsi-infra-bench/leaderboard/t-nanochat-gneon.html"
+    "trace": "blog/rsi-infra-bench/leaderboard/t-nanochat-gneon.html",
+    "chip": "nvidia",
+    "tier": "n1",
+    "bench": true
   },
   {
     "short": "FermiNet",
@@ -359,7 +428,9 @@ const projectData = [
     "scope": "Geometric mean steady-state step speedup across four atoms",
     "status": "Bitwise identical",
     "note": "Frozen timing and bitwise gates PASS across all four atoms; 8- and 110-step checks. Compilation/warmup excluded; full convergence not run.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n0"
   },
   {
     "short": "3DGS (Mip-NeRF360)",
@@ -371,7 +442,9 @@ const projectData = [
     "scope": "4,269.73 → 3,773.86 s total; three full 30,000-step pipelines",
     "status": "Task metric · held-out-view PSNR",
     "note": "Frozen judge INCORRECT: 11 numerical violations remain unresolved; no formal acceptance. ΔPSNR −0.014 to +0.038 dB. One eligible timing pair per scene; noise not estimated.",
-    "community": true
+    "community": true,
+    "chip": "nvidia",
+    "tier": "other"
   }
 ];
 const domains = [
@@ -383,6 +456,40 @@ const domains = [
   {id:'science', name:'AI for Science'},
   {id:'3d', name:'3D Reconstruction'},
   {id:'vision', name:'Computer Vision'}
+];
+const chips = [
+  {id:'all', name:'All chips'},
+  {id:'nvidia', name:'NVIDIA'},
+  {id:'musa', name:'Moore Threads MUSA'}
+];
+const tiers = [
+  {id:'all', name:'All tiers'},
+  {id:'n0', name:'N0 Bitwise'},
+  {id:'n1', name:'N1 Statistical'},
+  {id:'n2', name:'N2 Precision'},
+  {id:'other', name:'Task / Other'}
+];
+const benchModels = [
+  {rank:1,  name:'Gemini 4 Neon',           icon:'lg-gemini-color',   score:43.32, cost:'$606',   pareto:true,  href:'m-gneon.html'},
+  {rank:2,  name:'Claude Opus 5.5',         icon:'lg-claude-color',   score:40.00, cost:'$644',   href:'m-opus.html'},
+  {rank:3,  name:'Claude Sonnet 5.5',       icon:'lg-claude-color',   score:36.61, cost:'$406',   pareto:true,  href:'m-sonnet.html'},
+  {rank:4,  name:'GPT-6.3 Astra',           icon:'lg-openai',         score:35.06, cost:'$380',   pareto:true,  href:'m-astra63.html'},
+  {rank:5,  name:'Gemini 4 Hydrogen',       icon:'lg-gemini-color',   score:31.99, cost:'$622',   href:'m-ghydrogen.html'},
+  {rank:6,  name:'Gemini 4 Carbon',         icon:'lg-gemini-color',   score:31.90, cost:'$813',   href:'m-gcarbon.html'},
+  {rank:7,  name:'GPT-6.2 Astra',           icon:'lg-openai',         score:28.45, cost:'$573',   href:'m-astra62.html'},
+  {rank:8,  name:'DeepSeek V4.1 Flash-1214',icon:'lg-deepseek-color', score:25.94, cost:'$121',   pareto:true,  href:'m-dsc1214.html'},
+  {rank:9,  name:'MiniMax M4',              icon:'lg-minimax-color',  score:22.50, cost:null,     adopted:true, href:'m-m4.html'},
+  {rank:10, name:'GPT-6.2 Sol',             icon:'lg-openai',         score:22.11, cost:'$131',   href:'m-sol62.html'},
+  {rank:11, name:'MiniMax M3.1 Flash',      icon:'lg-minimax-color',  score:20.69, cost:'$44',    pareto:true,  href:'m-mm.html'},
+  {rank:12, name:'GLM-5.4',                 icon:'lg-zhipu-color',    score:20.40, cost:'$334',   href:'m-glm54.html'},
+  {rank:13, name:'Claude Haiku 5.5',        icon:'lg-claude-color',   score:19.65, cost:'$222',   href:'m-haiku.html'},
+  {rank:14, name:'Qwen4-Max',               icon:'lg-qwen-color',     score:15.40, cost:'$121',   href:'m-qwen4.html'},
+  {rank:15, name:'Step-5 Preview',          icon:'lg-stepfun-color',  score:14.75, cost:'$501',   href:'m-step5.html'},
+  {rank:16, name:'DeepSeek V4.1 Flash-1017',icon:'lg-deepseek-color', score:14.19, cost:'$25',    pareto:true,  href:'m-ds.html'},
+  {rank:17, name:'GPT-6 Astra',             icon:'lg-openai',         score:13.85, cost:'$1,158', nerf:true,    href:'m-astra.html'},
+  {rank:18, name:'GLM-5.3',                 icon:'lg-zhipu-color',    score:13.73, cost:'$444',   href:'m-glm.html'},
+  {rank:19, name:'Kimi k3.1-pro',           icon:'lg-kimi-color',     score:10.00, cost:'$198',   href:'m-kimi.html'},
+  {rank:20, name:'Hy4',                     icon:'lg-hunyuan-color',  score:3.03,  cost:'$54',    href:'m-hy4.html'}
 ];
 
 document.documentElement.classList.remove('no-js');
@@ -400,10 +507,67 @@ const repoUrl = project => project.url || `https://github.com/AI4AI-for-Anything
   document.querySelectorAll('[data-speed-max]').forEach(el => { el.textContent = Math.max(...speeds).toFixed(2); });
 }
 
-/* ---------- Results ladder: every project on one log axis ---------- */
+/* ---------- Clipboard helper (works on HTTPS and intranet HTTP) ---------- */
+async function copyTextToClipboard(text) {
+  if (navigator.clipboard && window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.append(ta);
+  ta.select();
+  const ok = document.execCommand('copy');
+  ta.remove();
+  if (!ok) throw new Error('Copy unavailable');
+}
+
+/* ---------- Hero Quick Start: One-Click Copy Prompt ---------- */
+(() => {
+  const qs = document.querySelector('.hero-qs');
+  if (!qs) return;
+  const PROMPT = 'Use ResearchBoost-Agent (https://github.com/DAGroup-PKU/ResearchBoost-Agent) to speed up my training.\nClone it outside my repository and follow goal/templates/FORMULATOR_BRIEF.md from section 0.5.';
+  const HINTS = {
+    claude: 'Open <code>claude</code> in your training repo (or an empty folder) and paste — the agent builds the frozen judge and runs the loop.',
+    codex: 'Launch <code>codex --enable default_mode_request_user_input</code> for the interactive setup form, then paste.',
+    agy: 'Open <code>agy</code> (Antigravity) in your training repo and paste — works natively with <code>/goal</code> mode and claw-orchestrator.'
+  };
+  const tabs = qs.querySelectorAll('[data-qs-engine]');
+  const hintEl = qs.querySelector('#qs-hint');
+  const copyBtn = qs.querySelector('#qs-copy');
+  const copyLabel = copyBtn?.querySelector('span');
+  tabs.forEach(tab => tab.addEventListener('click', () => {
+    const engine = tab.dataset.qsEngine;
+    tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+    if (hintEl && HINTS[engine]) hintEl.innerHTML = HINTS[engine];
+  }));
+  if (copyBtn) {
+    let resetTimer = 0;
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await copyTextToClipboard(PROMPT);
+        copyBtn.classList.add('is-copied');
+        if (copyLabel) copyLabel.textContent = 'Copied ✓';
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => {
+          copyBtn.classList.remove('is-copied');
+          if (copyLabel) copyLabel.textContent = 'Copy prompt';
+        }, 2000);
+      } catch (_) {
+        if (copyLabel) copyLabel.textContent = 'Select & copy';
+      }
+    });
+  }
+})();
+
+/* ---------- Results ladder: full interactive leaderboard (domain × chip × tier) ---------- */
 (() => {
   const ladder = document.querySelector('.ladder');
   const filters = document.querySelector('.filters');
+  const subFilters = document.querySelector('.filters-sub');
   const panel = document.querySelector('.ladder-wrap');
   const more = document.querySelector('.results-more');
   if (!ladder || !filters || !panel || !more) return;
@@ -411,20 +575,34 @@ const repoUrl = project => project.url || `https://github.com/AI4AI-for-Anything
   const MAX = 10;
   const pos = s => Math.log(s) / Math.log(MAX) * 100;
   const domainName = id => domains.find(d => d.id === id).name;
+  const tierMeta = {
+    n0: {label: 'N0 Bitwise', cls: 't-n0'},
+    n1: {label: 'N1 Statistical', cls: 't-n1'},
+    n2: {label: 'N2 Precision', cls: 't-n2'},
+    other: {label: 'Task / Other', cls: ''}
+  };
   ladder.querySelector('.ladder-axis').innerHTML = `<div class="l-grid" style="height:100%"><span></span><span>project</span><div class="ax">${[1, 1.5, 2, 3, 5, 10].map(t => `<span style="left:${pos(t)}%">${t}×</span>`).join('')}</div><span style="text-align:right">speedup</span></div>`;
 
   const sorted = [...projectData].sort((a, b) => Number(b.speed) - Number(a.speed));
   rowsHost.innerHTML = sorted.map((p, k) => {
     const id = `detail-${p.short.toLowerCase().replace(/[^a-z0-9]+/g, '')}`;
-    return `<div class="lrow" data-domain="${p.domain}"><div>`
+    const tm = tierMeta[p.tier] || tierMeta.other;
+    const tags = [
+      `<span class="l-tag ${tm.cls}">${esc(tm.label)}</span>`,
+      p.upstream ? '<span class="l-tag t-up">Upstream</span>' : '',
+      p.bench ? '<span class="l-tag t-bn">Bench</span>' : '',
+      p.chip === 'musa' ? '<span class="l-tag t-musa">MUSA</span>' : ''
+    ].filter(Boolean).join('');
+    return `<div class="lrow" data-domain="${p.domain}" data-chip="${p.chip}" data-tier="${p.tier}"><div>`
       + `<button class="lbtn l-grid" type="button" aria-expanded="false" aria-controls="${id}">`
       + `<span class="l-rank">${String(k + 1).padStart(2, '0')}</span>`
-      + `<span class="l-name"><strong>${esc(p.short)}</strong><small><i>${esc(domainName(p.domain))}</i>${p.community ? ' · Community' : ''}</small><small>${esc(p.status)}</small></span>`
+      + `<span class="l-name"><strong>${esc(p.short)}</strong><small><i>${esc(domainName(p.domain))}</i>${p.community ? ' · Community' : ''}</small><span class="l-tags">${tags}</span></span>`
       + `<span class="l-track" aria-hidden="true"><span class="l-line" style="--p:${pos(Number(p.speed)).toFixed(2)};--k:${k}"></span>${p.low ? `<span class="l-range" style="left:${pos(p.low)}%;width:${pos(Number(p.speed))-pos(p.low)}%"></span>` : ''}<span class="l-dot${p.estimate ? ' est' : ''}" style="--p:${pos(Number(p.speed)).toFixed(2)};--k:${k}"></span></span>`
       + `<span class="l-val">${esc(p.label || Number(p.speed).toFixed(2))}<small>×</small>${p.estimate ? '<span class="l-est" aria-label="estimated">est.</span>' : ''}</span></button>`
       + `<div class="ldetail" id="${id}" hidden><div><div class="ldetail-inner"><a class="text-link" href="${repoUrl(p)}">${esc(p.name)} ↗</a><dl><dt>Workload</dt><dd>${esc(p.workload)}</dd><dt>Measured</dt><dd>${esc(p.label || Number(p.speed).toFixed(2))}× · ${esc(p.scope)}${p.estimate ? ' (estimated)' : ''}</dd><dt>Correctness</dt><dd>${esc(p.status)}</dd><dt>Notes</dt><dd>${esc(p.note)}${p.trace ? ` <a class="text-link" href="${p.trace}">Run trace ↗</a>` : ''}</dd></dl></div></div></div>`
       + `</div></div>`;
-  }).join('');
+  }).join('') + `<div class="ladder-empty" id="ladder-empty" hidden>No workloads match this filter combination.<button type="button" data-reset-filters>Reset filters</button></div>`;
+
   rowsHost.querySelectorAll('.lbtn').forEach(button => button.addEventListener('click', () => {
     const open = button.getAttribute('aria-expanded') !== 'true';
     button.setAttribute('aria-expanded', String(open));
@@ -435,38 +613,136 @@ const repoUrl = project => project.url || `https://github.com/AI4AI-for-Anything
 
   const choices = [{id:'all', name:'All'}, ...domains];
   filters.innerHTML = choices.map(c => `<button type="button" data-filter="${c.id}" aria-pressed="false" aria-controls="ladder-panel">${esc(c.name)} <small>${c.id === 'all' ? projectData.length : projectData.filter(p => p.domain === c.id).length}</small></button>`).join('');
-  let activeFilter = 'all';
+
+  if (subFilters) {
+    const chipHtml = chips.map(c => `<button type="button" data-chip-filter="${c.id}" aria-pressed="false">${esc(c.name)} <small>${c.id === 'all' ? projectData.length : projectData.filter(p => p.chip === c.id).length}</small></button>`).join('');
+    const tierHtml = tiers.map(t => `<button type="button" data-tier-filter="${t.id}" aria-pressed="false">${esc(t.name)} <small>${t.id === 'all' ? projectData.length : projectData.filter(p => p.tier === t.id).length}</small></button>`).join('');
+    subFilters.innerHTML = `<div class="filter-group"><span>Chip</span>${chipHtml}</div><div class="filter-group"><span>Tier</span>${tierHtml}</div><div class="filter-meta"><span id="filter-count"></span><button type="button" class="filter-reset" id="filter-reset" hidden>Reset</button></div>`;
+  }
+
+  let activeDomain = 'all';
+  let activeChip = 'all';
+  let activeTier = 'all';
   let expanded = false;
-  function show(filter) {
-    activeFilter = filter;
-    filters.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
-    more.hidden = filter !== 'all';
-    more.textContent = expanded ? 'Show top 6' : `View all ${projectData.length} results`;
-    more.setAttribute('aria-expanded', String(expanded));
+  const emptyEl = document.getElementById('ladder-empty');
+  const countEl = document.getElementById('filter-count');
+  const resetBtn = document.getElementById('filter-reset');
+
+  function show() {
+    const isDefault = activeDomain === 'all' && activeChip === 'all' && activeTier === 'all';
+    filters.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === activeDomain)));
+    if (subFilters) {
+      subFilters.querySelectorAll('[data-chip-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.chipFilter === activeChip)));
+      subFilters.querySelectorAll('[data-tier-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tierFilter === activeTier)));
+    }
+    const rows = [...rowsHost.querySelectorAll('.lrow')];
+    const matched = rows.filter(r =>
+      (activeDomain === 'all' || r.dataset.domain === activeDomain)
+      && (activeChip === 'all' || r.dataset.chip === activeChip)
+      && (activeTier === 'all' || r.dataset.tier === activeTier)
+    );
+    const matchedSet = new Set(matched);
+    let shown = 0;
     let rank = 0;
-    rowsHost.querySelectorAll('.lrow').forEach((row, index) => {
-      const visible = filter === 'all' ? expanded || index < 6 : row.dataset.domain === filter;
+    rows.forEach(row => {
+      const inMatch = matchedSet.has(row);
+      const visible = inMatch && (!isDefault || expanded || shown < 6);
       row.hidden = !visible;
       if (!visible) {
         row.querySelector('.lbtn').setAttribute('aria-expanded', 'false');
         const detail = row.querySelector('.ldetail');
         detail.hidden = true;
         detail.classList.remove('is-open');
+      } else {
+        shown++;
+        row.querySelector('.l-rank').textContent = String(++rank).padStart(2, '0');
       }
-      if (visible) row.querySelector('.l-rank').textContent = String(++rank).padStart(2, '0');
     });
+    if (emptyEl) emptyEl.hidden = matched.length > 0;
+    more.hidden = !isDefault;
+    more.textContent = expanded ? 'Show top 6' : `View all ${projectData.length} results`;
+    more.setAttribute('aria-expanded', String(expanded));
+    if (countEl) countEl.textContent = isDefault ? (expanded ? `All ${projectData.length} shown` : `Showing top ${Math.min(6, projectData.length)} of ${projectData.length}`) : `${matched.length} of ${projectData.length} matched`;
+    if (resetBtn) resetBtn.hidden = isDefault;
     if (reducedMotion.matches) ladder.classList.add('is-in');
     else requestAnimationFrame(() => requestAnimationFrame(() => ladder.classList.add('is-in')));
   }
+
+  function resetAll() {
+    activeDomain = 'all'; activeChip = 'all'; activeTier = 'all'; expanded = false;
+    show();
+  }
+
   filters.addEventListener('click', event => {
     const button = event.target.closest('[data-filter]');
-    if (button) {
-      expanded = false;
-      show(button.dataset.filter);
-    }
+    if (button) { activeDomain = button.dataset.filter; expanded = false; show(); }
   });
-  more.addEventListener('click', () => { expanded = !expanded; show(activeFilter); });
-  show('all');
+  if (subFilters) {
+    subFilters.addEventListener('click', event => {
+      const cb = event.target.closest('[data-chip-filter]');
+      if (cb) { activeChip = cb.dataset.chipFilter; expanded = false; show(); return; }
+      const tb = event.target.closest('[data-tier-filter]');
+      if (tb) { activeTier = tb.dataset.tierFilter; expanded = false; show(); return; }
+      if (event.target.closest('#filter-reset')) resetAll();
+    });
+  }
+  if (emptyEl) {
+    emptyEl.addEventListener('click', event => {
+      if (event.target.closest('[data-reset-filters]')) resetAll();
+    });
+  }
+  more.addEventListener('click', () => { expanded = !expanded; show(); });
+  show();
+})();
+
+/* ---------- § 04 RSI-Infra Bench: embedded horizontal bars + Pareto tooltip ---------- */
+(() => {
+  const host = document.getElementById('bench-bars');
+  const toggle = document.getElementById('bench-bars-toggle');
+  const paretoSvg = document.querySelector('#mini-bench svg.pareto');
+  const tip = document.getElementById('bench-tip');
+  if (host) {
+    const MAX_ECI = 50;
+    let showAll = false;
+    function renderBars() {
+      const list = showAll ? benchModels : benchModels.slice(0, 10);
+      host.innerHTML = list.map(m => {
+        const fillCls = m.rank === 1 ? 'c1' : m.rank === 2 ? 'c2' : m.rank === 3 ? 'c3' : (m.adopted ? 'adopt-bar' : '');
+        const pills = [
+          m.adopted ? '<span class="bbar-pill adopt">Adopted</span>' : '',
+          m.pareto ? '<span class="bbar-pill pareto">Pareto</span>' : '',
+          m.nerf ? '<span class="bbar-pill nerf">suspected nerf</span>' : ''
+        ].filter(Boolean).join('');
+        return `<a class="bbar${m.rank <= 3 ? ' is-top' : ''}" href="blog/rsi-infra-bench/leaderboard/${m.href}" title="View ${esc(m.name)} traces (${m.score.toFixed(2)} ECI${m.cost ? ', ' + m.cost : ''})">`
+          + `<span class="bbar-rank">#${m.rank}</span>`
+          + `<span class="bbar-ico" aria-hidden="true"><svg><use href="#${m.icon}"/></svg></span>`
+          + `<span class="bbar-name"><span>${esc(m.name)}</span>${pills}</span>`
+          + `<span class="bbar-track"><span class="bbar-fill ${fillCls}" style="width:${(m.score / MAX_ECI * 100).toFixed(2)}%"></span></span>`
+          + `<span class="bbar-score">${m.score.toFixed(2)}</span></a>`;
+      }).join('');
+      if (toggle) {
+        toggle.textContent = showAll ? 'Show top 10 models' : `Show all ${benchModels.length} models`;
+        toggle.setAttribute('aria-expanded', String(showAll));
+      }
+    }
+    if (toggle) toggle.addEventListener('click', () => { showAll = !showAll; renderBars(); });
+    renderBars();
+  }
+  if (paretoSvg && tip) {
+    paretoSvg.querySelectorAll('g[data-tip]').forEach(g => {
+      g.addEventListener('mouseenter', e => {
+        tip.textContent = g.getAttribute('data-tip');
+        tip.style.display = 'block';
+        tip.style.left = `${Math.min(e.clientX + 14, window.innerWidth - 296)}px`;
+        tip.style.top = `${Math.max(e.clientY - 40, 12)}px`;
+      });
+      g.addEventListener('mousemove', e => {
+        tip.style.left = `${Math.min(e.clientX + 14, window.innerWidth - 296)}px`;
+        tip.style.top = `${Math.max(e.clientY - 40, 12)}px`;
+      });
+      g.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    });
+  }
 })();
 
 /* ---------- Header menu ---------- */
@@ -496,11 +772,7 @@ form.addEventListener('submit', event => {
 document.querySelector('#copy-template').addEventListener('click', async () => {
   const text = wishTemplate();
   try {
-    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
-    else {
-      const fallback = document.createElement('textarea'); fallback.value = text; fallback.setAttribute('aria-label', 'Submission template'); fallback.style.position = 'fixed'; fallback.style.left = '-9999px'; document.body.append(fallback); fallback.select();
-      const copied = document.execCommand('copy'); fallback.remove(); if (!copied) throw new Error('Copy unavailable');
-    }
+    await copyTextToClipboard(text);
     feedback.textContent = 'Template copied. Paste it into an email to ydove1031@gmail.com. Nothing has been sent.';
   } catch (_) { feedback.textContent = 'Clipboard access is unavailable. Select your form text and email it to ydove1031@gmail.com.'; }
 });
