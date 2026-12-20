@@ -550,6 +550,40 @@ svg.vz-svg { width: 100%; height: auto; display: block; min-width: 580px; }
   .ar-main p, .ar-main li { font-size: 16px; }
   .dash-link { display: none; }
 }
+
+/* X post */
+.x-rail{grid-column:3;grid-row:2;position:sticky;top:96px;align-self:start;margin-top:42px;min-width:0;max-height:calc(100vh - 120px);overflow-y:auto;scrollbar-width:thin}
+.x-stack{display:flex;flex-direction:column;gap:14px}
+.x-card{padding:14px 15px 12px;border:1px solid var(--hair);border-radius:12px;background:var(--white);font-family:var(--sans);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+.x-card:hover{border-color:#c9c5bc;box-shadow:0 6px 20px #1514120d}
+.x-card a{color:inherit;text-decoration:none;background:none;padding:0;border:0}
+.x-card a.x-card-top{display:block}
+.x-card-head{display:flex;align-items:center;gap:9px;min-width:0}
+.x-card-av{width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover;background:var(--paper-2);border:1px solid var(--hair)}
+.x-card-who{display:flex;flex-direction:column;min-width:0;font-size:13px;line-height:1.28}
+.x-card-name{font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x-card-handle{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.x-card-mark{margin-left:auto;width:15px;height:15px;flex:none;fill:var(--ink);align-self:flex-start;margin-top:2px}
+.x-card-text{display:block;margin:10px 0 0;font-size:13px;line-height:1.52;color:var(--body);white-space:pre-line;overflow-wrap:anywhere}
+.x-card-media:not([hidden]){display:block;margin:10px 0 0}
+.x-card-media img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--hair);background:var(--paper-2)}
+.x-card-foot{display:flex;align-items:center;gap:5px;margin:10px 0 0;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.x-card-foot svg{width:14px;height:14px;fill:#F91880;flex:none}
+.x-card-foot>span{color:#F91880;font-weight:500}
+.x-card-foot .x-card-open{margin-left:auto;color:var(--muted);font-size:12px;transition:color .15s}
+.x-card a.x-card-open:hover,.x-card a.x-card-top:hover .x-card-name{color:var(--red)}
+.x-compact { display: none; }
+@media (min-width: 1121px) {
+  .ar-page {
+    max-width: 1540px;
+    grid-template-columns: var(--toc) minmax(0, var(--col)) clamp(220px, 19vw, 280px);
+  }
+}
+@media (max-width: 1120px) {
+  .x-rail { display: none; }
+  .x-compact { display: inline-flex; gap: 7px; align-items: center; margin-top: 14px; font-size: 14px; color: var(--muted); }
+  .x-compact:hover { color: var(--red); }
+}
 </style>
 </head>
 <body>
@@ -593,6 +627,7 @@ svg.vz-svg { width: 100%; height: auto; display: block; min-width: 580px; }
           <i class="cta-go">↗</i>
         </a>
       </div>
+      <a class="x-compact" href="https://x.com/XuHuang1031/status/2132902497517965801" target="_blank" rel="noopener">在 X 查看原帖 ↗</a>
     </header>
     <aside class="ar-toc" aria-label="Contents">
       <h3>目录</h3>
@@ -1754,6 +1789,33 @@ for rank, events in enumerate(joint_expert_events(traces)):
 
 
 <p><em>开源代码、标定表与纯 CPU 框架模拟沙箱：<a href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/transfer-law"><code>DAGroup-PKU/ResearchBoost-Agent</code>（<code>transfer-law</code> 分支）</a>。</em></p></article>
+    <aside class="x-rail" aria-label="X 帖子">
+      <div class="x-stack">
+        <div class="x-card">
+          <a class="x-card-top" href="https://x.com/XuHuang1031/status/2132902497517965801" target="_blank" rel="noopener">
+            <span class="x-card-head">
+              <img class="x-card-av" src="../ascend-910c/x-avatar.jpg" alt="Xu Huang">
+              <span class="x-card-who">
+                <span class="x-card-name">Xu Huang</span>
+                <span class="x-card-handle">@XuHuang1031 · Dec 16, 2026</span>
+              </span>
+              <svg class="x-card-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </span>
+            <span class="x-card-text">The core bottleneck of RSI-Infra (Recursive Self-Improvement for ML Systems) is eval: how can we develop &amp; verify infra optimizations on a single GPU or node, and reliably transfer them to thousand-GPU clusters?
+
+We found a sharp boundary: kernel- and micro-level optimizations built on a single node transfer cleanly to large clusters, whereas macro framework problems—like EP/PP load balancing and cross-node communication—only emerge at scale. …</span>
+          </a>
+          <a class="x-card-media" href="https://x.com/XuHuang1031/status/2132902497517965801" target="_blank" rel="noopener">
+            <img src="https://pbs.twimg.com/media/HZmXeKIaYAEPV5R.jpg?name=medium" alt="RSI-Infra 的迁移规律与 CPU 模拟" width="2760" height="1194" loading="lazy" referrerpolicy="no-referrer">
+          </a>
+          <span class="x-card-foot">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
+            <span data-x-likes="XuHuang1031/2132902497517965801">86</span>
+            <a class="x-card-open" href="https://x.com/XuHuang1031/status/2132902497517965801" target="_blank" rel="noopener">在 X 查看 ↗</a>
+          </span>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <div class="ar-page L-en" id="art-en" lang="en">
@@ -1775,6 +1837,7 @@ for rank, events in enumerate(joint_expert_events(traces)):
           <i class="cta-go">↗</i>
         </a>
       </div>
+      <a class="x-compact" href="https://x.com/XuHuang1031/status/2132902497517965801" target="_blank" rel="noopener">View post on X ↗</a>
     </header>
     <aside class="ar-toc" aria-label="Contents">
       <h3>Contents</h3>
@@ -2877,6 +2940,33 @@ for op, *args in row[&quot;pre_pool_events&quot;]:
 
 
 <p><em>Open-source code, calibration tables &amp; real-framework CPU mock: <a href="https://github.com/DAGroup-PKU/ResearchBoost-Agent/tree/transfer-law"><code>DAGroup-PKU/ResearchBoost-Agent</code> (<code>transfer-law</code> branch)</a>.</em></p></article>
+    <aside class="x-rail" aria-label="Post on X">
+      <div class="x-stack">
+        <div class="x-card">
+          <a class="x-card-top" href="https://x.com/XuHuang1031/status/2132902497517965801" target="_blank" rel="noopener">
+            <span class="x-card-head">
+              <img class="x-card-av" src="../ascend-910c/x-avatar.jpg" alt="Xu Huang">
+              <span class="x-card-who">
+                <span class="x-card-name">Xu Huang</span>
+                <span class="x-card-handle">@XuHuang1031 · Dec 16, 2026</span>
+              </span>
+              <svg class="x-card-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </span>
+            <span class="x-card-text">The core bottleneck of RSI-Infra (Recursive Self-Improvement for ML Systems) is eval: how can we develop &amp; verify infra optimizations on a single GPU or node, and reliably transfer them to thousand-GPU clusters?
+
+We found a sharp boundary: kernel- and micro-level optimizations built on a single node transfer cleanly to large clusters, whereas macro framework problems—like EP/PP load balancing and cross-node communication—only emerge at scale. …</span>
+          </a>
+          <a class="x-card-media" href="https://x.com/XuHuang1031/status/2132902497517965801" target="_blank" rel="noopener">
+            <img src="https://pbs.twimg.com/media/HZmXeKIaYAEPV5R.jpg?name=medium" alt="Transfer laws and CPU emulation for RSI-Infra" width="2760" height="1194" loading="lazy" referrerpolicy="no-referrer">
+          </a>
+          <span class="x-card-foot">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>
+            <span data-x-likes="XuHuang1031/2132902497517965801">86</span>
+            <a class="x-card-open" href="https://x.com/XuHuang1031/status/2132902497517965801" target="_blank" rel="noopener">View on X ↗</a>
+          </span>
+        </div>
+      </div>
+    </aside>
   </div>
 </main>
 
@@ -3009,6 +3099,42 @@ syncTocActive();
     }
   } catch {}
 })();
+
+// Keep the text and post link usable when X media is unavailable.
+document.querySelectorAll('.x-card-media img').forEach(img => {
+  const hideMedia = () => img.parentElement.hidden = true;
+  img.addEventListener('error', hideMedia, { once: true });
+  if (img.complete && !img.naturalWidth) hideMedia();
+});
+  // Live X like count via fxtwitter (CORS-enabled, 5-min localStorage cache, graceful fallback to static value)
+  (function(){
+    var nodes = document.querySelectorAll('[data-x-likes]'); if (!nodes.length) return;
+    var spec = nodes[0].getAttribute('data-x-likes'); if (!spec) return;
+    var parts = spec.split('/'); if (parts.length !== 2) return;
+    var cacheKey = 'x-likes:' + spec, ttl = 5 * 60 * 1000;
+    function apply(n){
+      if (typeof n !== 'number' || !isFinite(n) || n < 0) return;
+      var txt = n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : String(n);
+      nodes.forEach(function(el){ el.textContent = txt; });
+    }
+    try {
+      var cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+      if (cached && typeof cached.likes === 'number') {
+        apply(cached.likes);
+        if (Date.now() - cached.at < ttl) return;
+      }
+    } catch(e){}
+    fetch('https://api.fxtwitter.com/' + parts[0] + '/status/' + parts[1])
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        var n = d && d.tweet && d.tweet.likes;
+        if (typeof n === 'number' && isFinite(n) && n >= 0) {
+          apply(n);
+          try { localStorage.setItem(cacheKey, JSON.stringify({ likes: n, at: Date.now() })); } catch(e){}
+        }
+      })
+      .catch(function(){});
+  })();
 </script>
 </body>
 </html>
