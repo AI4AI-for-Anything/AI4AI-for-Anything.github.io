@@ -51,12 +51,28 @@
     ambient.set(el, {start() { if (!frame) frame = requestAnimationFrame(tick); }, stop() { cancelAnimationFrame(frame); frame = 0; }});
   };
 
-  /* Fig. 1 — one training step on 8 GPUs; an agent sweeps it and the waiting disappears behind the sweep. */
+  /* Hero — one training step on 8 GPUs; an agent sweeps it and the waiting disappears behind the sweep. */
   const heroFigure = document.querySelector('.hero-figure');
   const canvas = heroFigure?.querySelector('canvas');
   if (canvas) {
     const ctx = canvas.getContext('2d');
     const state = heroFigure.querySelector('.hero-state');
+    const fillPill = (x, y, width, height, radius) => {
+      if (width <= 0.4 || height <= 0.4) return;
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      if (ctx.roundRect) {
+        ctx.roundRect(x, y, width, height, r);
+      } else {
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + width, y, x + width, y + height, r);
+        ctx.arcTo(x + width, y + height, x, y + height, r);
+        ctx.arcTo(x, y + height, x, y, r);
+        ctx.arcTo(x, y, x + width, y, r);
+        ctx.closePath();
+      }
+      ctx.fill();
+    };
     const lanes = Array.from({length: 8}, (_, lane) => {
       let seed = lane * 7919 + 17;
       const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -64,7 +80,7 @@
       while (t < .9 + rnd() * .08) {
         const stall = rnd() < .2 && blocks.length && !blocks[blocks.length - 1].stall;
         const w = stall ? .03 + rnd() * .07 : .02 + rnd() * .07;
-        blocks.push({start: t, w, stall, shade: ['#cfcabf', '#bdb7ab', '#a9a397', '#d9d5cc'][Math.floor(rnd() * 4)]});
+        blocks.push({start: t, w, stall, shade: ['#d5d0c5', '#c3bdb1', '#b0aa9e', '#dfdbd2'][Math.floor(rnd() * 4)]});
         t += w;
       }
       return blocks;
@@ -82,26 +98,35 @@
       const label = scan < 0 ? 'baseline' : scan <= 1 ? 'agent at work' : 'after the loop';
       if (state.textContent !== label) { state.textContent = label; state.classList.toggle('is-boosted', scan > 1); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-      const left = 54, right = w - 14, top = 26, laneH = (h - top - 30) / 8, barH = Math.min(14, laneH * .58);
+      const left = 56, right = w - 18, top = 28, laneH = (h - top - 32) / 8, barH = Math.min(16, laneH * .58), radius = Math.min(5, barH / 2);
       const X = t => left + t / (baseEnd * 1.02) * (right - left);
-      ctx.font = '400 10px "JetBrains Mono", monospace'; ctx.textBaseline = 'middle';
+      ctx.font = '400 10.5px "JetBrains Mono", monospace'; ctx.textBaseline = 'middle';
       // time axis
-      ctx.fillStyle = '#151412';
-      ['0', '¼', '½', '¾', '1 step'].forEach((s, k) => { const x = X(baseEnd * k / 4); ctx.fillRect(x, top - 10, 1, 5); ctx.textAlign = k === 4 ? 'right' : 'center'; ctx.fillText(s, k === 4 ? x + 4 : x, top - 18); });
+      ctx.fillStyle = '#5c5851';
+      ['0', '¼', '½', '¾', '1 step'].forEach((s, k) => {
+        const x = X(baseEnd * k / 4);
+        fillPill(x - .5, top - 10, 1.2, 5, .6);
+        ctx.textAlign = k === 4 ? 'right' : 'center';
+        ctx.fillText(s, k === 4 ? x + 4 : x, top - 18);
+      });
       let end = 0;
       lanes.forEach((blocks, lane) => {
         const y = top + lane * laneH + (laneH - barH) / 2;
-        ctx.textAlign = 'left'; ctx.fillStyle = '#151412'; ctx.fillText(`GPU ${lane}`, 4, y + barH / 2);
+        ctx.textAlign = 'left'; ctx.fillStyle = '#33302c'; ctx.fillText(`GPU ${lane}`, 6, y + barH / 2);
         let cursor = 0;
         blocks.forEach(b => {
           // a block is boosted once the sweep has passed it
           const k = Math.max(0, Math.min(1, ((scan * baseEnd) - b.start) / .06)) * (1 - fade);
           const len = b.stall ? b.w * (1 - k) : b.w * (1 - .3 * k);
           if (len > .0005) {
-            ctx.fillStyle = b.stall ? '#c8361f' : b.shade;
-            ctx.globalAlpha = b.stall ? 1 - .6 * k : 1;
-            ctx.fillRect(X(cursor), y, Math.max(0, X(cursor + len) - X(cursor) - 1.2), barH);
-            ctx.globalAlpha = 1;
+            const x0 = X(cursor);
+            const bw = Math.max(0, X(cursor + len) - x0 - 2.6);
+            if (bw > 1) {
+              ctx.fillStyle = b.stall ? '#c8361f' : b.shade;
+              ctx.globalAlpha = b.stall ? 1 - .6 * k : 1;
+              fillPill(x0, y, bw, barH, radius);
+              ctx.globalAlpha = 1;
+            }
           }
           cursor += len;
         });
@@ -110,17 +135,25 @@
       const bottom = top + laneH * 8;
       // step-end markers
       ctx.setLineDash([3, 4]); ctx.lineWidth = 1;
-      ctx.strokeStyle = '#15141255'; ctx.beginPath(); ctx.moveTo(X(baseEnd), top - 4); ctx.lineTo(X(baseEnd), bottom); ctx.stroke();
+      ctx.strokeStyle = '#15141248'; ctx.beginPath(); ctx.moveTo(X(baseEnd), top - 4); ctx.lineTo(X(baseEnd), bottom); ctx.stroke();
       if (end < baseEnd - .01) {
         ctx.strokeStyle = '#c8361f'; ctx.beginPath(); ctx.moveTo(X(end), top - 4); ctx.lineTo(X(end), bottom); ctx.stroke();
+        const tag = `${(baseEnd / end).toFixed(2)}× shorter step`;
+        const half = ctx.measureText(tag).width / 2;
+        const lx = Math.min(w - half - 8, Math.max(left + half, (X(end) + X(baseEnd)) / 2));
         ctx.fillStyle = '#c8361f'; ctx.textAlign = 'center';
-        ctx.fillText(`${(baseEnd / end).toFixed(2)}× shorter step`, (X(end) + X(baseEnd)) / 2, bottom + 14);
+        ctx.fillText(tag, lx, bottom + 15);
       }
       ctx.setLineDash([]);
       if (scan >= 0 && scan <= 1) {
         const sx = X(scan * baseEnd);
-        ctx.fillStyle = '#c8361f22'; ctx.fillRect(sx - 14, top - 4, 14, bottom - top + 4);
-        ctx.fillStyle = '#c8361f'; ctx.fillRect(sx - 1, top - 6, 2, bottom - top + 8);
+        const grad = ctx.createLinearGradient(sx - 20, 0, sx, 0);
+        grad.addColorStop(0, 'rgba(200,54,31,0)');
+        grad.addColorStop(1, 'rgba(200,54,31,0.18)');
+        ctx.fillStyle = grad;
+        fillPill(sx - 20, top - 4, 20, bottom - top + 4, 4);
+        ctx.fillStyle = '#c8361f';
+        fillPill(sx - 1, top - 6, 2, bottom - top + 8, 1);
       }
     };
     if (reduced.matches) draw(CYCLE * .7);

@@ -457,13 +457,18 @@ const domains = [
   {id:'3d', name:'3D Reconstruction'},
   {id:'vision', name:'Computer Vision'}
 ];
+const tracks = [
+  {id:'all', name:'All'},
+  {id:'upstream', name:'Upstream Merged'},
+  {id:'bench', name:'RSI-Infra Bench'}
+];
 const chips = [
-  {id:'all', name:'All chips'},
+  {id:'all', name:'All'},
   {id:'nvidia', name:'NVIDIA'},
-  {id:'musa', name:'Moore Threads MUSA'}
+  {id:'musa', name:'MUSA'}
 ];
 const tiers = [
-  {id:'all', name:'All tiers'},
+  {id:'all', name:'All'},
   {id:'n0', name:'N0 Bitwise'},
   {id:'n1', name:'N1 Statistical'},
   {id:'n2', name:'N2 Precision'},
@@ -530,19 +535,19 @@ async function copyTextToClipboard(text) {
   const qs = document.querySelector('.hero-qs');
   if (!qs) return;
   const PROMPT = 'Use ResearchBoost-Agent (https://github.com/DAGroup-PKU/ResearchBoost-Agent) to speed up my training.\nClone it outside my repository and follow goal/templates/FORMULATOR_BRIEF.md from section 0.5.';
-  const HINTS = {
-    claude: 'Open <code>claude</code> in your training repo (or an empty folder) and paste — the agent builds the frozen judge and runs the loop.',
-    codex: 'Launch <code>codex --enable default_mode_request_user_input</code> for the interactive setup form, then paste.',
-    agy: 'Open <code>agy</code> (Antigravity) in your training repo and paste — works natively with <code>/goal</code> mode and claw-orchestrator.'
+  const CMDS = {
+    claude: '$ claude',
+    codex: '$ codex',
+    agy: '$ agy'
   };
   const tabs = qs.querySelectorAll('[data-qs-engine]');
-  const hintEl = qs.querySelector('#qs-hint');
+  const cmdEl = qs.querySelector('#qs-cmd');
   const copyBtn = qs.querySelector('#qs-copy');
   const copyLabel = copyBtn?.querySelector('span');
   tabs.forEach(tab => tab.addEventListener('click', () => {
     const engine = tab.dataset.qsEngine;
     tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
-    if (hintEl && HINTS[engine]) hintEl.innerHTML = HINTS[engine];
+    if (cmdEl && CMDS[engine]) cmdEl.textContent = CMDS[engine];
   }));
   if (copyBtn) {
     let resetTimer = 0;
@@ -550,14 +555,14 @@ async function copyTextToClipboard(text) {
       try {
         await copyTextToClipboard(PROMPT);
         copyBtn.classList.add('is-copied');
-        if (copyLabel) copyLabel.textContent = 'Copied ✓';
+        if (copyLabel) copyLabel.textContent = 'Copied';
         clearTimeout(resetTimer);
         resetTimer = setTimeout(() => {
           copyBtn.classList.remove('is-copied');
-          if (copyLabel) copyLabel.textContent = 'Copy prompt';
-        }, 2000);
+          if (copyLabel) copyLabel.textContent = 'Copy';
+        }, 1800);
       } catch (_) {
-        if (copyLabel) copyLabel.textContent = 'Select & copy';
+        if (copyLabel) copyLabel.textContent = 'Copy failed';
       }
     });
   }
@@ -593,7 +598,7 @@ async function copyTextToClipboard(text) {
       p.bench ? '<span class="l-tag t-bn">Bench</span>' : '',
       p.chip === 'musa' ? '<span class="l-tag t-musa">MUSA</span>' : ''
     ].filter(Boolean).join('');
-    return `<div class="lrow" data-domain="${p.domain}" data-chip="${p.chip}" data-tier="${p.tier}"><div>`
+    return `<div class="lrow" data-domain="${p.domain}" data-chip="${p.chip}" data-tier="${p.tier}" data-upstream="${p.upstream ? '1' : '0'}" data-bench="${p.bench ? '1' : '0'}"><div>`
       + `<button class="lbtn l-grid" type="button" aria-expanded="false" aria-controls="${id}">`
       + `<span class="l-rank">${String(k + 1).padStart(2, '0')}</span>`
       + `<span class="l-name"><strong>${esc(p.short)}</strong><small><i>${esc(domainName(p.domain))}</i>${p.community ? ' · Community' : ''}</small><span class="l-tags">${tags}</span></span>`
@@ -615,12 +620,15 @@ async function copyTextToClipboard(text) {
   filters.innerHTML = choices.map(c => `<button type="button" data-filter="${c.id}" aria-pressed="false" aria-controls="ladder-panel">${esc(c.name)} <small>${c.id === 'all' ? projectData.length : projectData.filter(p => p.domain === c.id).length}</small></button>`).join('');
 
   if (subFilters) {
+    const trackCount = id => id === 'all' ? projectData.length : projectData.filter(p => id === 'upstream' ? p.upstream : p.bench).length;
+    const trackHtml = tracks.map(t => `<button type="button" data-track-filter="${t.id}" aria-pressed="false">${esc(t.name)} <small>${trackCount(t.id)}</small></button>`).join('');
     const chipHtml = chips.map(c => `<button type="button" data-chip-filter="${c.id}" aria-pressed="false">${esc(c.name)} <small>${c.id === 'all' ? projectData.length : projectData.filter(p => p.chip === c.id).length}</small></button>`).join('');
     const tierHtml = tiers.map(t => `<button type="button" data-tier-filter="${t.id}" aria-pressed="false">${esc(t.name)} <small>${t.id === 'all' ? projectData.length : projectData.filter(p => p.tier === t.id).length}</small></button>`).join('');
-    subFilters.innerHTML = `<div class="filter-group"><span>Chip</span>${chipHtml}</div><div class="filter-group"><span>Tier</span>${tierHtml}</div><div class="filter-meta"><span id="filter-count"></span><button type="button" class="filter-reset" id="filter-reset" hidden>Reset</button></div>`;
+    subFilters.innerHTML = `<div class="filter-group"><span>Track</span>${trackHtml}</div><div class="filter-group"><span>Chip</span>${chipHtml}</div><div class="filter-group"><span>Tier</span>${tierHtml}</div><div class="filter-meta"><span id="filter-count"></span><button type="button" class="filter-reset" id="filter-reset" hidden>Reset</button></div>`;
   }
 
   let activeDomain = 'all';
+  let activeTrack = 'all';
   let activeChip = 'all';
   let activeTier = 'all';
   let expanded = false;
@@ -629,15 +637,17 @@ async function copyTextToClipboard(text) {
   const resetBtn = document.getElementById('filter-reset');
 
   function show() {
-    const isDefault = activeDomain === 'all' && activeChip === 'all' && activeTier === 'all';
+    const isDefault = activeDomain === 'all' && activeTrack === 'all' && activeChip === 'all' && activeTier === 'all';
     filters.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === activeDomain)));
     if (subFilters) {
+      subFilters.querySelectorAll('[data-track-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.trackFilter === activeTrack)));
       subFilters.querySelectorAll('[data-chip-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.chipFilter === activeChip)));
       subFilters.querySelectorAll('[data-tier-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tierFilter === activeTier)));
     }
     const rows = [...rowsHost.querySelectorAll('.lrow')];
     const matched = rows.filter(r =>
       (activeDomain === 'all' || r.dataset.domain === activeDomain)
+      && (activeTrack === 'all' || (activeTrack === 'upstream' ? r.dataset.upstream === '1' : r.dataset.bench === '1'))
       && (activeChip === 'all' || r.dataset.chip === activeChip)
       && (activeTier === 'all' || r.dataset.tier === activeTier)
     );
@@ -669,7 +679,7 @@ async function copyTextToClipboard(text) {
   }
 
   function resetAll() {
-    activeDomain = 'all'; activeChip = 'all'; activeTier = 'all'; expanded = false;
+    activeDomain = 'all'; activeTrack = 'all'; activeChip = 'all'; activeTier = 'all'; expanded = false;
     show();
   }
 
@@ -679,6 +689,8 @@ async function copyTextToClipboard(text) {
   });
   if (subFilters) {
     subFilters.addEventListener('click', event => {
+      const tr = event.target.closest('[data-track-filter]');
+      if (tr) { activeTrack = tr.dataset.trackFilter; expanded = false; show(); return; }
       const cb = event.target.closest('[data-chip-filter]');
       if (cb) { activeChip = cb.dataset.chipFilter; expanded = false; show(); return; }
       const tb = event.target.closest('[data-tier-filter]');
