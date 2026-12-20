@@ -1,0 +1,54 @@
+# Periodically sync data/cases.json from DAGroup-PKU/ResearchBoost-Agent (cases/*.yaml single source of truth).
+# Keeps a same-origin copy on ai4ai-for-anything.github.io so the interactive leaderboard updates
+# automatically without needing cross-repo PATs and stays fast even where raw.githubusercontent.com is blocked.
+
+name: Sync Cases Leaderboard
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-cases-json
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: Fetch latest cases.json
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch and validate cases.json
+        run: |
+          mkdir -p data
+          curl -fsSL "https://raw.githubusercontent.com/DAGroup-PKU/ResearchBoost-Agent/main/docs/results/cases.json" -o data/cases.json.tmp
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("data/cases.json.tmp")
+          d = json.loads(p.read_text(encoding="utf-8"))
+          assert d.get("schema") == "rba-cases@1", f"unexpected schema: {d.get('schema')}"
+          assert isinstance(d.get("cases"), list) and len(d["cases"]) >= 32, "invalid cases list"
+          assert isinstance(d.get("domains"), list) and len(d["domains"]) >= 8, "invalid domains list"
+          print(f"Validated cases.json: {len(d['cases'])} projects across {len(d['domains'])} domains")
+          PY
+          mv data/cases.json.tmp data/cases.json
+
+      - name: Commit and push if updated
+        run: |
+          if git diff --quiet -- data/cases.json && [ -z "$(git ls-files --others --exclude-standard data/cases.json)" ]; then
+            echo "data/cases.json is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/cases.json
+          count=$(python3 -c "import json; d=json.load(open('data/cases.json')); print(f\"{d['total_projects']} projects / {d['total_domains']} domains\")")
+          git commit -m "chore: sync data/cases.json ($count)"
+          git push

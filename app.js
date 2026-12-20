@@ -501,16 +501,32 @@ document.documentElement.classList.remove('no-js');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const repoUrl = project => project.url || `https://github.com/AI4AI-for-Anything/${encodeURIComponent(project.name)}`;
-{
-  const speeds = projectData.map(p => Number(p.speed));
-  const lowSpeeds = projectData.map(p => p.low || Number(p.speed));
-  document.querySelectorAll('[data-total-domains]').forEach(el => { el.textContent = domains.length; });
-  document.querySelectorAll('[data-total-projects]').forEach(el => { el.textContent = projectData.length; });
+const DOMAIN_ID_MAP = {
+  llm: 'llm',
+  mllm: 'mllm',
+  img: 'image',
+  vid: 'video',
+  emb: 'embodied',
+  sci: 'science',
+  '3d': '3d',
+  cv: 'vision'
+};
+let activeProjects = projectData.slice();
+let activeDomains = domains.slice();
+let activeChips = chips.slice();
+
+function updateHeroStats() {
+  const speeds = activeProjects.map(p => Number(p.speed));
+  const lowSpeeds = activeProjects.map(p => p.low || Number(p.speed));
+  if (!speeds.length) return;
+  document.querySelectorAll('[data-total-domains]').forEach(el => { el.textContent = activeDomains.length; });
+  document.querySelectorAll('[data-total-projects]').forEach(el => { el.textContent = activeProjects.length; });
   // Speedups are ratios, so the hero reports their geometric mean.
   const mean = Math.exp(speeds.reduce((sum, s) => sum + Math.log(s), 0) / speeds.length);
   document.querySelectorAll('[data-speed-mean]').forEach(el => { el.textContent = `${Math.exp(lowSpeeds.reduce((sum, s) => sum + Math.log(s), 0) / lowSpeeds.length).toFixed(2)}–${mean.toFixed(2)}`; });
   document.querySelectorAll('[data-speed-max]').forEach(el => { el.textContent = Math.max(...speeds).toFixed(2); });
 }
+updateHeroStats();
 
 /* ---------- Clipboard helper (works on HTTPS and intranet HTTP) ---------- */
 async function copyTextToClipboard(text) {
@@ -568,7 +584,7 @@ async function copyTextToClipboard(text) {
   }
 })();
 
-/* ---------- Results ladder: full interactive leaderboard (domain × chip × tier) ---------- */
+/* ---------- Results ladder: full interactive leaderboard (auto-synced with cases.json) ---------- */
 (() => {
   const ladder = document.querySelector('.ladder');
   const filters = document.querySelector('.filters');
@@ -577,66 +593,99 @@ async function copyTextToClipboard(text) {
   const more = document.querySelector('.results-more');
   if (!ladder || !filters || !panel || !more) return;
   const rowsHost = ladder.querySelector('.ladder-rows');
-  const MAX = 10;
-  const pos = s => Math.log(s) / Math.log(MAX) * 100;
-  const domainName = id => domains.find(d => d.id === id).name;
+  const axisHost = ladder.querySelector('.ladder-axis');
   const tierMeta = {
     n0: {label: 'N0 Bitwise', cls: 't-n0'},
     n1: {label: 'N1 Statistical', cls: 't-n1'},
     n2: {label: 'N2 Precision', cls: 't-n2'},
     other: {label: 'Task / Other', cls: ''}
   };
-  ladder.querySelector('.ladder-axis').innerHTML = `<div class="l-grid" style="height:100%"><span></span><span>project</span><div class="ax">${[1, 1.5, 2, 3, 5, 10].map(t => `<span style="left:${pos(t)}%">${t}×</span>`).join('')}</div><span style="text-align:right">speedup</span></div>`;
+  const VALIDATION_TEXT = {
+    bitwise: 'Bitwise identical (Tier N0)',
+    stat: 'Statistical equivalence',
+    task: 'Task metric validation',
+    explore: 'Exploratory comparison',
+    manual: 'Manual review'
+  };
+  const CHIP_LABEL = {nvidia: 'NVIDIA', musa: 'MUSA', ascend: 'Ascend'};
 
-  const sorted = [...projectData].sort((a, b) => Number(b.speed) - Number(a.speed));
-  rowsHost.innerHTML = sorted.map((p, k) => {
-    const id = `detail-${p.short.toLowerCase().replace(/[^a-z0-9]+/g, '')}`;
-    const tm = tierMeta[p.tier] || tierMeta.other;
-    const tags = [
-      `<span class="l-tag ${tm.cls}">${esc(tm.label)}</span>`,
-      p.upstream ? '<span class="l-tag t-up">Upstream</span>' : '',
-      p.bench ? '<span class="l-tag t-bn">Bench</span>' : '',
-      p.chip === 'musa' ? '<span class="l-tag t-musa">MUSA</span>' : ''
-    ].filter(Boolean).join('');
-    return `<div class="lrow" data-domain="${p.domain}" data-chip="${p.chip}" data-tier="${p.tier}" data-upstream="${p.upstream ? '1' : '0'}" data-bench="${p.bench ? '1' : '0'}"><div>`
-      + `<button class="lbtn l-grid" type="button" aria-expanded="false" aria-controls="${id}">`
-      + `<span class="l-rank">${String(k + 1).padStart(2, '0')}</span>`
-      + `<span class="l-name"><strong>${esc(p.short)}</strong><small><i>${esc(domainName(p.domain))}</i>${p.community ? ' · Community' : ''}</small><span class="l-tags">${tags}</span></span>`
-      + `<span class="l-track" aria-hidden="true"><span class="l-line" style="--p:${pos(Number(p.speed)).toFixed(2)};--k:${k}"></span>${p.low ? `<span class="l-range" style="left:${pos(p.low)}%;width:${pos(Number(p.speed))-pos(p.low)}%"></span>` : ''}<span class="l-dot${p.estimate ? ' est' : ''}" style="--p:${pos(Number(p.speed)).toFixed(2)};--k:${k}"></span></span>`
-      + `<span class="l-val">${esc(p.label || Number(p.speed).toFixed(2))}<small>×</small>${p.estimate ? '<span class="l-est" aria-label="estimated">est.</span>' : ''}</span></button>`
-      + `<div class="ldetail" id="${id}" hidden><div><div class="ldetail-inner"><a class="text-link" href="${repoUrl(p)}">${esc(p.name)} ↗</a><dl><dt>Workload</dt><dd>${esc(p.workload)}</dd><dt>Measured</dt><dd>${esc(p.label || Number(p.speed).toFixed(2))}× · ${esc(p.scope)}${p.estimate ? ' (estimated)' : ''}</dd><dt>Correctness</dt><dd>${esc(p.status)}</dd><dt>Notes</dt><dd>${esc(p.note)}${p.trace ? ` <a class="text-link" href="${p.trace}">Run trace ↗</a>` : ''}</dd></dl></div></div></div>`
-      + `</div></div>`;
-  }).join('') + `<div class="ladder-empty" id="ladder-empty" hidden>No workloads match this filter combination.<button type="button" data-reset-filters>Reset filters</button></div>`;
-
-  rowsHost.querySelectorAll('.lbtn').forEach(button => button.addEventListener('click', () => {
-    const open = button.getAttribute('aria-expanded') !== 'true';
-    button.setAttribute('aria-expanded', String(open));
-    const detail = document.getElementById(button.getAttribute('aria-controls'));
-    detail.hidden = !open;
-    detail.classList.toggle('is-open', open);
-  }));
-
-  const choices = [{id:'all', name:'All'}, ...domains];
-  filters.innerHTML = choices.map(c => `<button type="button" data-filter="${c.id}" aria-pressed="false" aria-controls="ladder-panel">${esc(c.name)} <small>${c.id === 'all' ? projectData.length : projectData.filter(p => p.domain === c.id).length}</small></button>`).join('');
-
-  if (subFilters) {
-    const trackCount = id => id === 'all' ? projectData.length : projectData.filter(p => id === 'upstream' ? p.upstream : p.bench).length;
-    const trackHtml = tracks.map(t => `<button type="button" data-track-filter="${t.id}" aria-pressed="false">${esc(t.name)} <small>${trackCount(t.id)}</small></button>`).join('');
-    const chipHtml = chips.map(c => `<button type="button" data-chip-filter="${c.id}" aria-pressed="false">${esc(c.name)} <small>${c.id === 'all' ? projectData.length : projectData.filter(p => p.chip === c.id).length}</small></button>`).join('');
-    const tierHtml = tiers.map(t => `<button type="button" data-tier-filter="${t.id}" aria-pressed="false">${esc(t.name)} <small>${t.id === 'all' ? projectData.length : projectData.filter(p => p.tier === t.id).length}</small></button>`).join('');
-    subFilters.innerHTML = `<div class="filter-group"><span>Track</span>${trackHtml}</div><div class="filter-group"><span>Chip</span>${chipHtml}</div><div class="filter-group"><span>Tier</span>${tierHtml}</div><div class="filter-meta"><span id="filter-count"></span><button type="button" class="filter-reset" id="filter-reset" hidden>Reset</button></div>`;
-  }
+  // Lookup embedded curated notes by short name / project name so live cases.json merges cleanly.
+  const curatedByKey = new Map();
+  const normKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  projectData.forEach(p => {
+    curatedByKey.set(normKey(p.short), p);
+    curatedByKey.set(normKey(p.name), p);
+  });
 
   let activeDomain = 'all';
   let activeTrack = 'all';
   let activeChip = 'all';
   let activeTier = 'all';
   let expanded = false;
-  const emptyEl = document.getElementById('ladder-empty');
-  const countEl = document.getElementById('filter-count');
-  const resetBtn = document.getElementById('filter-reset');
+  let lastSig = '';
+
+  const domainName = id => (activeDomains.find(d => d.id === id) || {name: id}).name;
+
+  function axisConfig(maxSpeed) {
+    if (maxSpeed <= 10) return {max: 10, ticks: [1, 1.5, 2, 3, 5, 10]};
+    if (maxSpeed <= 20) return {max: 20, ticks: [1, 2, 3, 5, 10, 20]};
+    const top = Math.ceil(maxSpeed / 10) * 10;
+    return {max: top, ticks: [1, 2, 5, 10, Math.round(top / 2), top]};
+  }
+
+  function renderAll() {
+    const maxSpeed = Math.max(10, ...activeProjects.map(p => Number(p.speed) || 1));
+    const {max: MAX, ticks} = axisConfig(maxSpeed);
+    const pos = s => Math.max(0, Math.min(100, Math.log(Math.max(1, s)) / Math.log(MAX) * 100));
+
+    axisHost.innerHTML = `<div class="l-grid" style="height:100%"><span></span><span>project</span><div class="ax">${ticks.map(t => `<span style="left:${pos(t)}%">${t}×</span>`).join('')}</div><span style="text-align:right">speedup</span></div>`;
+
+    const sorted = [...activeProjects].sort((a, b) => Number(b.speed) - Number(a.speed));
+    rowsHost.innerHTML = sorted.map((p, k) => {
+      const id = `detail-${p.short.toLowerCase().replace(/[^a-z0-9]+/g, '')}-${k}`;
+      const tm = tierMeta[p.tier] || tierMeta.other;
+      const chipTag = p.chip && p.chip !== 'nvidia'
+        ? `<span class="l-tag t-musa">${esc(CHIP_LABEL[p.chip] || p.chip.toUpperCase())}</span>`
+        : '';
+      const tags = [
+        `<span class="l-tag ${tm.cls}">${esc(tm.label)}</span>`,
+        p.upstream ? '<span class="l-tag t-up">Upstream</span>' : '',
+        p.bench ? '<span class="l-tag t-bn">Bench</span>' : '',
+        chipTag
+      ].filter(Boolean).join('');
+      const extraLinks = [
+        p.trace ? `<a class="text-link" href="${esc(p.trace)}">Run trace ↗</a>` : '',
+        p.workLog && p.workLog !== p.trace ? `<a class="text-link" href="${esc(p.workLog)}">Work log ↗</a>` : '',
+        p.reportUrl && !p.trace ? `<a class="text-link" href="${esc(p.reportUrl)}">Report ↗</a>` : ''
+      ].filter(Boolean).join(' · ');
+      return `<div class="lrow" data-domain="${esc(p.domain)}" data-chip="${esc(p.chip)}" data-tier="${esc(p.tier)}" data-upstream="${p.upstream ? '1' : '0'}" data-bench="${p.bench ? '1' : '0'}"><div>`
+        + `<button class="lbtn l-grid" type="button" aria-expanded="false" aria-controls="${id}">`
+        + `<span class="l-rank">${String(k + 1).padStart(2, '0')}</span>`
+        + `<span class="l-name"><strong>${esc(p.short)}</strong><small><i>${esc(domainName(p.domain))}</i>${p.community ? ' · Community' : ''}</small><span class="l-tags">${tags}</span></span>`
+        + `<span class="l-track" aria-hidden="true"><span class="l-line" style="--p:${pos(Number(p.speed)).toFixed(2)};--k:${k}"></span>${p.low ? `<span class="l-range" style="left:${pos(p.low)}%;width:${pos(Number(p.speed))-pos(p.low)}%"></span>` : ''}<span class="l-dot${p.estimate ? ' est' : ''}" style="--p:${pos(Number(p.speed)).toFixed(2)};--k:${k}"></span></span>`
+        + `<span class="l-val">${esc(p.label || Number(p.speed).toFixed(2))}<small>×</small>${p.estimate ? '<span class="l-est" aria-label="estimated">est.</span>' : ''}</span></button>`
+        + `<div class="ldetail" id="${id}" hidden><div><div class="ldetail-inner"><a class="text-link" href="${esc(repoUrl(p))}">${esc(p.name)} ↗</a><dl><dt>Workload</dt><dd>${esc(p.workload)}</dd><dt>Measured</dt><dd>${esc(p.label || Number(p.speed).toFixed(2))}× · ${esc(p.scope)}${p.estimate ? ' (estimated)' : ''}</dd><dt>Correctness</dt><dd>${esc(p.status)}</dd><dt>Notes</dt><dd>${esc(p.note)}${extraLinks ? ' ' + extraLinks : ''}</dd></dl></div></div></div>`
+        + `</div></div>`;
+    }).join('') + `<div class="ladder-empty" id="ladder-empty" hidden>No workloads match this filter combination.<button type="button" data-reset-filters>Reset filters</button></div>`;
+
+    const choices = [{id:'all', name:'All'}, ...activeDomains];
+    filters.innerHTML = choices.map(c => `<button type="button" data-filter="${esc(c.id)}" aria-pressed="false" aria-controls="ladder-panel">${esc(c.name)} <small>${c.id === 'all' ? activeProjects.length : activeProjects.filter(p => p.domain === c.id).length}</small></button>`).join('');
+
+    if (subFilters) {
+      const trackCount = id => id === 'all' ? activeProjects.length : activeProjects.filter(p => id === 'upstream' ? p.upstream : p.bench).length;
+      const trackHtml = tracks.map(t => `<button type="button" data-track-filter="${t.id}" aria-pressed="false">${esc(t.name)} <small>${trackCount(t.id)}</small></button>`).join('');
+      const chipHtml = activeChips.map(c => `<button type="button" data-chip-filter="${esc(c.id)}" aria-pressed="false">${esc(c.name)} <small>${c.id === 'all' ? activeProjects.length : activeProjects.filter(p => p.chip === c.id).length}</small></button>`).join('');
+      const tierHtml = tiers.map(t => `<button type="button" data-tier-filter="${t.id}" aria-pressed="false">${esc(t.name)} <small>${t.id === 'all' ? activeProjects.length : activeProjects.filter(p => p.tier === t.id).length}</small></button>`).join('');
+      subFilters.innerHTML = `<div class="filter-group"><span>Track</span>${trackHtml}</div><div class="filter-group"><span>Chip</span>${chipHtml}</div><div class="filter-group"><span>Tier</span>${tierHtml}</div><div class="filter-meta"><span id="filter-count"></span><button type="button" class="filter-reset" id="filter-reset" hidden>Reset</button></div>`;
+    }
+
+    show();
+  }
 
   function show() {
+    const emptyEl = document.getElementById('ladder-empty');
+    const countEl = document.getElementById('filter-count');
+    const resetBtn = document.getElementById('filter-reset');
     const isDefault = activeDomain === 'all' && activeTrack === 'all' && activeChip === 'all' && activeTier === 'all';
     filters.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === activeDomain)));
     if (subFilters) {
@@ -670,9 +719,9 @@ async function copyTextToClipboard(text) {
     });
     if (emptyEl) emptyEl.hidden = matched.length > 0;
     more.hidden = !isDefault;
-    more.textContent = expanded ? 'Show top 6' : `View all ${projectData.length} results`;
+    more.textContent = expanded ? 'Show top 6' : `View all ${activeProjects.length} results`;
     more.setAttribute('aria-expanded', String(expanded));
-    if (countEl) countEl.textContent = isDefault ? (expanded ? `All ${projectData.length} shown` : `Showing top ${Math.min(6, projectData.length)} of ${projectData.length}`) : `${matched.length} of ${projectData.length} matched`;
+    if (countEl) countEl.textContent = isDefault ? (expanded ? `All ${activeProjects.length} shown` : `Showing top ${Math.min(6, activeProjects.length)} of ${activeProjects.length}`) : `${matched.length} of ${activeProjects.length} matched`;
     if (resetBtn) resetBtn.hidden = isDefault;
     if (reducedMotion.matches) ladder.classList.add('is-in');
     else requestAnimationFrame(() => requestAnimationFrame(() => ladder.classList.add('is-in')));
@@ -682,6 +731,87 @@ async function copyTextToClipboard(text) {
     activeDomain = 'all'; activeTrack = 'all'; activeChip = 'all'; activeTier = 'all'; expanded = false;
     show();
   }
+
+  function applyCasesPayload(payload) {
+    if (!payload || payload.schema !== 'rba-cases@1' || !Array.isArray(payload.cases) || !payload.cases.length) return;
+    const mappedDomains = (payload.domains || []).map(d => ({
+      id: DOMAIN_ID_MAP[d.id] || d.id,
+      name: d.name_en || d.id
+    }));
+    const mappedProjects = payload.cases.map(c => {
+      const base = curatedByKey.get(normKey(c.short_name)) || curatedByKey.get(normKey(c.project)) || null;
+      const domId = DOMAIN_ID_MAP[c.domain] || c.domain;
+      const chipId = String(c.chip || base?.chip || 'nvidia').toLowerCase();
+      const rawTier = String(c.tier || '').toLowerCase();
+      const tierId = base ? base.tier : (['n0', 'n1', 'n2'].includes(rawTier) ? rawTier : 'other');
+      const label = (c.speedup_label || '').replace(/×$/, '') || Number(c.speedup_hi).toFixed(2);
+      const isRange = Number(c.speedup_hi) > Number(c.speedup_lo);
+      const reportUrl = c.report_url ? `https://github.com/DAGroup-PKU/ResearchBoost-Agent/blob/main/${c.report_url}` : null;
+      return {
+        name: c.project || base?.name || c.short_name,
+        short: c.short_name || base?.short || c.project,
+        domain: domId,
+        speed: String(c.speedup_hi),
+        low: isRange ? Number(c.speedup_lo) : undefined,
+        label: isRange ? label : (base?.label || label),
+        estimate: Boolean(c.estimate),
+        url: base?.url || c.repo_url,
+        workload: base?.workload || c.workload_en || '',
+        scope: base?.scope || c.hardware || 'Measured against frozen baseline',
+        status: base?.status || VALIDATION_TEXT[c.validation] || `Tier ${c.tier || 'N1'}`,
+        note: base?.note || (c.contributor ? `Contributed by @${c.contributor}. Verified ResearchBoost-Agent case.` : 'Verified ResearchBoost-Agent case.'),
+        trace: base?.trace || c.agent_trace_url || null,
+        workLog: c.trace_url || null,
+        reportUrl,
+        community: Boolean(c.is_community),
+        chip: chipId,
+        tier: tierId,
+        upstream: Boolean(c.is_upstream_merged),
+        bench: Boolean(c.is_bench_run)
+      };
+    });
+    const seenChips = new Set(['nvidia', 'musa']);
+    mappedProjects.forEach(p => { if (p.chip) seenChips.add(p.chip); });
+    const mappedChips = [{id: 'all', name: 'All'}, ...[...seenChips].map(id => ({id, name: CHIP_LABEL[id] || id.toUpperCase()}))];
+
+    const sig = JSON.stringify([mappedDomains, mappedProjects]);
+    if (sig === lastSig) return;
+    lastSig = sig;
+    activeDomains = mappedDomains.length ? mappedDomains : domains.slice();
+    activeProjects = mappedProjects;
+    activeChips = mappedChips;
+    updateHeroStats();
+    renderAll();
+  }
+
+  async function fetchJsonWithTimeout(url, ms) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : 0;
+    try {
+      const res = await fetch(url, {cache: 'no-cache', signal: ctrl ? ctrl.signal : undefined});
+      if (!res.ok) return null;
+      return await res.json();
+    } catch (_) {
+      return null;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  rowsHost.addEventListener('click', event => {
+    const button = event.target.closest('.lbtn');
+    if (button) {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      const detail = document.getElementById(button.getAttribute('aria-controls'));
+      if (detail) {
+        detail.hidden = !open;
+        detail.classList.toggle('is-open', open);
+      }
+      return;
+    }
+    if (event.target.closest('[data-reset-filters]')) resetAll();
+  });
 
   filters.addEventListener('click', event => {
     const button = event.target.closest('[data-filter]');
@@ -698,13 +828,20 @@ async function copyTextToClipboard(text) {
       if (event.target.closest('#filter-reset')) resetAll();
     });
   }
-  if (emptyEl) {
-    emptyEl.addEventListener('click', event => {
-      if (event.target.closest('[data-reset-filters]')) resetAll();
-    });
-  }
   more.addEventListener('click', () => { expanded = !expanded; show(); });
-  show();
+  renderAll();
+
+  // Layer 1: same-origin synced data/cases.json (fast & works everywhere);
+  // Layer 2: live GitHub raw cases.json (picks up merges within minutes before the 6h cron runs).
+  (async () => {
+    const local = await fetchJsonWithTimeout('data/cases.json', 2500);
+    if (local) applyCasesPayload(local);
+    const live = await fetchJsonWithTimeout(
+      'https://raw.githubusercontent.com/DAGroup-PKU/ResearchBoost-Agent/main/docs/results/cases.json',
+      4000
+    );
+    if (live) applyCasesPayload(live);
+  })();
 })();
 
 /* ---------- § 04 RSI-Infra Bench: embedded horizontal bars + Pareto tooltip ---------- */
