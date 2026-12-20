@@ -475,26 +475,27 @@ const tiers = [
   {id:'other', name:'Task / Other'}
 ];
 const benchModels = [
-  {rank:1,  name:'Gemini 4 Neon',           icon:'lg-gemini-color',   score:43.32, cost:'$606',   pareto:true,  href:'m-gneon.html'},
-  {rank:2,  name:'Claude Opus 5.5',         icon:'lg-claude-color',   score:40.00, cost:'$644',   href:'m-opus.html'},
-  {rank:3,  name:'Claude Sonnet 5.5',       icon:'lg-claude-color',   score:36.61, cost:'$406',   pareto:true,  href:'m-sonnet.html'},
-  {rank:4,  name:'GPT-6.3 Astra',           icon:'lg-openai',         score:35.06, cost:'$380',   pareto:true,  href:'m-astra63.html'},
-  {rank:5,  name:'Gemini 4 Hydrogen',       icon:'lg-gemini-color',   score:31.99, cost:'$622',   href:'m-ghydrogen.html'},
-  {rank:6,  name:'Gemini 4 Carbon',         icon:'lg-gemini-color',   score:31.90, cost:'$813',   href:'m-gcarbon.html'},
-  {rank:7,  name:'GPT-6.2 Astra',           icon:'lg-openai',         score:28.45, cost:'$573',   href:'m-astra62.html'},
-  {rank:8,  name:'DeepSeek V4.1 Flash-1214',icon:'lg-deepseek-color', score:25.94, cost:'$121',   pareto:true,  href:'m-dsc1214.html'},
-  {rank:9,  name:'MiniMax M4',              icon:'lg-minimax-color',  score:22.50, cost:null,     adopted:true, href:'m-m4.html'},
-  {rank:10, name:'GPT-6.2 Sol',             icon:'lg-openai',         score:22.11, cost:'$131',   href:'m-sol62.html'},
-  {rank:11, name:'MiniMax M3.1 Flash',      icon:'lg-minimax-color',  score:20.69, cost:'$44',    pareto:true,  href:'m-mm.html'},
-  {rank:12, name:'GLM-5.4',                 icon:'lg-zhipu-color',    score:20.40, cost:'$334',   href:'m-glm54.html'},
-  {rank:13, name:'Claude Haiku 5.5',        icon:'lg-claude-color',   score:19.65, cost:'$222',   href:'m-haiku.html'},
-  {rank:14, name:'Qwen4-Max',               icon:'lg-qwen-color',     score:15.40, cost:'$121',   href:'m-qwen4.html'},
-  {rank:15, name:'Step-5 Preview',          icon:'lg-stepfun-color',  score:14.75, cost:'$501',   href:'m-step5.html'},
-  {rank:16, name:'DeepSeek V4.1 Flash-1017',icon:'lg-deepseek-color', score:14.19, cost:'$25',    pareto:true,  href:'m-ds.html'},
-  {rank:17, name:'GPT-6 Astra',             icon:'lg-openai',         score:13.85, cost:'$1,158', nerf:true,    href:'m-astra.html'},
-  {rank:18, name:'GLM-5.3',                 icon:'lg-zhipu-color',    score:13.73, cost:'$444',   href:'m-glm.html'},
-  {rank:19, name:'Kimi k3.1-pro',           icon:'lg-kimi-color',     score:10.00, cost:'$198',   href:'m-kimi.html'},
-  {rank:20, name:'Hy4',                     icon:'lg-hunyuan-color',  score:3.03,  cost:'$54',    href:'m-hy4.html'}
+  {rank:1,  name:'Gemini 4 Neon',           icon:'lg-gemini-color',   score:43.34, cost:'$606',   pareto:true,  href:'m-gneon.html'},
+  {rank:2,  name:'Gemini 4 Helium',         icon:'lg-gemini-color',   score:41.25, cost:'$532',   pareto:true,  href:'m-ghelium.html'},
+  {rank:3,  name:'Claude Opus 5.5',         icon:'lg-claude-color',   score:40.00, cost:'$644',   href:'m-opus.html'},
+  {rank:4,  name:'Claude Sonnet 5.5',       icon:'lg-claude-color',   score:36.67, cost:'$406',   pareto:true,  href:'m-sonnet.html'},
+  {rank:5,  name:'GPT-6.3 Astra',           icon:'lg-openai',         score:35.29, cost:'$380',   pareto:true,  href:'m-astra63.html'},
+  {rank:6,  name:'Gemini 4 Carbon',         icon:'lg-gemini-color',   score:31.99, cost:'$813',   href:'m-gcarbon.html'},
+  {rank:7,  name:'Gemini 4 Hydrogen',       icon:'lg-gemini-color',   score:31.85, cost:'$622',   href:'m-ghydrogen.html'},
+  {rank:8,  name:'GPT-6.2 Astra',           icon:'lg-openai',         score:28.54, cost:'$573',   href:'m-astra62.html'},
+  {rank:9,  name:'DeepSeek V4.1 Flash-1214',icon:'lg-deepseek-color', score:26.56, cost:'$121',   pareto:true,  href:'m-dsc1214.html'},
+  {rank:10, name:'MiniMax M4',              icon:'lg-minimax-color',  score:22.68, cost:null,     adopted:true, href:'m-m4.html'},
+  {rank:11, name:'GPT-6.2 Sol',             icon:'lg-openai',         score:22.32, cost:'$131',   href:'m-sol62.html'},
+  {rank:12, name:'GLM-5.4',                 icon:'lg-zhipu-color',    score:20.88, cost:'$334',   href:'m-glm54.html'},
+  {rank:13, name:'MiniMax M3.1 Flash',      icon:'lg-minimax-color',  score:20.60, cost:'$44',    pareto:true,  href:'m-mm.html'},
+  {rank:14, name:'Claude Haiku 5.5',        icon:'lg-claude-color',   score:19.76, cost:'$222',   href:'m-haiku.html'},
+  {rank:15, name:'Qwen4-Max',               icon:'lg-qwen-color',     score:15.54, cost:'$121',   href:'m-qwen4.html'},
+  {rank:16, name:'Step-5 Preview',          icon:'lg-stepfun-color',  score:14.64, cost:'$501',   href:'m-step5.html'},
+  {rank:17, name:'DeepSeek V4.1 Flash-1017',icon:'lg-deepseek-color', score:14.27, cost:'$25',    pareto:true,  href:'m-ds.html'},
+  {rank:18, name:'GLM-5.3',                 icon:'lg-zhipu-color',    score:13.78, cost:'$444',   href:'m-glm.html'},
+  {rank:19, name:'GPT-6 Astra',             icon:'lg-openai',         score:13.25, cost:'$1,158', nerf:true,    href:'m-astra.html'},
+  {rank:20, name:'Kimi k3.1-pro',           icon:'lg-kimi-color',     score:10.00, cost:'$198',   href:'m-kimi.html'},
+  {rank:21, name:'Hy4',                     icon:'lg-hunyuan-color',  score:2.43,  cost:'$54',    href:'m-hy4.html'}
 ];
 
 document.documentElement.classList.remove('no-js');
