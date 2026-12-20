@@ -740,7 +740,7 @@ async function copyTextToClipboard(text) {
     if (toggle) toggle.addEventListener('click', () => { showAll = !showAll; renderBars(); });
     renderBars();
   }
-  if (paretoSvg && tip) {
+    if (paretoSvg && tip) {
     paretoSvg.querySelectorAll('g[data-tip]').forEach(g => {
       g.addEventListener('mouseenter', e => {
         tip.textContent = g.getAttribute('data-tip');
@@ -756,6 +756,16 @@ async function copyTextToClipboard(text) {
     });
   }
 })();
+
+/* ---------- Re-align hash anchor (e.g. #wishing-list) after dynamic sections mount ---------- */
+if (location.hash && location.hash.length > 1) {
+  requestAnimationFrame(() => {
+    try {
+      const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (target) target.scrollIntoView({behavior: 'auto'});
+    } catch (_) { /* Ignore malformed hashes. */ }
+  });
+}
 
 /* ---------- Header menu ---------- */
 const menuButton = document.querySelector('.menu-toggle');
