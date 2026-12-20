@@ -213,7 +213,7 @@ nav a:hover{color:var(--red)}
 .tl-name small{font-size:9.5px;color:var(--faint)}
 .tl-name small.on{color:var(--red-ink)}
 .tl-track{position:relative;display:flex;height:22px}
-.tl-track i{position:relative;flex:none;height:100%;width:calc(var(--w) * 1% - 3px);margin-right:3px;border-radius:6px;background:#d3cec3;font-style:normal}
+.tl-track i{position:relative;flex:none;height:100%;width:calc(var(--w) * 1% - 2.5px);margin-right:2.5px;border-radius:3px;background:#d3cec3;font-style:normal}
 .tl-track i:nth-child(2n){background:#bfb9ad}
 .tl-track i.hot{background:var(--red)}
 .tl-track i.patched{background:repeating-linear-gradient(135deg,var(--red) 0 3px,#e8917f 3px 6px)}
@@ -241,7 +241,7 @@ nav a:hover{color:var(--red)}
 .tl.slide-in{animation:slide-in .7s var(--ease) .2s both}
 @keyframes slide-in{from{opacity:0;transform:translateY(-42px)}}
 .tl-track i.shrink{animation:shrink 1s var(--ease) 1.7s both}
-@keyframes shrink{from{width:calc(var(--from) * 1% - 3px)}}
+@keyframes shrink{from{width:calc(var(--from) * 1% - 2.5px)}}
 .tl-track i.shrink.patched{animation-name:shrink,patch-in;animation-duration:1s,.4s;animation-delay:1.7s,1.5s}
 @keyframes patch-in{from{background:var(--red)}}
 .flip-on{animation:flip-on .3s 1.5s both}

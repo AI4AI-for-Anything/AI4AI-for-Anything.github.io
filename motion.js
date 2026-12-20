@@ -98,7 +98,7 @@
       const label = scan < 0 ? 'baseline' : scan <= 1 ? 'agent at work' : 'after the loop';
       if (state.textContent !== label) { state.textContent = label; state.classList.toggle('is-boosted', scan > 1); }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-      const left = 56, right = w - 18, top = 28, laneH = (h - top - 32) / 8, barH = Math.min(16, laneH * .58), radius = Math.min(5, barH / 2);
+      const left = 56, right = w - 18, top = 28, laneH = (h - top - 32) / 8, barH = Math.min(15, laneH * .58), radius = 2.5;
       const X = t => left + t / (baseEnd * 1.02) * (right - left);
       ctx.font = '400 10.5px "JetBrains Mono", monospace'; ctx.textBaseline = 'middle';
       // time axis
@@ -120,7 +120,7 @@
           const len = b.stall ? b.w * (1 - k) : b.w * (1 - .3 * k);
           if (len > .0005) {
             const x0 = X(cursor);
-            const bw = Math.max(0, X(cursor + len) - x0 - 2.6);
+            const bw = Math.max(0, X(cursor + len) - x0 - 2.2);
             if (bw > 1) {
               ctx.fillStyle = b.stall ? '#c8361f' : b.shade;
               ctx.globalAlpha = b.stall ? 1 - .6 * k : 1;
