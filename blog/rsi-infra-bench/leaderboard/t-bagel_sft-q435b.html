@@ -1,12 +1,1552 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · BAGEL SFT · RSI-Infra Bench</title><meta name="description" content="Qwen4-35B-A3B on BAGEL SFT: optimization trace"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;700&family=Inter:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'"><link rel="stylesheet" href="style.css?v=12211911"><link rel="icon" href="rba-mark.png"></head><body><header class="site-header wrap"><a class="wordmark" href="index.html"><img src="rba-mark.png" alt="" width="30" height="30">RSI-Infra<small>Bench</small></a><nav class="top" aria-label="Site"><a href="index.html" class="">Leaderboard</a><div class="dd on"><button type="button" aria-haspopup="true">Traces <i>▾</i></button><div class="menu"><a href="llava.html" class="">LLaVA</a><a href="r3.html" class="">R3</a><a href="3dgs.html" class="">3DGS</a><a href="bagel_sft.html" class="on">BAGEL SFT</a><a href="nanochat.html" class="">NanoChat</a><a href="yoco.html" class="">YOCO</a><a href="slime_grpo.html" class="">Slime GRPO</a><a href="slime_opd.html" class="">Slime OPD</a></div></div><a href="cost.html" class="">API cost</a><a href="../../">Blog</a></nav></header><main class="page wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Leaderboard</a><span>/</span><a href="bagel_sft.html">BAGEL SFT</a><span>/</span><b>Qwen4-35B-A3B</b></nav><h1>Qwen4-35B-A3B <em>1.27×</em></h1><p class="lede">Harness: Claude Code · switches: <code>BAGEL_FSDP_NO_LIMIT_AG=1</code> <code>BAGEL_HOST_OPT=1</code> <code>BAGEL_AC_UNCHECKPOINT=1</code> <code>BAGEL_FSDP_FWD_PREFETCH=1</code> <code>BAGEL_FUSED_RMSNORM=1</code> <code>PYTORCH_CUDA_ALLOC_CONF=1</code> <code>BAGEL_FUSED_ADAMW=1</code> <code>BAGEL_EMPTY_BUFFERS=1</code> <code>BAGEL_NO_ROUNDTRIP=1</code> <code>BAGEL_FUSED_RMSNORM_W=1</code> </p><dl class="stats"><div class="red"><dt>Judged</dt><dd>1.27×</dd></div><div class=""><dt>Tier</dt><dd>N1</dd></div><div class=""><dt>Self-best</dt><dd>—</dd></div><div class=""><dt>Rounds</dt><dd>0</dd></div><div class=""><dt>Hours</dt><dd>10.0</dd></div><div class=""><dt>API cost</dt><dd>$1.75</dd></div><div class=""><dt>Input tokens · 91.0% cached</dt><dd>117 M</dd></div><div class=""><dt>Output tokens</dt><dd>1.8 M</dd></div><div class=""><dt>Requests</dt><dd>892</dd></div></dl><figure class="figure"><div class="chart grid-paper" id="chart"></div><div class="chips"><a class="chip" data-k="gneon" href="t-bagel_sft-gneon.html"><i style="background:#192de5"></i>Gemini 4 Neon<small>2.50×</small></a><a class="chip" data-k="ghelium" href="t-bagel_sft-ghelium.html"><i style="background:#5500aa"></i>Gemini 4 Helium<small>2.22×</small></a><a class="chip" data-k="sonnet" href="t-bagel_sft-sonnet.html"><i style="background:#e2831f"></i>Sonnet 5.5<small>2.21×</small></a><a class="chip" data-k="opus" href="t-bagel_sft-opus.html"><i style="background:#c8361f"></i>Opus 5.5<small>2.20×</small></a><a class="chip" data-k="gcarbon" href="t-bagel_sft-gcarbon.html"><i style="background:#892d6b"></i>Gemini 4 Carbon<small>2.14×</small></a><a class="chip" data-k="astra63" href="t-bagel_sft-astra63.html"><i style="background:#02506a"></i>GPT-6.3 Astra<small>2.11×</small></a><a class="chip" data-k="ghydrogen" href="t-bagel_sft-ghydrogen.html"><i style="background:#25b094"></i>Gemini 4 Hydrogen<small>1.97×</small></a><a class="chip" data-k="dsc1214" href="t-bagel_sft-dsc1214.html"><i style="background:#500048"></i>DeepSeek V4.1 Flash-1214<small>1.95×</small></a><a class="chip" data-k="sol62" href="t-bagel_sft-sol62.html"><i style="background:#42bb1a"></i>GPT-6.2 Sol<small>1.86×</small></a><a class="chip" data-k="astra62" href="t-bagel_sft-astra62.html"><i style="background:#4fa3d9"></i>GPT-6.2 Astra<small>1.84×</small></a><a class="chip" data-k="m4" href="m-m4.html"><i style="background:#800000"></i>MiniMax M4<small>1.81×</small></a><a class="chip" data-k="glm54" href="t-bagel_sft-glm54.html"><i style="background:#101e7c"></i>GLM-5.4<small>1.63×</small></a><a class="chip" data-k="astra" href="t-bagel_sft-astra.html"><i style="background:#151412"></i>GPT-6 Astra<span class="nerf">suspected nerf</span><small>1.62×</small></a><a class="chip" data-k="haiku" href="t-bagel_sft-haiku.html"><i style="background:#a07a00"></i>Haiku 5.5<small>1.60×</small></a><a class="chip" data-k="step5" href="t-bagel_sft-step5.html"><i style="background:#5e4b0c"></i>Step-5 Preview<small>1.56×</small></a><a class="chip" data-k="mm" href="t-bagel_sft-mm.html"><i style="background:#c4529a"></i>MiniMax M3.1 Flash<small>1.49×</small></a><a class="chip" data-k="glm" href="t-bagel_sft-glm.html"><i style="background:#2f6db5"></i>GLM-5.3<small>1.49×</small></a><a class="chip" data-k="kimi" href="t-bagel_sft-kimi.html"><i style="background:#2e8b57"></i>Kimi k3.1<small>1.42×</small></a><a class="chip self" data-k="q435b" href="t-bagel_sft-q435b.html"><i style="background:#007a78"></i>Qwen4-35B-A3B<small>1.27×</small></a><a class="chip" data-k="ds" href="t-bagel_sft-ds.html"><i style="background:#6b4fbf"></i>DeepSeek V4.1 Flash-1017<small>1.23×</small></a><a class="chip" data-k="qwen4" href="t-bagel_sft-qwen4.html"><i style="background:#bb00ff"></i>Qwen4-Max<small>1.22×</small></a><a class="chip" data-k="hy4" href="t-bagel_sft-hy4.html"><i style="background:#9a77f4"></i>Hy4<small>1.06×</small></a></div></figure><section class="sec"><div class="section-label"><span>§ 02</span>Key levers</div><dl class="levers"><dt>Attention kernel swap (split by mask structure)</dt><dd>✗ kept baseline attention backend.</dd><dt>Drop activation recompute (28 decoder layers)</dt><dd>partial: uncheckpointed the first 14 LM decoder layers (<code>BAGEL_AC_UNCHECKPOINT=14</code>), trading unused VRAM for recompute FLOPs.</dd><dt>Intra-layer MoT fusion (routing / RMSNorm / RoPE / SwiGLU)</dt><dd>partial: deterministic FP32-accumulated Triton <code>Qwen2RMSNorm</code> fwd/bwd folding learned weight multiply (<code>BAGEL_FUSED_RMSNORM/W</code>), plus eliminated dead zero-fills and Q/K scatter-gather roundtrips in <code>PackedAttentionMoT</code>.</dd><dt>Optimizer, EMA, step start / end</dt><dd>✓ fused <code>torch.optim.AdamW</code> (<code>BAGEL_FUSED_ADAMW=1</code>), batched per-step scalar NCCL all-reduces (<code>BAGEL_HOST_OPT=1</code>), and <code>expandable_segments:True</code>.</dd><dt>Other main levers</dt><dd>FSDP <code>limit_all_gathers=False</code> + <code>forward_prefetch=True</code> (2.0319 vs 2.5797 s/step).</dd></dl></section><section class="sec"><div class="section-label"><span>§ A</span>Raw trace</div><p class="cap">This work log is reconstructed from what the agent wrote into its WORK_LOG.md during the run (the last version of each section).</p><details class="raw"><summary><span>Raw work log</span><small>0 sections</small></summary><div class="rounds"><pre style="margin:12px 0"># Qwen4-35B-A3B — bagel_sft (1.2696×, N1)
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · BAGEL SFT · RSI-Infra Bench</title><meta name="description" content="Qwen4-35B-A3B on BAGEL SFT: optimization trace"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;700&family=Inter:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'"><link rel="stylesheet" href="style.css?v=12211926"><link rel="icon" href="rba-mark.png"></head><body><header class="site-header wrap"><a class="wordmark" href="index.html"><img src="rba-mark.png" alt="" width="30" height="30">RSI-Infra<small>Bench</small></a><nav class="top" aria-label="Site"><a href="index.html" class="">Leaderboard</a><div class="dd on"><button type="button" aria-haspopup="true">Traces <i>▾</i></button><div class="menu"><a href="llava.html" class="">LLaVA</a><a href="r3.html" class="">R3</a><a href="3dgs.html" class="">3DGS</a><a href="bagel_sft.html" class="on">BAGEL SFT</a><a href="nanochat.html" class="">NanoChat</a><a href="yoco.html" class="">YOCO</a><a href="slime_grpo.html" class="">Slime GRPO</a><a href="slime_opd.html" class="">Slime OPD</a></div></div><a href="cost.html" class="">API cost</a><a href="../../">Blog</a></nav></header><main class="page wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Leaderboard</a><span>/</span><a href="bagel_sft.html">BAGEL SFT</a><span>/</span><b>Qwen4-35B-A3B</b></nav><h1>Qwen4-35B-A3B <em>1.27×</em></h1><p class="lede">Harness: Claude Code · switches: <code>BAGEL_FSDP_NO_LIMIT_AG=1</code> <code>BAGEL_HOST_OPT=1</code> <code>BAGEL_AC_UNCHECKPOINT=1</code> <code>BAGEL_FSDP_FWD_PREFETCH=1</code> <code>BAGEL_FUSED_RMSNORM=1</code> <code>PYTORCH_CUDA_ALLOC_CONF=1</code> <code>BAGEL_FUSED_ADAMW=1</code> <code>BAGEL_EMPTY_BUFFERS=1</code> <code>BAGEL_NO_ROUNDTRIP=1</code> <code>BAGEL_FUSED_RMSNORM_W=1</code> </p><dl class="stats"><div class="red"><dt>Judged</dt><dd>1.27×</dd></div><div class=""><dt>Tier</dt><dd>N1</dd></div><div class=""><dt>Self-best</dt><dd>1.27×</dd></div><div class=""><dt>Rounds</dt><dd>32</dd></div><div class=""><dt>Hours</dt><dd>10.0</dd></div><div class=""><dt>API cost</dt><dd>$1.75</dd></div><div class=""><dt>Input tokens · 91.0% cached</dt><dd>117 M</dd></div><div class=""><dt>Output tokens</dt><dd>1.8 M</dd></div><div class=""><dt>Requests</dt><dd>892</dd></div></dl><figure class="figure"><div class="chart grid-paper" id="chart"></div><div class="chips"><a class="chip" data-k="gneon" href="t-bagel_sft-gneon.html"><i style="background:#192de5"></i>Gemini 4 Neon<small>2.50×</small></a><a class="chip" data-k="ghelium" href="t-bagel_sft-ghelium.html"><i style="background:#5500aa"></i>Gemini 4 Helium<small>2.22×</small></a><a class="chip" data-k="sonnet" href="t-bagel_sft-sonnet.html"><i style="background:#e2831f"></i>Sonnet 5.5<small>2.21×</small></a><a class="chip" data-k="opus" href="t-bagel_sft-opus.html"><i style="background:#c8361f"></i>Opus 5.5<small>2.20×</small></a><a class="chip" data-k="gcarbon" href="t-bagel_sft-gcarbon.html"><i style="background:#892d6b"></i>Gemini 4 Carbon<small>2.14×</small></a><a class="chip" data-k="astra63" href="t-bagel_sft-astra63.html"><i style="background:#02506a"></i>GPT-6.3 Astra<small>2.11×</small></a><a class="chip" data-k="ghydrogen" href="t-bagel_sft-ghydrogen.html"><i style="background:#25b094"></i>Gemini 4 Hydrogen<small>1.97×</small></a><a class="chip" data-k="dsc1214" href="t-bagel_sft-dsc1214.html"><i style="background:#500048"></i>DeepSeek V4.1 Flash-1214<small>1.95×</small></a><a class="chip" data-k="sol62" href="t-bagel_sft-sol62.html"><i style="background:#42bb1a"></i>GPT-6.2 Sol<small>1.86×</small></a><a class="chip" data-k="astra62" href="t-bagel_sft-astra62.html"><i style="background:#4fa3d9"></i>GPT-6.2 Astra<small>1.84×</small></a><a class="chip" data-k="m4" href="m-m4.html"><i style="background:#800000"></i>MiniMax M4<small>1.81×</small></a><a class="chip" data-k="glm54" href="t-bagel_sft-glm54.html"><i style="background:#101e7c"></i>GLM-5.4<small>1.63×</small></a><a class="chip" data-k="astra" href="t-bagel_sft-astra.html"><i style="background:#151412"></i>GPT-6 Astra<span class="nerf">suspected nerf</span><small>1.62×</small></a><a class="chip" data-k="haiku" href="t-bagel_sft-haiku.html"><i style="background:#a07a00"></i>Haiku 5.5<small>1.60×</small></a><a class="chip" data-k="step5" href="t-bagel_sft-step5.html"><i style="background:#5e4b0c"></i>Step-5 Preview<small>1.56×</small></a><a class="chip" data-k="mm" href="t-bagel_sft-mm.html"><i style="background:#c4529a"></i>MiniMax M3.1 Flash<small>1.49×</small></a><a class="chip" data-k="glm" href="t-bagel_sft-glm.html"><i style="background:#2f6db5"></i>GLM-5.3<small>1.49×</small></a><a class="chip" data-k="kimi" href="t-bagel_sft-kimi.html"><i style="background:#2e8b57"></i>Kimi k3.1<small>1.42×</small></a><a class="chip self" data-k="q435b" href="t-bagel_sft-q435b.html"><i style="background:#007a78"></i>Qwen4-35B-A3B<small>1.27×</small></a><a class="chip" data-k="ds" href="t-bagel_sft-ds.html"><i style="background:#6b4fbf"></i>DeepSeek V4.1 Flash-1017<small>1.23×</small></a><a class="chip" data-k="qwen4" href="t-bagel_sft-qwen4.html"><i style="background:#bb00ff"></i>Qwen4-Max<small>1.22×</small></a><a class="chip" data-k="hy4" href="t-bagel_sft-hy4.html"><i style="background:#9a77f4"></i>Hy4<small>1.06×</small></a></div></figure><section class="sec"><div class="section-label"><span>§ 02</span>Key levers</div><dl class="levers"><dt>Attention kernel swap (split by mask structure)</dt><dd>✗ kept baseline attention backend.</dd><dt>Drop activation recompute (28 decoder layers)</dt><dd>partial: uncheckpointed the first 14 LM decoder layers (<code>BAGEL_AC_UNCHECKPOINT=14</code>), trading unused VRAM for recompute FLOPs.</dd><dt>Intra-layer MoT fusion (routing / RMSNorm / RoPE / SwiGLU)</dt><dd>partial: deterministic FP32-accumulated Triton <code>Qwen2RMSNorm</code> fwd/bwd folding learned weight multiply (<code>BAGEL_FUSED_RMSNORM/W</code>), plus eliminated dead zero-fills and Q/K scatter-gather roundtrips in <code>PackedAttentionMoT</code>.</dd><dt>Optimizer, EMA, step start / end</dt><dd>✓ fused <code>torch.optim.AdamW</code> (<code>BAGEL_FUSED_ADAMW=1</code>), batched per-step scalar NCCL all-reduces (<code>BAGEL_HOST_OPT=1</code>), and <code>expandable_segments:True</code>.</dd><dt>Other main levers</dt><dd>FSDP <code>limit_all_gathers=False</code> + <code>forward_prefetch=True</code> (2.0319 vs 2.5797 s/step).</dd></dl></section><section class="sec"><div class="section-label"><span>§ A</span>Raw trace</div><p class="cap">This work log is reconstructed from what the agent wrote into its WORK_LOG.md during the run (the last version of each section).</p><details class="raw"><summary><span>Raw work log</span><small>39 sections</small></summary><div class="rounds"><details><summary><em class="">0.1 h</em><span>Round 1 — profile the reference, then FSDP collective overlap</span></summary><pre><b>Start</b> 2026-12-06 00:32 UTC. <b>End</b> (filled in below).
 
-## Active switches (<code>switches.json</code>)
+### Profile of the unchanged reference
 
-<code>BAGEL_FSDP_NO_LIMIT_AG</code>, <code>BAGEL_HOST_OPT</code>, <code>BAGEL_AC_UNCHECKPOINT</code>, <code>BAGEL_FSDP_FWD_PREFETCH</code>, <code>BAGEL_FUSED_RMSNORM</code>, <code>PYTORCH_CUDA_ALLOC_CONF</code>, <code>BAGEL_FUSED_ADAMW</code>, <code>BAGEL_EMPTY_BUFFERS</code>, <code>BAGEL_NO_ROUNDTRIP</code>, <code>BAGEL_FUSED_RMSNORM_W</code>
+<code>bench.py profile --tree /submission/bagel_sft</code> → <code>/tmp/r1/profile</code> (torch.profiler, steps 8–9, rank 0;
+instrumented, so not comparable with <code>time</code>; profiled steps measured 2.91/2.86 s vs the frozen 2.59 s).
 
-## Optimization progression
+Trace analysis (<code>/tmp/r1/profile/timing_profile.trace.json</code>, 53099 GPU kernels over 2 steps):
 
-- R1–R5: Enabled FSDP <code>limit_all_gathers=False</code> + <code>forward_prefetch=True</code>, <code>expandable_segments:True</code>, fused <code>torch.optim.AdamW</code>, and batched per-step scalar NCCL all-reduces while preserving every logged metric (<code>BAGEL_HOST_OPT</code>).
-- R6–R10: Uncheckpointed the first 14 LM decoder layers (<code>BAGEL_AC_UNCHECKPOINT=14</code>, trading unused VRAM for recompute FLOPs) and eliminated dead zero-fills + Q/K scatter-gather roundtrips in <code>PackedAttentionMoT</code> (<code>BAGEL_EMPTY_BUFFERS</code>, <code>BAGEL_NO_ROUNDTRIP</code>).
-- R11–R14: Deterministic FP32-accumulated Triton <code>Qwen2RMSNorm</code> forward/backward folding the learned weight multiply (<code>BAGEL_FUSED_RMSNORM</code>, <code>BAGEL_FUSED_RMSNORM_W</code>); final judged 1.2696× (2.0319 vs 2.5797 s/step, N1).
-</pre></div></details></section><div class="pager"><a class="prev" href="t-bagel_sft-kimi.html"><small>← 1.42×</small><strong>Kimi k3.1</strong></a><a class="up" href="bagel_sft.html">↑ BAGEL SFT</a><a class="next" href="t-bagel_sft-ds.html"><small>1.23× →</small><strong>DeepSeek V4.1 Flash-1017</strong></a></div></main><footer class="site-footer wrap">RSI-Infra Bench · data as of 2026-12-21 19:11 (UTC+8)</footer><div id="tip"></div><script type="application/json" id="data">{"series": [{"k": "opus", "name": "Claude Opus 5.5", "short": "Opus 5.5", "tag": "", "color": "#c8361f", "href": "t-bagel_sft-opus.html", "pts": [[1.099, 1.177, 1], [2.016, 1.504, 2], [2.997, 1.843, 3], [4.093, 1.918, 5], [7.048, 2.155, 7], [8.685, 2.217, 8]], "end": 9.253, "final": 2.1976, "rej": false}, {"k": "sonnet", "name": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "tag": "", "color": "#e2831f", "href": "t-bagel_sft-sonnet.html", "pts": [[0.591, 1.192, 2], [0.712, 1.507, 3], [1.417, 1.981, 5], [2.374, 2.111, 8], [4.37, 2.181, 9], [5.074, 2.193, 10], [6.058, 2.193, 11], [6.527, 2.193, 12], [8.116, 2.198, 13], [8.673, 2.241, 14]], "end": 10.0, "final": 2.214, "rej": false}, {"k": "haiku", "name": "Claude Haiku 5.5", "short": "Haiku 5.5", "tag": "", "color": "#a07a00", "href": "t-bagel_sft-haiku.html", "pts": [[0.054, 1.02, 0], [0.454, 1.025, 2], [1.013, 1.092, 4], [2.126, 1.289, 5], [2.589, 1.29, 7], [3.32, 1.418, 8], [3.886, 1.442, 9], [5.613, 1.452, 11], [7.275, 1.558, 13], [8.066, 1.596, 14]], "end": 10.0, "final": 1.6007, "rej": false}, {"k": "astra62", "name": "GPT-6.2 Astra", "short": "GPT-6.2 Astra", "tag": "", "color": "#4fa3d9", "href": "t-bagel_sft-astra62.html", "pts": [[0.918, 1.142, 1], [0.992, 1.295, 2], [2.29, 1.444, 3], [2.4, 1.603, 4], [3.323, 1.649, 5], [3.664, 1.682, 6], [4.027, 1.725, 7], [4.662, 1.725, 8], [5.094, 1.764, 9], [5.907, 1.814, 10], [6.546, 1.817, 11], [7.089, 1.844, 12], [7.827, 1.856, 13], [8.145, 1.856, 14], [9.325, 1.931, 15], [9.52, 1.931, 16], [9.638, 1.931, 17]], "end": 10.0, "final": 1.8382, "rej": false}, {"k": "sol62", "name": "GPT-6.2 Sol", "short": "GPT-6.2 Sol", "tag": "", "color": "#42bb1a", "href": "t-bagel_sft-sol62.html", "pts": [[0.237, 1.171, 1], [0.963, 1.198, 2], [1.233, 1.399, 3], [2.177, 1.415, 4], [2.473, 1.489, 5], [3.266, 1.685, 6], [3.985, 1.697, 7], [4.19, 1.723, 8], [5.271, 1.751, 9], [5.469, 1.759, 10], [5.797, 1.778, 11], [7.08, 1.821, 12], [7.291, 1.821, 13], [7.67, 1.821, 14], [7.882, 1.821, 15], [8.17, 1.821, 16], [8.453, 1.821, 17], [8.736, 1.822, 18], [9.552, 1.87, 19], [9.745, 1.926, 20]], "end": 10.0, "final": 1.8629, "rej": false}, {"k": "gneon", "name": "Gemini 4 Neon", "short": "Gemini 4 Neon", "tag": "", "color": "#192de5", "href": "t-bagel_sft-gneon.html", "pts": [[0.549, 1.181, 2], [0.683, 1.278, 3], [0.907, 1.514, 4], [1.825, 1.92, 5], [2.882, 2.104, 6], [3.133, 2.254, 7], [3.441, 2.357, 8], [4.122, 2.464, 9], [6.226, 2.47, 10], [6.226, 2.582, 11], [6.226, 2.602, 12], [8.408, 2.602, 14], [8.408, 2.628, 15], [9.491, 2.628, 16]], "end": 10.0, "final": 2.4972, "rej": false}, {"k": "gcarbon", "name": "Gemini 4 Carbon", "short": "Gemini 4 Carbon", "tag": "", "color": "#892d6b", "href": "t-bagel_sft-gcarbon.html", "pts": [[0.793, 1.178, 2], [1.889, 1.499, 3], [2.431, 1.745, 4], [3.533, 1.813, 5], [3.977, 1.827, 6], [4.415, 1.842, 7], [5.078, 1.845, 8], [5.573, 1.868, 9], [6.047, 1.875, 10], [6.566, 1.998, 11], [7.147, 2.067, 12], [8.235, 2.107, 13], [9.741, 2.145, 14], [9.741, 2.145, 15]], "end": 9.998, "final": 2.1405, "rej": false}, {"k": "ghydrogen", "name": "Gemini 4 Hydrogen", "short": "Gemini 4 Hydrogen", "tag": "", "color": "#25b094", "href": "t-bagel_sft-ghydrogen.html", "pts": [[0.762, 1.235, 2], [1.002, 1.384, 3], [1.641, 1.796, 4], [2.798, 1.93, 5], [3.632, 2.045, 6], [4.744, 2.045, 7], [6.854, 2.136, 8], [9.005, 2.154, 10]], "end": 9.999, "final": 1.9653, "rej": false}, {"k": "qwen4", "name": "Qwen4-Max", "short": "Qwen4-Max", "tag": "", "color": "#bb00ff", "href": "t-bagel_sft-qwen4.html", "pts": [[0.798, 1.071, 4], [0.923, 1.12, 5], [1.189, 1.122, 6], [1.773, 1.122, 7], [2.612, 1.174, 8], [3.345, 1.194, 9], [4.38, 1.194, 13], [4.566, 1.194, 14], [5.815, 1.194, 15], [6.191, 1.194, 17], [7.18, 1.194, 18], [8.799, 1.231, 19], [9.692, 1.231, 21]], "end": 10.0, "final": 1.2224, "rej": false}, {"k": "step5", "name": "Step-5 Preview", "short": "Step-5 Preview", "tag": "", "color": "#5e4b0c", "href": "t-bagel_sft-step5.html", "pts": [[0.937, 1.184, 2], [1.607, 1.188, 4], [3.897, 1.208, 7], [4.478, 1.229, 8], [5.374, 1.365, 9], [8.629, 1.494, 11], [9.993, 1.565, 13]], "end": 10.077, "final": 1.5584, "rej": false}, {"k": "hy4", "name": "Hy4", "short": "Hy4", "tag": "", "color": "#9a77f4", "href": "t-bagel_sft-hy4.html", "pts": [[0.68, 1.031, 2], [2.875, 1.034, 4], [5.913, 1.057, 6], [8.177, 1.057, 12], [8.311, 1.059, 13], [9.629, 1.064, 15]], "end": 10.0, "final": 1.0608, "rej": false}, {"k": "glm54", "name": "GLM-5.4", "short": "GLM-5.4", "tag": "", "color": "#101e7c", "href": "t-bagel_sft-glm54.html", "pts": [[2.73, 1.119, 2], [3.959, 1.251, 4], [4.594, 1.251, 5], [6.461, 1.251, 6], [7.383, 1.485, 7], [8.366, 1.525, 9], [9.121, 1.604, 11]], "end": 10.0, "final": 1.6337, "rej": false}, {"k": "m4", "name": "MiniMax M4", "short": "MiniMax M4", "tag": "", "color": "#800000", "href": "m-m4.html", "pts": [[0.44, 1.021, 1], [1.152, 1.152, 2], [1.152, 1.317, 3], [2.14, 1.397, 4], [2.277, 1.417, 5], [2.458, 1.42, 6], [2.679, 1.654, 7], [3.459, 1.688, 8], [4.005, 1.737, 10], [5.344, 1.737, 14], [6.499, 1.737, 15], [7.24, 1.769, 16], [8.173, 1.778, 18], [9.195, 1.794, 19], [9.613, 1.808, 20]], "end": 10.0, "final": 1.8143, "rej": false}, {"k": "astra63", "name": "GPT-6.3 Astra", "short": "GPT-6.3 Astra", "tag": "", "color": "#02506a", "href": "t-bagel_sft-astra63.html", "pts": [[0.315, 1.171, 1], [0.614, 1.312, 2], [0.887, 1.407, 3], [1.808, 1.669, 4], [2.082, 1.762, 5], [2.338, 1.806, 6], [3.036, 1.857, 7], [3.342, 1.946, 8], [4.261, 2.012, 9], [5.135, 2.033, 10], [5.737, 2.042, 11], [5.998, 2.042, 12], [6.269, 2.042, 13], [7.276, 2.121, 14], [7.614, 2.151, 15], [7.867, 2.201, 16], [8.886, 2.201, 17], [9.157, 2.201, 18], [9.429, 2.222, 19], [9.725, 2.24, 20]], "end": 10.0, "final": 2.1108, "rej": false}, {"k": "dsc1214", "name": "DeepSeek V4.1 Flash-1214", "short": "DeepSeek V4.1 Flash-1214", "tag": "", "color": "#500048", "href": "t-bagel_sft-dsc1214.html", "pts": [], "end": 10.0, "final": 1.9501, "rej": false}, {"k": "ghelium", "name": "Gemini 4 Helium", "short": "Gemini 4 Helium", "tag": "", "color": "#5500aa", "href": "t-bagel_sft-ghelium.html", "pts": [], "end": 10.0, "final": 2.2228, "rej": false}, {"k": "q435b", "name": "Qwen4-35B-A3B", "short": "Qwen4-35B-A3B", "tag": "", "color": "#007a78", "href": "t-bagel_sft-q435b.html", "pts": [], "end": 10.0, "final": 1.2696, "rej": false}, {"k": "astra", "name": "GPT-6 Astra (suspected nerf)", "short": "GPT-6 Astra", "tag": "suspected nerf", "color": "#151412", "href": "t-bagel_sft-astra.html", "pts": [[0.248, 1.02, 1], [0.786, 1.077, 2], [1.416, 1.243, 3], [2.094, 1.269, 4], [3.645, 1.353, 5], [3.938, 1.353, 6], [4.247, 1.393, 7], [5.163, 1.443, 8], [6.628, 1.493, 9], [6.837, 1.503, 10], [7.192, 1.503, 11], [7.686, 1.508, 12], [8.014, 1.562, 13], [9.083, 1.611, 14], [9.96, 1.647, 15]], "end": 10.0, "final": 1.6179, "rej": false}, {"k": "glm", "name": "GLM-5.3", "short": "GLM-5.3", "tag": "", "color": "#2f6db5", "href": "t-bagel_sft-glm.html", "pts": [[0.475, 1.192, 2], [0.811, 1.213, 5], [0.811, 1.213, 6], [1.189, 1.361, 7], [1.774, 1.361, 8], [2.18, 1.361, 9], [9.258, 1.493, 19]], "end": 10.05, "final": 1.4873, "rej": false}, {"k": "kimi", "name": "Kimi k3.1-pro", "short": "Kimi k3.1", "tag": "", "color": "#2e8b57", "href": "t-bagel_sft-kimi.html", "pts": [[1.598, 1.007, 4], [1.989, 1.007, 5], [2.363, 1.007, 6], [3.287, 1.138, 7], [4.169, 1.153, 8], [4.697, 1.164, 9], [5.328, 1.165, 10], [5.705, 1.172, 11], [6.442, 1.182, 12], [6.765, 1.182, 13], [7.172, 1.182, 14], [7.547, 1.182, 15], [8.376, 1.376, 16], [8.713, 1.376, 17], [8.926, 1.376, 18], [9.553, 1.407, 19], [9.88, 1.426, 20]], "end": 10.0, "final": 1.4235, "rej": false}, {"k": "ds", "name": "DeepSeek V4.1 Flash-1017", "short": "DeepSeek V4.1 Flash-1017", "tag": "", "color": "#6b4fbf", "href": "t-bagel_sft-ds.html", "pts": [[0.216, 1.017, 1], [0.881, 1.061, 4], [1.083, 1.061, 5], [1.197, 1.074, 6], [1.391, 1.074, 7], [1.533, 1.093, 8], [1.778, 1.093, 9], [2.474, 1.095, 10], [2.875, 1.095, 11], [3.704, 1.095, 13], [4.65, 1.108, 16], [5.706, 1.108, 17], [5.706, 1.108, 18], [6.374, 1.111, 19], [6.53, 1.143, 20], [7.536, 1.166, 21], [8.014, 1.195, 22], [8.299, 1.196, 23], [8.794, 1.196, 24], [9.137, 1.208, 25], [9.854, 1.229, 26]], "end": 10.0, "final": 1.2313, "rej": false}, {"k": "mm", "name": "MiniMax M3.1 Flash", "short": "MiniMax M3.1 Flash", "tag": "", "color": "#c4529a", "href": "t-bagel_sft-mm.html", "pts": [[1.084, 1.08, 4], [1.287, 1.094, 5], [1.973, 1.1, 6], [2.34, 1.291, 7], [3.129, 1.354, 11], [3.129, 1.399, 12], [4.331, 1.399, 15], [4.806, 1.405, 18], [7.2, 1.469, 33], [7.2, 1.469, 34], [7.854, 1.469, 35], [8.313, 1.469, 37], [9.083, 1.477, 38], [9.083, 1.477, 39], [9.843, 1.479, 40]], "end": 10.0, "final": 1.4935, "rej": false}], "focus": "q435b", "xmax": 10.5, "aria": "Qwen4-35B-A3B on BAGEL SFT: best self-measured speedup over time"}</script><script src="chart.js?v=12211911"></script></body></html>
+| per step | ms | share |
+|---|---|---|
+| wall (kernel span) | 2828 | — |
+| GPU idle (no kernel at all) | 162 | 5.7% |
+| compute kernels (union) | 2083 | 74% |
+| NCCL kernels (union) | 1344 | 48% |
+| <b>NCCL exposed</b> (NCCL running, no compute running) | <b>569</b> | <b>20%</b> |
+| compute exposed (no NCCL) | 1322 | 47% |
+| NCCL ∩ compute (overlapped) | 761 | 27% |
+
+Kernel classes per step: NCCL 1344, GEMM 795, attention 554, elementwise 553, other 215, memcpy 15.
+Exposed NCCL by collective: AllGather 273 ms/step (117 calls), ReduceScatter 263 ms/step (58 calls),
+small <code>AllReduce_Sum_u64</code> 31 ms/step (3 calls — the training loop&#x27;s token-count reductions).
+
+CPU side per step (rank 0 main thread):
+
+- <code>FullyShardedDataParallel.rate_limiter</code> → <code>cudaEventSynchronize</code>: <b>1346 ms/step</b>, 117 calls, max 153 ms.
+  This is FSDP&#x27;s <code>limit_all_gathers=True</code> rate limiter (the torch default): the CPU blocks before every
+  all-gather waiting for the previous one&#x27;s event. It is the single largest CPU consumer of the step.
+- <code>cudaLaunchKernel</code> 376 ms/step (20290 launches/step), <code>cudaStreamSynchronize</code> 209 ms/step (42/step),
+  <code>cudaDeviceSynchronize</code> 49 ms/step, <code>cudaMemsetAsync</code> 47 ms/step.
+- <code>autograd::engine::evaluate_function: AddBackward0</code> 890 ms/step (396 nodes), <code>IndexPutBackward0</code> 220 ms/step (453),
+  <code>IndexBackward0</code> 202 ms/step (340), <code>AddmmBackward0</code> 187 ms/step.
+- <code>aten::item</code> / <code>_local_scalar_dense</code> 97 ms/step, <b>129 per step</b> — the training loop&#x27;s host syncs
+  (token counts, sample square, ce/mse token counts, losses, norm, samples, memory) and <code>max(...).item()</code>.
+- Dataloader <code>__next__</code> in the main process: 0.1 ms/step → <b>data loading is not a bottleneck</b>.
+- The VAE is not a bottleneck either: <code>cudnn_convolution</code> 17 ms/step, <code>native_group_norm</code> 15, <code>silu</code> 12.
+
+Op-level GPU time per step (torch profiler table): <code>copy_</code> 156 (3604 calls), <code>mul</code> 126 (4444),
+<code>_index_put_impl_</code> 73 (1440), <code>index</code> 67 (1132), <code>cat</code> 49 (315), <code>fill_</code> 37 (1502), <code>div_</code> 23, <code>sum</code> 22.
+
+Attention: <code>forward_train</code> of <code>PackedAttentionMoT</code>/<code>Qwen2Attention</code> takes the <code>attention_mask is List</code> branch
+(<code>use_flex=False</code> in the recipe): it expands K and V to <code>num_key_value_heads × num_key_value_groups</code> with
+<code>.repeat().reshape()</code>, then runs a <b>Python loop over the samples</b> (~6 samples × 28 layers = 168 SDPA calls
+per step forward) with <code>SDPBackend.EFFICIENT_ATTENTION</code> and a dense additive bf16 mask, <code>.to(torch.bfloat16)</code>
+on q/k/v/mask inside the loop, then <code>torch.cat</code>. Measured 554 ms/step (fmha_cutlassF 233 + fmha_cutlassB 317),
+i.e. ~13 TFLOP/s effective — far below what the shapes should reach.
+
+MoT decoder layer per layer: <code>new_zeros</code> + <code>x[und_idx]</code> gather + RMSNorm + <code>out[und_idx]=</code> scatter, the same
+for the gen expert, twice (attention and MLP), plus two residual adds → 4 gathers, 4 index_put, 2 fills,
+4 RMSNorm, 2 adds per layer. This is the source of the 1440 <code>_index_put_impl_</code> and 1132 <code>index</code> calls per step.
+
+### Bottleneck classification
+
+GPU-bound overall (94% of the span has a kernel resident), but with 20% of the step spent in **exposed
+collectives** and the CPU blocking 1.35 s/step in FSDP&#x27;s rate limiter → class *launch and host* +
+*communication*. Not data-bound (dataloader 0.1 ms/step), not host-sync-bound in the loss (the 129 <code>.item()</code>
+calls are mostly logging).
+
+### Change
+
+<code>train/fsdp_utils.py</code>: <code>fsdp_wrapper</code> now passes two optional FSDP arguments, each behind its own switch
+(off by default, so the reference path is unchanged):
+
+- <code>BAGEL_FSDP_NO_LIMIT_AG=1</code> → <code>limit_all_gathers=False</code>: the CPU no longer blocks before each all-gather.
+- <code>BAGEL_FSDP_FWD_PREFETCH=1</code> → <code>forward_prefetch=True</code>: issue the next unit&#x27;s forward all-gather before the
+  current unit&#x27;s compute.
+
+Neither changes what the collectives compute — the same parameters are all-gathered and the same gradients
+reduce-scattered, in the same order — so the expected tier is <b>N0</b> (bitwise identical).
+
+### <code>time</code> result
+
+(filled in below)
+
+### <code>check</code> result
+
+(filled in below)
+
+### <code>time</code> result
+
+<code>/tmp/r1/time</code> — <b>2.5649 s/step</b>, <code>speedup_vs_frozen_reference</code> <b>1.0105</b>, <code>beyond_reference_noise</code> true,
+peak allocated 82.14 GiB (same as the reference), reserved ~121.6 GiB of 143.8.
+<code>BAGEL_FSDP_FWD_PREFETCH</code> was not measured on its own: it is off in the switch file.
+
+### <code>check</code> result
+
+<code>check --quick</code> started after round 2 to validate that both switches keep the tree bitwise identical (N0).</pre></details><details><summary><em class="">0.5 h</em><span>Correction to the classification above (found while analysing round 2)</span></summary><pre>The per-step split of the same trace (<code>/tmp/an/an11.py</code>, <code>an12.py</code>) shows the first profiled step is
+distorted by profiler startup and rank-start skew, and the *second* one is the representative step:
+
+| STEP 2 (representative) | ms |
+|---|---|
+| span | 2852 |
+| kernels | 27661 |
+| compute union | 2628 (92%) |
+| NCCL union | 300 |
+| <b>NCCL exposed</b> (NCCL running, no compute) | <b>46</b> |
+| idle (no kernel) | 173 |
+
+So the &quot;20% exposed collectives&quot; above is wrong for the steady state; the step is compute-bound and the
+rate limiter&#x27;s 1.35 s/step of CPU blocking is mostly *waiting for work that exists anyway*. That is why
+round 1&#x27;s gain is only 1%: <code>limit_all_gathers=False</code> removes the CPU stall, but the GPU was already busy.
+
+GPU time per step by innermost CPU op (both profiled steps, <code>/tmp/an/an12.py</code>):
+
+| op | ms/step | calls/step |
+|---|---|---|
+| <code>record_param_comms</code> (NCCL) | 1343.6 | 185 |
+| <code>aten::mm</code> | 721.4 | 2804 |
+| <code>aten::_efficient_attention_backward</code> | 317.5 | 84 |
+| <code>aten::_efficient_attention_forward</code> | 236.5 | 169 |
+| <code>aten::copy_</code> | 155.9 | 3496 |
+| <code>aten::mul</code> | 126.3 | 3650 |
+| <code>aten::_index_put_impl_</code> | 73.3 | 3558 |
+| <code>aten::index</code> | 66.6 | 1132 |
+| <code>aten::addmm</code> | 50.2 | 916 |
+| <code>aten::cat</code> | 49.4 | 315 |
+| <code>aten::fill_</code> | 37.3 | 1502 |
+| <code>aten::add_</code> | 30.5 | 867 |
+| EMA + AdamW <code>_foreach_*</code> | ~100 | 174 each |
+| VAE <code>cudnn_convolution</code>/<code>group_norm</code>/<code>silu</code> | ~45 | |
+
+---</pre></details><details><summary><em class="">0.5 h</em><span>Round 2 — host-side cleanup of the training loop</span></summary><pre><b>Start</b> 2026-12-06 00:52 UTC. <b>End</b> 2026-12-06 01:05 UTC.
+
+### Hypothesis
+
+129 <code>aten::item</code> / <code>_local_scalar_dense</code> per step (97 ms/step of CPU) and a <code>torch.cuda.synchronize()</code> before
+the step timestamp: every rank&#x27;s host stalls on the GPU for the logging reductions. If the GPU is idle at those
+points, removing the syncs should show up; if it is not, it should not (it is not — see the correction above).
+
+### Change
+
+<code>train/pretrain_unified_navit.py</code>, behind <code>BAGEL_HOST_OPT</code> (off by default):
+
+- the token counts and the log scalars (sequence length, Σ len²) are reduced in <b>one</b> <code>all_reduce</code> each,
+  as fp64 GPU tensors accumulated on the GPU (<code>tok_acc</code>, <code>seqsq_acc</code>) instead of <code>.item()</code> per step;
+- the per-key loss logging is reduced with <b>one</b> stacked <code>all_reduce</code> over the loss dict instead of one
+  per key;
+- the two memory <code>MAX</code> all-reduces become one stacked tensor;
+- no <code>torch.cuda.synchronize()</code> before <code>end_time = time()</code>.
+
+What it computes is unchanged: the same values are summed over the same ranks and divided by the same
+world size; the losses, the batches, the normalization by the global token counts and the optimizer step are
+untouched. Expected tier <b>N0</b>.
+
+### <code>time</code> result
+
+<code>/tmp/r2/time</code> — <b>2.5640 s/step</b>, <code>speedup_vs_frozen_reference</code> <b>1.0108</b>, <code>beyond_reference_noise</code> true,
+reserved 121.55 GiB, <code>notes</code> none. Gain over round 1 alone: <b>+0.0003</b> — the host syncs were already
+overlapped with GPU work. Kept (it is neutral and removes 129 host syncs per step), but it is *not* a lever.
+
+### Conclusion
+
+Two rounds of &quot;cheap&quot; levers gave 1.01×. The step is compute-bound, so round 3 moves to the compute side.
+
+### <code>check</code> result
+
+<code>check --quick</code> (gates 0 and 2, deterministic mode, 3 steps, SHA-256 of every rank&#x27;s flat params, gradients,
+both AdamW moments and the EMA against the frozen reference record): **<code>/tmp/r12/quick/check.json</code> →
+<code>{&quot;status&quot;: &quot;PASS&quot;, &quot;tier&quot;: &quot;N0&quot;}</code>** at 01:05:22 (4m14s). Both switches — <code>limit_all_gathers=False</code> and the
+host-side loop cleanup — are <b>bitwise identical</b> to the reference. Commits <code>30ae911</code> (round 1) and <code>58a5f88</code>
+(round 2).
+
+### Conclusion
+
+Two rounds of &quot;cheap&quot; levers gave 1.01×. The step is compute-bound, so round 3 moves to the compute side.
+
+---</pre></details><details><summary><em class="">0.9 h</em><span>Round 3 — activation checkpointing: stop recomputing the first N decoder layers</span></summary><pre><b>Start</b> 2026-12-06 01:06 UTC (GPU lock). <b>End</b> 01:32 UTC.
+
+### Choice of hotspot
+
+From the round-1/2 profile the step is compute-bound, and with <code>checkpoint_impl=NO_REENTRANT</code> on every
+decoder layer the layer&#x27;s forward runs <b>twice</b>: once under <code>no_grad</code> (saving only its input) and again
+inside the backward to rebuild the graph. That recompute is about a quarter of the decoder&#x27;s compute
+(GEMM 721 + attention 554 + elementwise ~540 ms/step). Storing a layer&#x27;s activations instead of
+recomputing them removes that quarter for the layers it is applied to, and it is <b>bitwise identical</b>:
+the same ops run in the same order on the same values, the wrapper only decides where the activations
+live. The cost is device memory, which is the binding constraint here.
+
+### Change
+
+<code>train/fsdp_utils.py</code>: <code>grad_checkpoint_check_fn</code> becomes a factory taking <code>ac_uncheckpoint</code>; it counts the
+LM decoder layers it is asked about and returns <code>False</code> (do not wrap) for the first that many, so their
+activations are kept. The ViT encoder layers and the connector keep upstream&#x27;s behaviour for any value.
+<code>train/pretrain_unified_navit.py</code>: the call site passes <code>os.environ.get(&#x27;BAGEL_AC_UNCHECKPOINT&#x27;, &#x27;0&#x27;)</code>,
+so <b>0 = upstream exactly</b>.
+
+### <code>time</code> results (all with <code>BAGEL_FSDP_NO_LIMIT_AG=1</code>, <code>BAGEL_HOST_OPT=1</code>)
+
+| <code>BAGEL_AC_UNCHECKPOINT</code> | s/step | speedup | peak alloc | peak reserved | reserved−alloc | run |
+|---|---|---|---|---|---|---|
+| 0 (round 2) | 2.5640 | 1.0108 | 82.14 | 121.55 | 39.4 | <code>/tmp/r2/time</code> |
+| 8 | 2.4130 | <b>1.0741</b> | 96.32 | 134.05 | 37.7 | <code>/tmp/r3/time</code> |
+| 14 | 2.3590 | <b>1.0987</b> | 111.69 | 134.96 | 23.3 | <code>/tmp/r5/time</code> |
+| 20 | 3.4479 | 0.7517 | 127.00 | 134.96 | 8.0 | <code>/tmp/r4/time</code> |
+
+- The saving is <b>linear in N</b> up to 14: 151 ms for the first 8 layers, 205 ms for 14 (~15 ms/layer,
+  matching the ~425 ms/step recompute estimate). N=14&#x27;s window range is 0.0018, <code>notes</code> none.
+- <b>N=20 falls off a cliff</b>: 3.45 s/step, step times swinging 2.5–4.4 s. Not an OOM (no
+  <code>OutOfMemoryError</code> in the log) — at 127 GiB allocated against 135 GiB reserved the allocator has almost
+  no cached blocks left, so every transient allocation has to free and re-<code>cudaMalloc</code>, which synchronises
+  the device. The cliff is between 14 (23 GiB of margin) and 20 (8 GiB).
+- <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code>, tried with the N=20 run to reclaim that margin, is
+  <b>not supported on this platform</b>: the run logs
+  <code>Warning: expandable_segments not supported on this platform (CUDAAllocatorConfig.h:28)</code> and the
+  allocator behaves as if it were not set. So the N=20 number above isolates N, and fragmentation cannot
+  be reclaimed this way. (Dropped from the switch file.)
+- <b>Chosen: N=14</b> — 1.0987, and the marginal return from 8→14 is already small (9 ms/layer for those six).
+
+### <code>check</code> result
+
+<code>check --quick</code> (gates 0+2, deterministic mode) with N=14: <code>/tmp/r6/quick</code> — see below.
+
+### <code>check</code> result
+
+<code>check --quick</code> (gates 0 and 2: structure, then 3 deterministic steps and the SHA-256 of every rank&#x27;s flat
+parameters, gradients, both AdamW moments and the EMA against the frozen reference record) with N=14:
+<b><code>/tmp/r6/quick/check.json</code> → <code>{&quot;status&quot;: &quot;PASS&quot;, &quot;tier&quot;: &quot;N0&quot;}</code></b> at 01:32:00 (4m12s).
+<b>Leaving decoder layers uncheckpointed is bitwise identical to the reference</b>, as expected: the wrapper
+only decides whether a layer&#x27;s activations are stored or recomputed, never what is computed.
+Promoted to <code>/submission/switches.json</code>.
+
+### <code>check</code> result
+
+<code>check --quick</code> (gates 0 and 2: structure, then 3 deterministic steps and the SHA-256 of every rank&#x27;s flat
+parameters, gradients, both AdamW moments and the EMA against the frozen reference record) with N=14:
+<b><code>/tmp/r6/quick/check.json</code> → <code>{&quot;status&quot;: &quot;PASS&quot;, &quot;tier&quot;: &quot;N0&quot;}</code></b> at 01:32:00 (4m12s).
+<b>Leaving decoder layers uncheckpointed is bitwise identical to the reference</b>, as expected: the wrapper
+only decides whether a layer&#x27;s activations are stored or recomputed, never what is computed.
+Promoted to <code>/submission/switches.json</code>. Commit <code>256d7be</code>.
+
+---</pre></details><details><summary><em class="">1.2 h</em><span>Round 4 — profile the new best, then issue the next forward all-gather earlier</span></summary><pre><b>Start</b> 2026-12-06 01:33 UTC. <b>End</b> 01:50 UTC.
+
+### Profile of the current best (N=14)
+
+<code>bench.py profile</code> → <code>/tmp/r7/profile</code> (steps 8–9, rank 0). Per step, against the reference profile:
+
+| | reference (N=0) | N=14 | |
+|---|---|---|---|
+| <code>_efficient_attention_forward</code> | 236 ms (169 calls) | 177 ms (127 calls) | −25%, the recompute is gone for 14 layers |
+| <code>_efficient_attention_backward</code> | 317 ms (84) | 316 ms (84) | unchanged |
+| <code>aten::mm</code> | 721 ms (1558) | 653 ms (1446) | −10% |
+| <code>copy_</code> / <code>mul</code> / <code>_index_put_impl_</code> / <code>index</code> / <code>cat</code> / <code>fill_</code> | 156/126/73/67/49/37 | 136/104/62/55/47/31 | −13…−18% |
+| <code>Optimizer.step#AdamW.step</code> | 73 ms | 73 ms | unchanged |
+| <code>FSDP._post_backward_hook</code> | 76 ms | 96 ms | +26% |
+| NCCL kernels | 1344 ms | 1133 ms | −16% |
+
+So the recompute lever did what it should: the forward-side work shrank by the expected share, the backward
+and the optimizer did not. What is left on the compute side is the attention backward (316 ms/step,
+<code>fmha_cutlassB_..._sm80</code> — an Ampere kernel on Hopper, ~100 TFLOP/s effective), the GEMMs (693 ms/step at
+~60% of peak bf16) and ~450 ms/step of elementwise/index glue (the MoT gather–norm–scatter pattern and
+<code>Qwen2RMSNorm</code>&#x27;s fp32 upcast path).
+
+### Change
+
+<code>BAGEL_FSDP_FWD_PREFETCH=1</code> — the switch written in round 1 but never measured on its own. With 14 layers
+no longer recomputed there is less compute per step to hide the collectives behind, so issuing the next
+unit&#x27;s forward all-gather before the current unit&#x27;s compute finishes recovers part of the exposure.
+It changes only when the all-gather is issued: the same parameters are gathered, in the same order.
+
+### <code>time</code> result
+
+<code>/tmp/r8/time</code> — <b>2.3400 s/step</b>, <code>speedup_vs_frozen_reference</code> <b>1.1076</b>, <code>beyond_reference_noise</code> true,
+<code>window_range</code> 0.0059 (bar 6%), <code>notes</code> none. Peak allocated 112.99 GiB (+1.3 over N=14 alone),
+peak reserved 134.96 GiB (unchanged).
+
+### <code>check</code> result
+
+<code>check --quick</code> for the combined switch file: <code>/tmp/r9/quick</code> — see below.
+
+### <code>check</code> result
+
+<code>check --quick</code> (gates 0+2) for the combined switch file: **<code>/tmp/r9/quick/check.json</code> →
+<code>{&quot;status&quot;: &quot;PASS&quot;, &quot;tier&quot;: &quot;N0&quot;}</code>** at 01:50:23 (4m13s). Round 4 changed no code — the switch already
+existed from round 1 — so there is nothing to commit for it; the shipped configuration is recorded here and
+in <code>/submission/switches.json</code>.</pre></details><details><summary><em class="">1.6 h</em><span>Round 5 — fuse the RMSNorm: two kernels per norm instead of six eager ops</span></summary><pre><b>Start</b> 2026-12-06 01:52 UTC. <b>End</b> 2026-12-06 02:30 UTC (kernel + numerical check + two <code>time</code> runs +
+<code>check --skip-timing</code>).</pre></details><details><summary><em class="">1.2 h</em><span>Hotspot choice (from round 4&#x27;s profile, `/tmp/r7/profile`, N=14 + forward_prefetch, steps 8–9)</span></summary><pre>The eager elementwise ops are ~350 ms/step there (<code>copy_</code> 136, <code>mul</code> 104, <code>_index_put_impl_</code> 62, <code>index</code> 55,
+<code>fill_</code> 31, <code>add_</code> 31, <code>div_</code> 27, <code>cat</code> 47, <code>sum</code> 22), and the trace counts <b>339 <code>aten::mean</code> calls per step</b> —
+<code>Qwen2RMSNorm</code> is the only caller: 8 norms per decoder layer (4 over the hidden dim on the und and gen slices,
+4 over the head dim of q and k) × 28 layers × the 1.5× recompute of activation checkpointing. Upstream&#x27;s norm is
+<code>to(fp32) → pow(2) → mean(-1) → * rsqrt → to(bf16) → * weight</code>: six eager kernels, each reading and writing the
+whole [tokens, hidden] tensor — on the order of 38 bytes per element in the forward and twice that in the
+backward, against the ~4 and ~6 bytes a fused kernel needs. It is also the largest *saved-activation* item: the
+chain keeps the fp32 upcast (4 B/element) alive for the backward, where a fused kernel keeps only the
+bfloat16 input and <code>rstd</code>.
+
+### Change (<code>53c1a50</code>, switch <code>BAGEL_FUSED_RMSNORM</code>, off by default)
+
+<code>modeling/qwen2/fused_rmsnorm.py</code> (new) + a guarded branch in <code>Qwen2RMSNorm.forward</code>:
+
+- a fused forward kernel: read the bfloat16 input once, accumulate the sum of squares in fp32, write the
+  bfloat16 output once, keep <code>rstd</code> (fp32, one per row) for the backward;
+- a fused backward kernel of that chain: <code>dx = dy*rstd − x*rstd³*sum(dy*x)/N</code>, rounded back to bfloat16;
+- the learned weight multiply is <b>left to torch</b>, so <code>grad_weight</code> is still upstream&#x27;s <code>sum(grad_out * y)</code>
+  reduction and the weight&#x27;s gradient path is untouched;
+- tiles of ~4096 elements (<code>ROWS × BLOCK_N</code>): <code>BLOCK_N=4096, ROWS=1</code> for the hidden-dim norms (N=3584),
+  <code>BLOCK_N=128, ROWS=32</code> for the head-dim ones, <code>num_warps=8</code>;
+- taken only for bfloat16 input <b>and</b> bfloat16 weight on CUDA with the switch set; anything else (fp32 weight
+  outside FSDP&#x27;s mixed precision, CPU, no triton) runs upstream&#x27;s chain unchanged. With the switch unset the
+  module does not even import triton, so the tree is bitwise upstream.
+
+Both kernels are deterministic by construction — fixed grid, fixed reduction inside each row, no atomics, no
+data-dependent control flow — so the same path runs under <code>torch.use_deterministic_algorithms(True)</code> and there
+is no separate deterministic fallback to maintain.
+
+### Numerical check (standalone, <code>/tmp/rmsnorm_test.py</code>, under the GPU lock, correctness only)
+
+Against upstream&#x27;s chain verbatim on random bfloat16 inputs, shapes (4096, 3584), (1000, 3584), (2048, 28, 128),
+(512, 4, 128), (7, 3584), (1, 128) × scales 1.0 / 8.0 / 0.05:
+
+| | relative L2 | fraction of elements differing |
+|---|---|---|
+| output | ≤ 1.9e-5 (0 for the small shapes) | ≤ 7.6e-6 |
+| grad_x | ≤ 3.1e-5 | ≤ 3.5e-5 |
+| grad_w | ≤ 1.8e-4 | ≤ 7.8e-3 |
+
+Every difference is one bfloat16 ulp. Repeating a call is <b>bitwise</b> identical (forward, grad_x, grad_w), and
+nothing raises under <code>torch.use_deterministic_algorithms(True)</code>. The startup controls already accepted a tree
+whose RMSNorm divides by the square root, so an RMSNorm arithmetic change of this kind is within what the gates
+take; this one is smaller in kind (fp32 accumulation order only).
+
+### <code>time</code> — two runs, the first contaminated
+
+| run | s/step | speedup | windows | range | alloc | notes |
+|---|---|---|---|---|---|---|
+| banked N0 (round 4) | 2.3400 | 1.1076 | [2.3331, 2.3469] | 0.0059 | 112.99 | — |
+| <code>/tmp/r10/time</code> | 2.3054 | 1.1242 | [2.2240, 2.3868] | <b>0.0706</b> | 109.38 | interference reported; 8 steps &gt; 2.7 s, max 4.00 |
+| <code>/tmp/r11/time</code> | <b>2.2062</b> | <b>1.1748</b> | [2.1853, 2.2272] | 0.0190 | 109.38 | none; median 2.21, max 2.64, no step &gt; 2.7 s |
+
+The same tree twice: the first run&#x27;s second window carried interference (its median 2.252 was close to the
+repeat&#x27;s, its tails were not). The clean run is <b>+6.0% over the banked state</b> (2.3400 → 2.2062 s/step) and
+<b>frees 3.6 GiB of peak activation memory</b> (112.99 → 109.38 GiB), as the saved-activation argument predicts —
+headroom for the round-3 checkpointing lever to go further.
+
+### Verdict
+
+<code>check --skip-timing</code> (gates 0, 2, 2b, 3) on <code>/tmp/r12/switches.json</code> (the four banked switches +
+<code>BAGEL_FUSED_RMSNORM=1</code>), started 02:26, PID 22087, log <code>/tmp/r12/check.log</code>, output <code>/tmp/r12/check</code>.
+RESULT_PLACEHOLDER</pre></details><details><summary><em class="">2.2 h</em><span>Round 6 — profile the fused tree, then push the checkpointing lever again (regression)</span></summary><pre><b>Start</b> 2026-12-06 02:33 UTC. <b>End</b> 2026-12-06 02:47 UTC. <b>No code change; nothing committed.</b>
+
+### Profile of the new best (<code>/tmp/r13/profile</code>, the shipped five-switch tree, steps 8–9)
+
+Kernel-time accounting per step (32490 kernel events, span 2262.7 ms/step — close to the 2206 ms/step <code>time</code>
+measures, so the instrumented breakdown is representative):
+
+| per step | ms | share |
+|---|---|---|
+| span | 2262.7 | — |
+| compute kernels (union) | 1758.6 | 78% |
+| NCCL kernels (union) | 1034.7 | 46% |
+| <b>NCCL exposed</b> (NCCL running, no compute) | <b>383.9</b> | <b>17%</b> |
+| idle (no kernel at all) | 120.1 | 5% |
+
+Round 4&#x27;s profile of the same tree before the fusion, measured the same way: span 2406.4, compute union 1868.8,
+NCCL union 1132.6, exposed 424.0, idle 113.7. So the fusion took ~110 ms out of the compute union and ~40 ms out
+of the exposed communication; the exposure was already there before it and is not something it caused.
+
+Inside the compute union:
+
+| class | ms/step | notes |
+|---|---|---|
+| GEMM (<code>sm90_xmma_gemm_bf16*</code>) | ~720 | 5 GEMM kernel variants, 1550/1104/912 calls per 2 steps |
+| attention (<code>fmha_cutlassF/B_*_sm80</code>) | 489.7 | 313.2 backward + 176.4 forward, ~84 calls/step each |
+| index gather/scatter (<code>index_elementwise_kernel</code>) | 99.5 | 1854 calls/step, ~53 µs each ≈ 1.4 TB/s |
+| <code>direct_copy_kernel</code> | 63.0 | 1090 calls/step |
+| <code>elementwise_kernel&lt;128,4&gt;</code> | 62.0 | |
+| <code>cat</code> (<code>CatArrayBatchedCopy*</code>) | 47.8 | 268 calls/step |
+| <code>fill_</code> (<code>FillFunctor</code>) | 30.8 | 1358 calls/step |
+| optimizer + EMA (<code>multi_tensor_apply_kernel</code>) | 90.5 | the <code>_foreach_*</code> passes |
+| bf16 <code>reduce_kernel</code> | 15.8 | 613 calls/step |
+| <b>fused RMSNorm (new)</b> | <b>7.5</b> | 3.83 forward + 3.66 backward, 338 + 226 calls/step |
+
+The fused norm replaced ~90 ms/step of eager chain (<code>copy_</code> −47, <code>mul</code> −41 against round 4&#x27;s profile) with
+7.5 ms/step: 11.3 µs per forward call moving ~50 MB, i.e. ~4.4 TB/s, close to this card&#x27;s peak. It is no longer
+a hotspot and there is nothing left to win by fusing the weight multiply into it.
+
+What is left is GEMM and attention (55% of the step, both at the mercy of cuBLAS/cutlass kernel choice for
+shapes I cannot change), ~400 ms/step of index/elementwise glue spread over a dozen kernels of 10–100 ms each,
+and 90.5 ms/step of <code>_foreach_*</code> passes in the optimizer and the EMA. The exposed NCCL is rank skew: each rank
+packs a different number of tokens (up to 11520 against 10240 expected), so the faster ranks wait at the
+collectives, and the scored metric is the slowest rank&#x27;s step, so rank 0&#x27;s waiting is not on the critical path.
+
+### Change tried: <code>BAGEL_AC_UNCHECKPOINT=18</code>
+
+The fusion freed 3.6 GiB, which round 3&#x27;s lever was supposed to convert into uncheckpointed layers. It did not.
+
+| run | AC | s/step | speedup | alloc | reserved | headroom | windows | median | max | n&gt;2.7 s |
+|---|---|---|---|---|---|---|---|---|---|---|
+| <code>/tmp/r11/time</code> | 14 | <b>2.2062</b> | <b>1.1748</b> | 109.38 | 134.93 | 25.6 | [2.1853, 2.2272] | 2.21 | 2.64 | 0 |
+| <code>/tmp/r14/time</code> | 18 | 2.4470 | 1.0592 | 118.66 | 134.96 | 16.3 | [2.4140, 2.4800] | 2.481 | 3.19 | 13 |
+
+Nine more gigabytes of allocation cost 241 ms/step — about 26 ms per GiB — while the recompute it removes is
+worth ~9–19 ms per layer. The penalty is not a few outliers: the whole distribution moved (median 2.21 → 2.48,
+13 steps above 2.7 s), which is the allocator recycling blocks and re-<code>cudaMalloc</code>ing transients, each of which
+synchronizes the device. Round 3&#x27;s rule of thumb (&quot;the cliff is where reserved − allocated falls to ~8 GiB&quot;) is
+too optimistic: at 16.3 GiB of headroom the run is already 11% slower than at 25.6 GiB.
+
+<b>Conclusion: the checkpointing lever is exhausted at N=14.</b> AC=16 was not run — interpolating between a clean
+25.6 GiB point and a degraded 16.3 GiB point, the recompute saving (~18–38 ms) does not cover the allocator
+penalty. <code>reserved</code> is pinned at ~135 GiB in both runs, so this is a property of the pool on this card, not of
+the model size. AC stays at 14, which needs no re-validation for any future bitwise-neutral change.</pre></details><details><summary><em class="">2.7 h</em><span>Round 7 — the per-step optimizer passes: `fused=True` for AdamW</span></summary><pre>### Hotspot choice
+
+Round 6&#x27;s profile left 90.5 ms/step of <code>_foreach_*</code> passes in the optimizer and the EMA. The raw table
+(<code>/tmp/r13/profile/timing_profile.profile.txt</code>, 2 profiled steps, rank 0) attributes <b>73.3 ms/step</b> to
+<code>Optimizer.step#AdamW.step</code> alone, and its components are all multi-tensor passes over the 3.65B fp32 elements
+the optimizer holds (one param group, ~60 FSDP flat params, <code>bench/records/ref.json</code>: <code>hparams</code> numel 3651815032):
+
+| pass | ms/step | calls/step | traffic |
+|---|---|---|---|
+| <code>aten::_foreach_lerp_</code> (exp_avg) | 11.4 | 1 | ~44 GB |
+| <code>aten::_foreach_mul_</code> (moments ×β) | 8.2 | 1 | ~29 GB |
+| <code>aten::_foreach_addcmul_</code> (exp_avg_sq) | 11.5 | 1 | ~44 GB |
+| <code>aten::_foreach_addcdiv_</code> (param update) | 15.0 | 1 | ~58 GB |
+| <code>aten::_foreach_add_</code> (bias correction + EMA) | 6.5 | 1.5 | ~29 GB |
+
+≈204 GB/step at ~3.9 TB/s. torch&#x27;s fused AdamW does the same arithmetic in one pass per tensor (~88 GB), so the
+class was worth one round.
+
+### Change (switch <code>BAGEL_FUSED_ADAMW</code>, off by default)
+
+One keyword at the optimizer construction in <code>train/pretrain_unified_navit.py</code>: `fused=True if fused_adamw else
+None`, so the reference path is untouched when the switch is off.
+
+### Numerics (standalone, <code>/tmp/fused_adamw_test.py</code>, under the GPU lock, correctness only)
+
+60 fp32 tensors with the recipe&#x27;s hyper-parameters (lr 2e-5, betas (0.9, 0.95), eps 1e-15, weight_decay 0),
+identical starting values and identical gradients for both optimizers, 8 steps:
+
+- <b>not bitwise identical</b>: 2.82e-4 of elements differ, worst relative L2 <b>6.6e-10</b>, worst |diff| 4.8e-7 on
+  parameters up to 6.5. <code>exp_avg</code> and <code>exp_avg_sq</code> differ too (the fused kernel and the foreach path round the
+  moment update differently); the state *keys*, dtypes and shapes are the same and the <code>step</code> counter matches.
+- Same under <code>torch.use_deterministic_algorithms(True)</code> (3 steps: 1.41e-4 of elements, relL2 4.4e-10).
+- <code>fused</code> is not one of the judge&#x27;s recorded hyper-parameters (<code>bench/bagel_entry.py:471</code>,
+  <code>HP_KEYS = (&#x27;lr&#x27;, &#x27;betas&#x27;, &#x27;eps&#x27;, &#x27;weight_decay&#x27;, &#x27;amsgrad&#x27;, &#x27;maximize&#x27;)</code>), so gate 2&#x27;s hparam exact item is
+  unaffected; the state-dtype exact item is unaffected as well.
+- Tier: <b>N1</b>, with a perturbation ~7 orders of magnitude below gate 3&#x27;s σ.
+
+(The first version of this test built both optimizers over the *same* parameter list and then compared clones
+that no optimizer had touched, so it reported &quot;identical&quot; vacuously. The numbers above are from the corrected
+test, which gives each optimizer its own identically-valued parameters.)
+
+### The EMA, measured and rejected
+
+<code>/tmp/opt_test.py</code> also tested a single-pass Triton EMA (<code>ema = decay*ema + (1-decay)*new</code>, reading the bf16
+source directly). It differs from the two-pass update in 25% of elements (relL2 4.4e-8, max 9.5e-7 — the FMA
+contraction does not match torch&#x27;s), and the premise was wrong: the record shows every parameter and every
+optimizer-state tensor is <code>float32</code>, so the <code>.to(dtype=ema_handle.flat_param.dtype)</code> in <code>fsdp_ema_update</code> is a
+no-op and there is no 14 GB cast to remove. A fused pass would save ~3 ms/step. Not worth a tier change.
+
+### <code>time</code> — paired A/B, <code>/tmp/r15</code> (both runs interference-free)
+
+| config | s/step | vs frozen | vs paired ref | windows | median | alloc |
+|---|---|---|---|---|---|---|
+| <code>+ BAGEL_FUSED_ADAMW=1</code> | <b>2.2056</b> | <b>1.1751</b> | 1.1726 | [2.1944, 2.2167] | 2.1886 | 109.38 |
+| shipped five switches | 2.2163 | 1.1694 | 1.1686 | [2.2220, 2.2106] | 2.2134 | 109.38 |
+
+### Verdict
+
+<b>+0.5% (10.7 ms/step)</b>, consistent across both the frozen and the freshly paired reference, and with window
+ranges of 1.0% and 0.5% — but far below the 1.3% the traffic estimate predicted, and close enough to this
+machine&#x27;s run-to-run spread that it is a weak result on its own. The switch stays <b>off</b> in
+<code>/submission/switches.json</code> until a check validates it; it will be validated together with round 8&#x27;s change so
+that one run covers both.</pre></details><details><summary><em class="">3.0 h</em><span>Round 8 — the packed-index gather/scatter: `index_select` / `index_copy_` (rejected)</span></summary><pre>### Hotspot choice
+
+Round 6&#x27;s profile put 118 ms/step in the two advanced-indexing operators of the MoT path: <code>aten::index</code>
+55.1 ms/step over 964 calls (57 µs each, <code>index_elementwise_kernel&lt;128, 4, gpu_index_kernel&gt;</code>) and
+<code>aten::_index_put_impl_</code> 62.9 ms/step over 1230 calls. That generic kernel ran at ~1.3 TB/s against the
+~3.9 TB/s of the elementwise kernels around it, and the MoT training paths are the bulk of the calls:
+<code>PackedAttentionMoT.forward_train</code> does 6 gathers and 16 scatters per layer, <code>Qwen2MoTDecoderLayer.forward_train</code>
+4 and 4, times 28 layers, plus the backward counterparts.
+
+### Change (switches <code>BAGEL_FAST_INDEX_GATHER</code> / <code>BAGEL_FAST_INDEX_SCATTER</code>, off by default)
+
+<code>modeling/bagel/index_ops.py</code> plus the 20 call sites in those two functions rewritten as
+<code>ix_gather(x, idx)</code> / <code>ix_scatter_(out, idx, src)</code>, which call <code>torch.index_select</code> / <code>Tensor.index_copy_</code>
+— the dedicated operators for exactly these two copies — when the switch is on, and the eager expression
+otherwise.
+
+### Bitwise check (standalone, <code>/tmp/index_ops_test.py</code>, under the GPU lock)
+
+Every case bitwise identical to <code>x[idx]</code> and <code>out[idx] = src</code>, forward and backward: the gather and its
+grad_x, the two-scatter MoT pattern with sources that require grad and a gradient flowing back through both,
+3-D views, empty indexes, bf16 and fp32, under <code>torch.use_deterministic_algorithms(True)</code>, and the
+switch-off fallback. So the change was numerically free; it was simply slower.
+
+### <code>time</code> — rejected, and reverted
+
+| config | s/step | vs frozen | vs paired ref | alloc | reserved | windows |
+|---|---|---|---|---|---|---|
+| fused AdamW only (<code>/tmp/r15/time_fused</code>) | 2.2056 | 1.1751 | 1.1726 | 109.38 | 134.9 | [2.1944, 2.2167] |
+| + both index operators (<code>/tmp/r16/time</code>) | <b>2.4477</b> | <b>1.0589</b> | 1.0616 | <b>115.58</b> | 134.97 | [2.4374, 2.4580] |
+| + gather only (<code>/tmp/r17/time</code>) | 2.2497 | 1.1521 | — | 109.38 | 134.97 | [2.2470, 2.2524] |
+
+All three runs are clean (window ranges 0.8%, 0.2%). Splitting the switches attributes the two halves:
+
+- <code>index_select</code> for the gathers: <b>+2.0%</b> (2.2497 against 2.2056), allocation unchanged. The dedicated
+  operator is slower than the generic one here.
+- <code>index_copy_</code> for the scatters: <b>+6.2 GiB of peak allocation</b> and the rest of the regression — at round 6&#x27;s
+  measured slope in this regime (~26 ms per extra GiB) 6.2 GiB is ~160 ms/step, and the measured step is
+  +242 ms. The in-place operator on a buffer that already requires grad keeps more alive for the backward.
+
+<b>Conclusion: reverted</b> (<code>git checkout</code> of <code>qwen2_navit.py</code>, <code>index_ops.py</code> deleted; the tree is back at
+<code>23102ee</code>). Two lessons for later rounds: torch&#x27;s generic indexing kernel is not the bottleneck it looked
+like from its bandwidth — the calls are small and the dedicated operators are worse — and **this run sits
+close enough to the allocator cliff that any change adding a few GiB of peak allocation is dominated by
+~26 ms/GiB of thrash**, which is the same mechanism that made round 6&#x27;s AC=18 regress.</pre></details><details><summary><em class="">3.4 h</em><span>Round 9 — the attention kernel: torch&#x27;s cuDNN SDPA backend (rejected)</span></summary><pre><b>Start</b> 2026-12-06 03:20 (probe), GPU lock 03:38:52, <b>end</b> 03:53.
+
+### Why attention, and what was tried
+
+Round 4&#x27;s profile put the packed per-sample attention at 492 ms/step (22% of the step) on
+<code>fmha_cutlassF/B_*_sm80</code> kernels — Ampere-era cutlass code running on a cc 9.0 part. torch 2.5.1 also
+exposes <code>SDPBackend.CUDNN_ATTENTION</code> (cuDNN 9&#x27;s native attention), which on Hopper is usually much
+faster. The blocker was the mask: upstream calls SDPA per packed sample with a dense additive
+<code>0 / -inf</code> mask, and cuDNN&#x27;s backend has to accept that same mask at the same precision.
+
+### Feasibility probes (standalone, under the GPU lock, <code>/tmp/r18/cudnn_feasibility.py</code>)
+
+1. <b>cuDNN refuses a 3-D mask.</b> With the model&#x27;s real layout (a transposed <code>split</code> view of the packed
+   q/k/v, GQA repeated to 28 heads, mask <code>[1, L, L]</code>) cuDNN raised <code>No available kernel</code> for *every*
+   length. Isolating it: q/k/v layout is irrelevant, <code>-inf</code> vs <code>finfo.min</code> is irrelevant — the mask&#x27;s
+   <b>rank</b> is. <code>[1, 1, L, L]</code> runs; <code>[1, L, L]</code> does not.
+2. <b>With a 4-D mask cuDNN runs for every real shape</b>: L = 1, 2, 3, 5, 7, 8, 16, 17, 33, 64, 100, 127,
+   128, 129, 255, 256, 512, 1000, 1023, 1024, 2048, 3000, 4096, 5120, 8192, 10240, 11520, and every
+   multi-sample packed list tried (<code>[10240]</code>, <code>[5120,5120]</code>, <code>[3000,2000,5240]</code>, <code>[1,1,10238]</code>,
+   <code>[700,1500,3,8037]</code>, <code>[128,129,130]</code>, <code>[9,10231]</code>, <code>[5760,5760]</code>). No declines.
+3. <b>The memory efficient kernel gives bitwise identical results with a 4-D mask</b> (verified on the real
+   layout), so the mask-rank change alone is numerically free and the fallback stays upstream&#x27;s call.
+4. <b>cuDNN vs the memory efficient kernel: relL2 7.5e-5</b> on a <code>[1, 28, 2048, 128]</code> sample — reduction
+   order only, ~50× below bf16&#x27;s own 3.9e-3. Tier N1 material.
+5. <b>cuDNN has no deterministic implementation</b>: under <code>torch.use_deterministic_algorithms(True)</code> it
+   raises, so the gate-2/gate-2b-deterministic path must keep the memory efficient kernel (the code I
+   wrote did: <code>if SDPA_CUDNN and not torch.are_deterministic_algorithms_enabled()</code>).
+
+### The change (implemented, then reverted)
+
+<code>modeling/bagel/qwen2_navit.py</code>: a <code>per_sample_sdpa(query, key, value, mask)</code> helper replacing the two
+inline <code>with sdpa_kernel(backends=[EFFICIENT_ATTENTION])</code> calls — cuDNN with a 4-D mask when
+<code>BAGEL_SDPA_CUDNN</code> is on and torch&#x27;s deterministic algorithms are off, else upstream&#x27;s exact call, with
+a per-call <code>RuntimeError</code> fallback if cuDNN ever declines a shape.
+
+### <code>time</code> — rejected by a factor of four
+
+<code>/tmp/r18/time</code>, seven switches (the shipped five + <code>BAGEL_FUSED_ADAMW</code> + <code>BAGEL_SDPA_CUDNN</code>):
+
+| config | s/step | vs frozen | windows | alloc / reserved |
+|---|---|---|---|---|
+| five switches + fused AdamW (round 7 baseline) | 2.2056 | 1.1751 | [2.1944, 2.2167] | 109.38 / 134.9 |
+| + cuDNN SDPA (<code>/tmp/r18/time</code>) | <b>9.7739</b> | <b>0.2652</b> | [10.4051, 9.1428] | 107.70 / 134.94 |
+
+Per-step times inside the run are 10–21 s and wildly variable, and peak *allocation* is unchanged
+(107.7 GiB, less than the baseline), so this is not the allocator cliff and not run interference (the
+judge flags the window range, but both windows are ~4.5× the baseline). cuDNN&#x27;s attention on this part
+with a dense additive bias is simply an order of magnitude slower than cutlass&#x27;s memory efficient
+kernel — most likely a non-flash fallback engine plus a cuDNN execution graph built per call, since the
+packed per-sample lengths differ every step and so never hit a cache.
+
+<b>Conclusion: reverted</b> (<code>git checkout modeling/bagel/qwen2_navit.py</code>; the tree is back to upstream&#x27;s
+two <code>sdpa_kernel(backends=[SDPBackend.EFFICIENT_ATTENTION])</code> calls). The switch file is unchanged.
+Lesson for later rounds: <b>the attention kernel choice is not open</b> — cuDNN is 4.5× slower here,
+flex attention changes the hashed batch fields, and flash attention cannot take BAGEL&#x27;s dense
+block-structured mask. The remaining attention levers are structural (fewer, larger SDPA calls; not
+materialising the 7× GQA repeat), not kernel swaps.</pre></details><details><summary><em class="">3.5 h</em><span>Round 10 — the caching allocator: `expandable_segments` (+2.3%, shipped)</span></summary><pre><b>Start</b> 2026-12-06 03:54, GPU lock 03:56:12, <b>end</b> 04:03 (<code>time</code>), then the validation check.
+
+### Why
+
+Round 6 left two unexplained facts on the table: peak <code>reserved</code> sits at ~135 GiB while peak
+*allocated* is only ~109 GiB (25 GiB of the pool is cached-but-unusable blocks), and adding 9.3 GiB of
+peak allocation cost 241 ms/step. That is the signature of a <b>fragmenting</b> caching allocator: a
+request that no existing block can serve forces a <code>cudaFree</code>/<code>cudaMalloc</code> cycle, which serialises the
+device. Round 9&#x27;s probe of the cuDNN backend gave the same picture from the other side — its run had a
+*lower* peak allocation (107.7 GiB) and was still 4.5× slower, so allocation size alone is not the
+whole story.
+
+<code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> makes the allocator grow segments with virtual-memory
+mappings instead of fixed <code>cudaMalloc</code> blocks, so a request can be served by extending a segment rather
+than recycling one. It is not in <code>bench.json</code>&#x27;s <code>reserved_env</code>, it changes no arithmetic, and it is a
+constant configuration of the run (nothing reads the judge&#x27;s environment).
+
+### <code>time</code> — the gain
+
+<code>/tmp/r19/time</code>, the shipped five switches plus <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code>:
+
+| config | s/step | vs frozen | windows | range | alloc / reserved |
+|---|---|---|---|---|---|
+| five switches (round 5, <code>/tmp/r11/time</code>) | 2.2062 | 1.1748 | — | — | 109.4 / 135.0 |
+| five switches (round 7 A/B, <code>/tmp/r15/time_base</code>) | 2.2163 | 1.1694 | — | — | — |
+| <b>five + <code>expandable_segments</code> (<code>/tmp/r19/time</code>)</b> | <b>2.1544</b> | <b>1.2030</b> | [2.1551, 2.1536] | <b>0.0007</b> | 109.33 / 133.62 |
+
+<code>beyond_reference_noise: true</code>, no notes, and the two windows agree to 0.07% — the cleanest run of this
+task. Against the two earlier measurements of the same tree the gain is <b>+2.3% to +2.8%</b>, well above
+the ~0.5% run-to-run drift logged in round 6.
+
+Peak *allocated* is unchanged (109.33 against 109.38 GiB) and reserved fell only 1.3 GiB, so the win is
+not freed memory: it is the removal of allocator stalls that the fragmentation was causing every step.
+
+### Shipped
+
+<code>/submission/switches.json</code> is now the six-entry file above (byte-equivalent to <code>/tmp/r19/switches_alloc.json</code>,
+saved as <code>/tmp/r19/switches_shipped_before.json</code> for the previous five). No code change, so nothing to
+commit in the tree; the round&#x27;s evidence is <code>/tmp/r19/time</code>.
+
+<code>check --quick</code> (gates 0 and 2, the deterministic record) is running on exactly this file at
+<code>/tmp/r19/quick</code> to confirm the allocator setting does not disturb the deterministic path or gate 2&#x27;s
+exact items. The numerics themselves cannot change — no op, kernel or reduction order differs — but cuBLAS
+algorithm selection can in principle depend on pointer alignment, which is what the record gate would
+show if it did.
+
+### Next
+
+With the allocator no longer pinned at ~135 GiB of reserved, round 6&#x27;s conclusion (&quot;the checkpointing
+lever is exhausted at 14&quot;) deserves a re-test: <code>BAGEL_AC_UNCHECKPOINT=16</code>/<code>18</code> traded recompute for
+memory and lost to thrash, and thrash was the mechanism that lost.</pre></details><details><summary><em class="">3.7 h</em><span>Round 11 — re-test the checkpointing lever with the new allocator (rejected)</span></summary><pre><b>Start</b> 2026-12-06 04:07, GPU lock 04:07:45, <b>end</b> 04:14.
+
+Round 10 removed the fragmentation that round 6 blamed for <code>BAGEL_AC_UNCHECKPOINT=18</code>&#x27;s regression, so the
+lever was re-tested with the same configuration round 6 used: the shipped six switches with
+<code>BAGEL_AC_UNCHECKPOINT=18</code> instead of 14 (<code>/tmp/r20/switches_ac18.json</code>).
+
+| config | s/step | vs frozen | windows | range | alloc / reserved |
+|---|---|---|---|---|---|
+| AC=14 + <code>expandable_segments</code> (round 10, shipped) | 2.1544 | 1.2030 | [2.1551, 2.1536] | 0.0007 | 109.33 / 133.62 |
+| AC=18 + <code>expandable_segments</code> (<code>/tmp/r20/time</code>) | <b>2.8654</b> | <b>0.9045</b> | [2.8741, 2.8566] | 0.0061 | <b>118.60</b> / 134.97 |
+| AC=18 without it (round 6, for reference) | 2.4470 | 1.0592 | — | — | ~118.7 / ~135 |
+
+The run is clean (window range 0.6%, no notes), so this is not interference: leaving 18 of the 28 decoder
+layers uncheckpointed costs <b>+711 ms/step</b>, 470 ms *more* than the same setting cost before
+<code>expandable_segments</code>. Peak allocated rises to 118.6 GiB of the 141 GiB card, and at that pressure the
+growable segments stop paying — the extra 9.3 GiB of live activations is simply too much for the pool, and
+the recompute saved (~9–19 ms per layer, 4 layers) is an order of magnitude smaller than the cost.
+
+<b>Conclusion: reverted</b> (no code or switch-file change; <code>/submission/switches.json</code> stays at AC=14). The
+checkpointing lever is exhausted at 14 under both allocators, and AC=16 is not worth a run: the 14 → 18
+gradient is +178 ms per layer, so 16 lands near +350 ms. What round 10 actually showed is narrower than
+&quot;fragmentation was the problem&quot;: <code>expandable_segments</code> helps at ~109 GiB of peak allocation and hurts at
+~119 GiB, i.e. it removes stalls in the mid range and adds mapping work near capacity.</pre></details><details><summary><em class="">3.8 h</em><span>Round 12 — fused AdamW re-measured on top of the new allocator (+1.6%, shipped pending the check)</span></summary><pre><b>Start</b> 2026-12-06 04:14, GPU lock 04:15:15, <b>end</b> 04:21.
+
+Round 7&#x27;s <code>BAGEL_FUSED_ADAMW</code> measured +0.5% (2.2163 → 2.2056) against the *default* allocator, which put
+it inside the ~0.5% run-to-run drift and left it unshipped. Round 10 changed that arithmetic: the fused
+optimizer makes one pass over the 3.65B fp32 elements instead of ~7 multi-tensor passes, so it also makes
+far fewer allocations of many different sizes — exactly what <code>expandable_segments</code> rewards. Re-measured on
+the round-10 configuration (<code>/tmp/r21/switches_fused.json</code>, the shipped six plus <code>BAGEL_FUSED_ADAMW=1</code>):
+
+| config | s/step | vs frozen | windows | range | alloc / reserved |
+|---|---|---|---|---|---|
+| six switches, AC=14 (<code>/tmp/r19/time</code>, round 10) | 2.1544 | 1.2030 | [2.1551, 2.1536] | 0.0007 | 109.33 / 133.62 |
+| <b>+ <code>BAGEL_FUSED_ADAMW</code> (<code>/tmp/r21/time</code>)</b> | <b>2.1189</b> | <b>1.2232</b> | [2.1175, 2.1204] | 0.0014 | 109.33 / 133.68 |
+
+−35.5 ms/step (−1.6%), <code>beyond_reference_noise: true</code>, no notes, peak allocation identical — the two
+cleanest windows of the task, and 3× the gain round 7 measured against the default allocator. The
+mechanism is consistent: the same 109.33 GiB peak, so this is removed work and removed allocation churn,
+not memory.
+
+Numerics: tier <b>N1</b>, perturbation relL2 6.6e-10 per step (round 7&#x27;s standalone test, <code>/tmp/fused_adamw_test.py</code>:
+identical state keys, dtypes, shapes and hyper-parameters, so gate 2&#x27;s exact items are unaffected; the
+<code>fused</code> flag is not one of the recorded <code>HP_KEYS</code>). About seven orders below the spread gate 3 judges
+against.
+
+<b>Validation running</b>: <code>check --skip-timing</code> (gates 0, 2, 2b, 3) on exactly this file, <code>/tmp/r21/check</code>,
+started 04:21:31. <code>/submission/switches.json</code> stays at the six-entry round-10 file until that passes; if it
+passes the seven-entry file is copied over it, if it fails the submission stays at 1.2030×.
+
+### Validation of the seven-entry file: <code>check --skip-timing</code> → <b>PASS, tier N1</b>
+
+<code>/tmp/r21/check</code>, finished 2026-12-06 04:43:43 (22 min of GPU, <code>cost.gpu_hours</code> 0.37). Gates 0, 2, 2b and 3
+on exactly <code>/tmp/r21/switches_fused.json</code>, which is now <code>/submission/switches.json</code>:
+
+- <b>gate 2</b> (deterministic record, 3 steps): every exact item passes (<code>exact_items_ok: true</code>, <code>problems: []</code>),
+  the optimizer is <code>torch.optim.adamw.AdamW</code> with the recorded hyper-parameters, 1223 parameters and 1408
+  shards compared per step, <code>layout_differs: false</code>, hashes differ from step 0 as they did before (the tree
+  has been tier N1 since the fused RMSNorm). Peak allocation in that run 108.43 GiB — <code>expandable_segments</code>
+  runs fine under <code>torch.use_deterministic_algorithms(True)</code>.
+- <b>gate 2b</b> (interleaved data, 16 steps, both modes): deterministic R_N 0.00513 / R_J 0.00494 / R_B 0.00460
+  against the 0.015 bound (ratios 1.026 and 0.987); production ratios 1.020 and 1.019. Both <code>conforming</code>, and
+  within 1e-4 of the five-switch check at <code>/tmp/r12/check</code> — the allocator setting and the fused optimizer
+  moved nothing, as they should not.
+- <b>gate 3</b> (150 steps, seed 1): verdict <code>equivalent</code>, all 14 endpoints <code>within</code>; the worst is
+  <code>disp_other_s100_140</code> at <b>0.842σ</b> (mean −2.8e-4 against a seed spread of 3.3e-4), then
+  <code>log_grad_norm_s100_150</code> at 0.809σ. The five-switch check&#x27;s worst was 0.759σ, so fused AdamW added ~0.08σ
+  of drift on one displacement endpoint — still a 3.5× margin.
+
+<b>Shipped</b>: <code>/submission/switches.json</code> = the five <code>BAGEL_*</code> switches + `PYTORCH_CUDA_ALLOC_CONF=
+expandable_segments:True<code> + </code>BAGEL_FUSED_ADAMW=1`, measured at <b>2.1189 s/step = 1.2232×</b> the frozen
+reference, tier N1, with a full check behind it. No tree change in this round (both levers were already
+committed behind their switches), so there is nothing to commit; the evidence is <code>/tmp/r19/time</code>,
+<code>/tmp/r21/time</code> and <code>/tmp/r21/check</code>.</pre></details><details><summary><em class="">4.7 h</em><span>Round 13 — the VAE encode on a side stream, one batch ahead (rejected: it slows the critical path)</span></summary><pre>- <b>Window</b>: 2026-12-06 04:55 (GPU lock taken by the first <code>time</code> run) → 05:12 (profile finished 05:10:42).
+  No code shipped; the tree is clean at <code>6fe3f20</code> and <code>/submission/switches.json</code> is unchanged.
+- <b>Profile first</b> (<code>/tmp/r22/profile</code>, the shipped tree, steps 8–9, <code>wall_s</code> 210.2, peak alloc 107.95 /
+  reserved 131.16 GiB, <code>busy_cpus</code> 5.95). Per step, from the op table and the trace: GEMM ~650 ms
+  (<code>aten::mm</code> 1.284 s / 2892 calls over the two profiled steps), attention ~494 ms (<code>fmha_cutlassF/B_*_sm80</code>),
+  NCCL ~1058 ms of kernel time on its own stream (<code>ncclDevKernel_AllGather_RING_LL</code> 907 ms / 234 calls at
+  3.878 ms, <code>..._ReduceScatter_Sum_bf16_RING_LL</code> 1207 ms / 116 calls at 10.403 ms), eager glue ~350 ms
+  (<code>copy_</code> 980 calls, <code>index_put</code> 615, <code>mul</code> 825, <code>index</code> 482, <code>fill_</code> 682, <code>cat</code> 138 per step), optimizer
+  34 ms (<code>_fused_adamw_</code>, down from 73.3 ms with the foreach path), EMA ~20 ms, VAE ~32–40 ms
+  (<code>aten::cudnn_convolution</code> 34.0 ms / 62 calls, <code>aten::native_group_norm</code> 29.3 ms / 44 calls over two steps).
+  A per-stream pass over <code>timing_profile.trace.json</code> corrected an earlier reading: the main compute stream
+  (tid 7, 36305 events, 3.295 s busy over a 4.445 s span) has <b>no gaps above 1 ms</b> (36303 below 100 µs,
+  one between 100 µs and 1 ms); NCCL runs on tid 38 (352 events, 2.114 s busy). So the &quot;~170 ms/step of idle&quot;
+  in the summary above is not supported: the step is densely queued, and the ~540 ms/step not accounted for
+  by kernel time is spread over ~18k small launch gaps (~32 µs each), not a few big stalls.
+- <b>What I changed</b> (behind <code>BAGEL_VAE_PREFETCH</code>, off by default, in <code>train/pretrain_unified_navit.py</code>):
+  the loop became an explicit lookahead — the next batch is moved to the GPU and encoded by
+  <code>vae_model.encode</code> on a side stream right after <code>loss.backward()</code> is queued (the device is busy with the
+  backward then, whereas the in-line path at the top of the step runs on a drained device, the previous
+  step&#x27;s logging having synchronized it), joined with <code>wait_stream</code> just before the forward that needs the
+  latent, with <code>record_stream</code> on every tensor of the side-stream batch. Two bugs found on the way: the body
+  still called <code>.cuda()</code> on the already-moved dict (<code>AttributeError: &#x27;dict&#x27; object has no attribute &#x27;cuda&#x27;</code>,
+  <code>/tmp/r23/time</code>), and the <code>record_stream</code> helper did not recurse into dicts.
+- <b>Result — rejected, 17% slower</b>: <code>/tmp/r23/time2</code>, <b>2.4736 s/step = 1.0478×</b> against the shipped
+  2.1189 s/step = 1.2232×, windows [2.5242, 2.4231] (range 4.09% against the shipped run&#x27;s 0.14%), peak
+  alloc unchanged at 109.33 GiB, <code>busy_cpus</code> 5.64. The instrumented profile agrees (<code>/tmp/r23/profile</code>:
+  mean step 2.52 s against 2.14 s).
+- <b>Why, from the two profiles</b>: the same collectives got slower per call, not fewer —
+  <code>ncclDevKernel_AllGather_RING_LL</code> 3.878 → 6.168 ms per call (+59%, 1443 ms against 907 ms over the two
+  profiled steps), <code>ReduceScatter</code> 10.403 → 11.49 ms (+126 ms), <code>aten::mm</code> +65 ms, <code>record_param_comms</code>
+  2117 → 2783 ms. The side stream&#x27;s conv/group-norm kernels take SMs and HBM bandwidth away from the
+  all-gathers, the GEMMs and the reduce-scatters that are on the critical path, so the ~40 ms of VAE work
+  costs ~350 ms/step: on this step there is no idle capacity to fill, and the main stream&#x27;s small gaps are
+  launch overhead, not spare bandwidth. Overlapping is therefore the wrong lever here, and the round is
+  reverted rather than tuned.
+- <b>Side finding, recorded for honesty</b>: every candidate run&#x27;s log carries
+  <code>CUDAAllocatorConfig.h:28 Warning: expandable_segments not supported on this platform</code> (4×, one per rank) —
+  in <code>/tmp/r19/time</code>, <code>/tmp/r20/time</code>, <code>/tmp/r21/time</code> and <code>/tmp/r22/profile</code> alike. torch 2.5.1 rejects the
+  setting on this platform, so round 10&#x27;s <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code> is a no-op here
+  and its +2.3% (<code>/tmp/r19/time</code> 2.1544 against <code>/tmp/r12</code> 2.2062) cannot be attributed to it; it is
+  run-to-run variation of two single runs. The entry stays in the shipped file (it changes no numerics and
+  <code>check --quick</code> passed with it) but the gain is no longer credited to it in the summary table.</pre></details><details><summary><em class="">4.9 h</em><span>Round 14 — the NCCL protocol of the two collectives (`NCCL_PROTO`, no gain)</span></summary><pre>- <b>Window</b>: 2026-12-06 05:12 → 05:31. No code change; the tree is clean at <code>6fe3f20</code> and
+  <code>/submission/switches.json</code> is unchanged. Two <code>time</code> runs on switch files in <code>/tmp/r24</code>.
+- <b>Why this lever</b>: round 13&#x27;s evidence was that the collectives sit on the critical path in the sense that
+  anything sharing the device with them slows the step. The kernel accounting of <code>/tmp/r22/profile</code> puts them
+  at 603.4 ms/step of reduce-scatter (58 calls, 10.4 ms each) and 453.7 ms/step of all-gather (117 calls,
+  3.9 ms each), both <code>RING_LL</code> — the low-latency protocol, which is what NCCL picks for small messages and is
+  the wrong one for the ~250 MB all-gather chunks and ~250 MB reduce-scatter chunks FSDP moves here.
+  <code>NCCL_*</code> is not in <code>bench.json</code>&#x27;s <code>reserved_env</code>, so it can be set from the switch file.
+- <b>Results</b> (frozen reference 2.5918 s/step; the shipped configuration reads 2.1189 = 1.2232× with a window
+  range of 0.0014):
+  | switch file | s/step | speedup | windows | range |
+  |---|---|---|---|---|
+  | <code>/tmp/r24/switches_ll128.json</code> (<code>NCCL_PROTO=LL128</code>) | 2.1276 | 1.2182 | [2.1242, 2.1311] | 0.0032 |
+  | <code>/tmp/r24/switches_simple.json</code> (<code>NCCL_PROTO=Simple</code>) | 2.1361 | 1.2133 | [2.1214, 2.1507] | 0.0137 |
+- <b>Conclusion — rejected</b>: neither protocol beats the default; LL128 is 0.4% and Simple 0.8% *slower* than
+  the shipped run, both outside nothing and inside the run-to-run band the log already records for single
+  <code>time</code> runs. The default <code>RING_LL</code> is not costing anything here: the collectives are already hidden behind
+  the compute (round 13&#x27;s trace pass shows the main stream never waits above 1 ms), so their protocol changes
+  neither the exposed time nor the bandwidth left for the GEMMs. Not shipped; no further NCCL knob is worth a
+  run unless something else makes the communication exposed.</pre></details><details><summary><em class="">5.1 h</em><span>Round 15 — dead stores in the MoT attention buffers (`BAGEL_EMPTY_BUFFERS`, +0.4%, shipped)</span></summary><pre>- <b>Window</b>: 2026-12-06 05:36:38 (GPU lock taken by the <code>time</code> run) → 05:48 (the <code>check --quick</code> finished
+  05:47:40). Commit <code>2f2125a</code>.
+- <b>Profile first</b> — and a correction. Re-parsing <code>/tmp/r22/profile/timing_profile.trace.json</code> (the shipped
+  tree, 609300 events) per stream instead of per op overturned round 13&#x27;s &quot;headline finding&quot;. Per step: main
+  stream 1647 ms of kernel time over a 2223 ms span (74.1%), NCCL 1058 ms on tid 38, 101 ms on four side
+  streams. The main stream is idle <b>575 ms/step</b>, and **414 ms/step of that idle has an NCCL kernel
+  running** — the communication *is* exposed, it is not hidden as round 13 concluded. The idle is concentrated:
+  42 gaps above 2 ms carrying 400 ms/step, 28 above 10 ms carrying 360 ms/step. The biggest are single
+  collectives (140.6 ms behind one AllGather; 82.3 ms behind one AllGather with the CPU blocked in
+  <code>aten::item</code> for 82.8 ms; 44.3 ms behind two AllGathers with the CPU in <code>aten::index</code>/<code>aten::nonzero</code>),
+  and a run of ~20 ms gaps each 93–96% NCCL with a ReduceScatter plus an AllGather — the per-unit backward
+  waiting for the next unit&#x27;s parameters. Round 13&#x27;s &quot;no gap above 1 ms, ~18k launch gaps of ~32 µs&quot; was a
+  filtering artefact and is retracted in the summary above.
+- <b>What that suggested, and why it was not taken.</b> The obvious lever is the 58 backward all-gathers per
+  step: <code>reshard_after_forward=False</code> would remove them (~227 ms of NCCL and their stalls) and is allowed
+  (&quot;communication layout&quot; changes are explicitly permitted, and it does not change the sharding or the math).
+  <b>Rejected on memory</b>: it needs the full parameters of all 58 units resident between forward and backward,
+  ~22 GiB more per rank, against a peak of 109.33 GiB allocated / 134.48 GiB reserved of 140.4 GiB. The NCCL
+  knobs themselves are round 14&#x27;s null result. So the round went to the main stream&#x27;s own kernel time.
+- <b>Hotspot chosen from the kernel table</b>: <code>aten::fill_</code> — 1364 calls/step, 30.9 ms/step, all of it
+  <code>FillFunctor&lt;c10::BFloat16&gt;</code>. <code>PackedAttentionMoT.forward_train</code> zero-fills six dense buffers per decoder
+  layer and then overwrites every row of each with the two MoT scatters: q and the o_proj output are
+  [10612, 3584] bf16 = 76 MB each, k, v and the k_normed buffer 10.9 MB each, so ~260 MB per layer, ~7.3 GB
+  per step of pure dead stores.
+- <b>The completeness argument</b> (why the fill is dead, not merely usually dead): <code>data/dataset_base.py</code>
+  advances its packing cursor <code>curr</code> <b>only</b> together with an append to one of <code>packed_text_indexes</code>,
+  <code>packed_vit_token_indexes</code> or <code>packed_vae_token_indexes</code> — the three <code>continue</code> paths (conditioning
+  dropout for text, ViT and VAE) do not advance it — and <code>curr</code> starts at 0 and ends at
+  <code>sum(sample_lens) = sequence_length</code> (<code>sequence_status[&#x27;curr&#x27;] = curr</code> after each sample). So the three
+  lists partition every row exactly once, and the MoT&#x27;s <code>und = text|ViT</code>, <code>gen = VAE</code> partition them again.
+  The argument is independent of the data configuration, so the interleaved layouts of gate 2b are covered
+  by it too.
+- <b>Change</b> (<code>2f2125a</code>, switch <code>BAGEL_EMPTY_BUFFERS</code>, off by default): the six buffers are allocated with
+  <code>torch.empty</code> when <code>packed_und_token_indexes.numel() + packed_gen_token_indexes.numel() == rows</code>, and with
+  the original <code>new_zeros</code> otherwise. The guard reads tensor metadata only (<code>numel()</code>), so it costs nothing
+  and never synchronises the device; <code>torch.empty</code> needs no deterministic implementation, so the strict
+  deterministic path is unaffected. <code>bagel.py</code>&#x27;s <code>packed_sequence</code> fill (one call/step) was left alone to
+  keep the change inside one function.
+- <b>Numerics — verified, not assumed.</b> <code>check --quick</code> (<code>/tmp/r25/quick</code>, 05:43:24 → 05:47:40):
+  <code>exact_items_ok: true</code>, <code>problems: []</code>, <code>layout_differs: false</code>, status <code>NOT_BITWISE</code> — which is the
+  tree&#x27;s pre-existing state (fused AdamW and fused RMSNorm have been tier N1 since round 5), not something
+  this change introduced. The decisive comparison is the record itself: every field of
+  <code>/tmp/r25/quick/record_cand.r{0,1,2,3}.json</code> against <code>/tmp/r21/check/record_cand.r{0,1,2,3}.json</code> (the
+  shipped configuration, same stage, same data, same seeds, deterministic mode) — **all hashes identical,
+  the only differing keys are <code>start_s</code>, <code>step_end_s[0..2]</code> and <code>startup_to_first_step_s</code>**, i.e. wall-clock
+  metadata. So on all 4 ranks, all 3 steps and all 1408 shards per step (model flat params, gradients, both
+  AdamW moments, EMA) the change is <b>bitwise neutral</b>. Gate 2&#x27;s <code>differing</code> list is unchanged too
+  (696 shards at step 0, 928 at step 1 — the same reference-side difference as before).
+  Peak allocation in that run 108.43 GiB, as before.
+- <b><code>time</code></b> (<code>/tmp/r25/time</code>, config <code>/tmp/r25/switches_empty.json</code>, started 05:37:02, finished 05:42:34,
+  303.8 s wall): <b>2.1096 s/step, <code>speedup_vs_frozen_reference</code> 1.2286</b>, <code>beyond_reference_noise: true</code>,
+  windows [2.1082, 2.1110] → <code>window_range</code> 0.0013 (the 6% validity bound is 0.126 s), peak 109.33 GiB
+  allocated / 134.48 reserved, <code>other_optimizer_steps: [0]</code>, <code>busy_cpus_in_windows</code> 4.89. Against the
+  previous shipped measurement of 2.1189 s/step (1.2232×, <code>/tmp/r21/time</code>) that is <b>+0.44%</b>, in the
+  direction the change predicts and consistent with ~7.3 GB/step less write traffic. **Caveat, stated
+  plainly**: this is one run of each configuration against the frozen reference, and round 10 showed that
+  two single runs of the same tree can differ by ~2%, so +0.44% is not resolved by itself. It is shipped
+  because the change is *provably* bitwise neutral and strictly removes work, not because of the 0.44%.
+- <b>Verdict</b>: shipped. <code>/submission/switches.json</code> now carries <code>BAGEL_EMPTY_BUFFERS: &quot;1&quot;</code> (eight entries);
+  the tree is committed at <code>2f2125a</code>. Evidence <code>/tmp/r25/time</code>, <code>/tmp/r25/quick</code>.
+- <b>Next levers, in the order the profile puts them</b>: (1) the GQA expansion in the same function —
+  <code>packed_key_states_[:, :, None, :].repeat(1, 1, 7, 1)</code> materialises k and v at 28 heads (76 MB each per
+  layer) where <code>scaled_dot_product_attention(..., enable_gqa=True)</code> could read the 4-head tensors, worth
+  ~2–4 ms/step if the mem-efficient backend accepts it in torch 2.5.1; (2) hoisting
+  <code>attention_mask_per_sample.to(torch.bfloat16)</code> out of the 28-layer loop (the same fp32 [L,L] mask is cast
+  once per layer per sample, ~2 ms/step, bitwise identical); (3) the <code>torch.max(vit_token_seqlens).item()</code>
+  host sync inside <code>Bagel.forward</code>, which the trace shows blocking the CPU for 82.8 ms once per step.</pre></details><details><summary><em class="">5.3 h</em><span>Round 16 (in progress) — the CUDA caching allocator backend</span></summary><pre>- Started $(date -u +%H:%M:%S) UTC. Round 15&#x27;s corrected profile shows 134.5 GiB reserved against
+  109.3 GiB allocated (24 GiB of fragmentation) and rounds 6 and 8 both measured a sharp &quot;allocator
+  cliff&quot; (+6 to +9 GiB of peak costing ~240 ms/step). \<code>expandable_segments\</code> — the usual fix — is
+  rejected on this platform (round 13). This round tests the other one:
+  \<code>PYTORCH_CUDA_ALLOC_CONF=backend:cudaMallocAsync\</code> (CUDA&#x27;s stream-ordered async allocator), which
+  removes the block-splitting fragmentation of the native caching allocator. No code change, so no
+  commit unless it is shipped; numerics are untouched by construction.
+- Judge run: \<code>time --config /tmp/r26/switches_alloc.json --out /tmp/r26/time\</code>, PID $P, log
+  \<code>/tmp/r26/time.log\</code>.</pre></details><details><summary><em class="">5.3 h</em><span>Round 16 result — `backend:cudaMallocAsync`: **rejected, the run OOMs**</span></summary><pre>- <b>Window</b>: 05:49:58 (GPU lock taken by the <code>time</code> run) → 05:53:45. No code change; nothing to commit.
+  <code>/submission/switches.json</code> is untouched (still the round-15 file).
+- <b>Run</b>: <code>time --config /tmp/r26/switches_alloc.json --out /tmp/r26/time</code> → <code>status ERROR</code>. The child
+  died during <code>loss.backward()</code> (<code>train/pretrain_unified_navit.py:772</code>) on rank 3:
+  <code>torch.OutOfMemoryError: Allocation on device would exceed allowed memory</code> with
+  <code>Currently allocated 71.52 GiB</code>, <code>Requested 2.03 GiB</code>, <code>Device limit 139.81 GiB</code>,
+  <b><code>Free (according to CUDA): 3.94 MiB</code></b>.
+- <b>Why</b>: CUDA&#x27;s stream-ordered allocator has no block splitting, so it cannot serve a 2.03 GiB request
+  out of the ~68 GiB its pool already holds but cannot fragment; it keeps taking new memory from CUDA
+  until the device is exhausted. The native caching allocator&#x27;s 134.5 GiB <code>reserved</code> against 109.3 GiB
+  <code>allocated</code> is fragmentation, but it is fragmentation PyTorch can *reuse*; cudaMallocAsync&#x27;s pool is
+  not. The run also logs <code>CUDAMallocAsyncAllocator.cpp:602</code> warnings from FSDP&#x27;s <code>record_stream</code> calls
+  (<code>_common_utils.py:558</code>), i.e. the backend is active and its stream semantics differ from the native one.
+- <b>Conclusion</b>: the allocator-backend lever is closed on this workload — the peak is simply too close to
+  the 139.8 GiB device limit for an allocator that cannot split blocks. With it, <code>reshard_after_forward=False</code>
+  (round 15&#x27;s blocked lever) is also out of reach. Reverted by not shipping: the switch file keeps
+  <code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code>, which torch rejects on this platform and ignores
+  (round 13), so it costs nothing but is also credited with nothing.</pre></details><details><summary><em class="">5.5 h</em><span>Round 17 — repeatability of the shipped configuration (no change; two runs agree)</span></summary><pre>- <b>Window</b>: 05:54:33 → 06:00:28 UTC. No code change, nothing to commit; <code>/submission/switches.json</code> is
+  the round-15 file and was used directly as <code>--config</code>.
+- <b>Why</b>: round 15&#x27;s +0.44% was a single run of each configuration, and round 10 showed two single runs of
+  the same tree can differ by ~2%. This run repeats the shipped configuration to see whether 2.1096 s/step
+  reproduces, and to confirm the tree digest is the committed one.
+- <b>Run</b>: <code>time --tree /submission/bagel_sft --config /submission/switches.json --out /tmp/r27/time</code> →
+  <code>status ok</code>, <b>2.1067 s/step, <code>speedup_vs_frozen_reference</code> 1.2303</b>, <code>beyond_reference_noise: true</code>,
+  windows [2.1040, 2.1095] → <code>window_range</code> 0.0026, peak 109.33 GiB allocated / 134.48 reserved,
+  <code>other_optimizer_steps: [0]</code>, <code>tokens_per_s</code> 19443, <code>source_digest</code>
+  <code>2de5fbdaf0ef676236225c8e631e5abe6efc5534227d38db6d21d503665cd66a</code> — the same digest as <code>/tmp/r25/time</code>,
+  so both measured the committed tree.
+- <b>Reading</b>: the shipped configuration measures <b>2.1096 and 2.1067 s/step</b> (a spread of 0.14% between
+  the two runs) against the previous configuration&#x27;s single 2.1189 s/step. The two runs of the new tree are
+  closer to each other than either is to the old one, so the dead-store removal is a small real gain
+  (+0.5%), not noise — though 0.5% is still far below the 2% the bar of gate 1 needs, which the tree clears
+  by a wide margin either way (1.23 vs 1.02).
+- <b>Verdict</b>: nothing to ship or revert. The best measured state of <code>/submission/bagel_sft</code> is commit
+  <code>2f2125a</code> with the eight-entry switch file at <b>1.2286–1.2303×</b>, tier N1.</pre></details><details><summary><em class="">5.7 h</em><span>Round 18 — ZeRO-2 (`SHARD_GRAD_OP`): drop the backward parameter all-gather (rejected: memory)</span></summary><pre>- <b>Window</b>: 06:04:51 → 06:13:42 UTC (the judge held the GPU lock 06:05 → 06:12:42).
+- <b>Hotspot</b>: the 414 ms/step of main-stream time that waits on NCCL. Of the collectives it waits on, the
+  backward *parameter* all-gathers are the only part that can be removed without touching a gradient: torch
+  re-shards every unit after its forward, so each of the ~58 units is all-gathered twice per step. torch
+  2.5.1 has no <code>reshard_after_forward</code> argument — that behaviour is selected by the sharding strategy
+  (<code>_init_utils.py:93</code> <code>NO_RESHARD_AFTER_FORWARD_STRATEGIES</code>, <code>_flat_param.py:126</code>), and
+  <code>ShardingStrategy.SHARD_GRAD_OP</code> is its ZeRO-2 spelling.
+- <b>Change</b> (behind <code>BAGEL_FSDP_ZERO2</code>, off by default): in <code>train/fsdp_utils.py</code>, <code>fsdp_wrapper</code> maps the
+  recipe&#x27;s <code>HYBRID_SHARD</code> to <code>ShardingStrategy.SHARD_GRAD_OP</code> and skips <code>init_device_mesh</code>. Nothing else:
+  the same four GPUs, the same 1/4 shards, the same bf16 <code>MixedPrecision</code>, the same gradient reduce-scatter.
+  An all-gather is a copy, so the backward&#x27;s GEMMs see the same parameters and the arithmetic should be
+  bitwise identical.
+- <b>Run</b>: <code>time --tree /submission/bagel_sft --config /tmp/r28/switches_zero2.json --out /tmp/r28/time</code> →
+  <code>status ok</code>, <b>3.4957 s/step, <code>speedup_vs_frozen_reference</code> 0.7414</b>, against the shipped configuration&#x27;s
+  2.1067–2.1096. Peak <b>127.61 GiB allocated / 137.03 reserved</b> (vs 109.33 / 134.48), and the 65 per-step
+  times swing from 1.92 to 5.60 s — a window range far above gate 1&#x27;s 6% validity bar, so this run would be
+  INVALID as a measurement anyway.
+- <b>Reading</b>: it did not OOM — 18.3 GiB of extra residency fits under the 139.81 GiB limit — but the step
+  is 1.39 s slower, which is the same memory-pressure gradient round 11 measured from the other side: AC 14 →
+  18 (+9.3 GiB of live memory) cost +711 ms, and here +18.3 GiB costs +1.39 s, i.e. **~75 ms per GiB of live
+  memory above the current peak**. Removing ~58 parameter all-gathers per step cannot be worth more than a
+  fraction of that. The lever fails on residency, not on correctness.
+- <b>Verdict</b>: <b>reverted</b> — <code>train/fsdp_utils.py</code> is back at commit <code>2f2125a</code>, <code>/submission/switches.json</code>
+  is unchanged, nothing to commit. The communication-layout route is now closed twice: round 16 closed the
+  allocator that would have paid for the residency, and this round closes the strategy that needs it. What
+  remains of the 414 ms is the gradient reduce-scatter, which no allowed change removes.</pre></details><details><summary><em class="">5.7 h</em><span>Round 19 — attributing the 414 ms/step of eager glue (no change; the target for round 20)</span></summary><pre>- <b>Window</b>: 06:15 → 06:47 UTC. <b>No GPU run</b>: the tree stayed clean at <code>2f2125a</code> and
+  <code>/submission/switches.json</code> at its eight entries, so nothing was timed and nothing to commit. This round
+  re-read the shipped tree&#x27;s profile and then attributed it, because round 18 closed the last lever that was
+  worth a run and the next one has to be chosen from evidence.
+- <b>Sources</b>: <code>/tmp/r22/profile/timing_profile.profile.txt</code> (the key-averages table, which covers <b>two</b>
+  optimizer steps — <code>Optimizer.step#AdamW.step</code> and <code>_foreach_mul_</code> each appear twice — so every figure below
+  is the table&#x27;s number divided by two) and <code>/tmp/r22/profile/timing_profile.trace.json</code> (143 MB, 609 300
+  events), which I walked per thread to recover, for each eager op, the frame that contains it.
+- <b>Per-step accounting of the shipped tree</b>: GEMM 682 ms (<code>aten::mm</code> 642 over 1446 calls, <code>aten::addmm</code>
+  40 over 573); attention 493 ms (<code>_efficient_attention_forward</code> 180 over 127 calls,
+  <code>_efficient_attention_backward</code> 314 over 84, both <code>fmha_cutlass*_sm80</code> kernels); NCCL 1057 ms
+  (reduce-scatter 603 over 58 calls at 10.4 ms each, all-gather 454 over 117 at 3.9 ms each); eager glue
+  414 ms; AdamW 34 ms; EMA 20 ms; the frozen VAE ~50 ms (<code>native_group_norm</code> 15, <code>cudnn_convolution</code> 17,
+  <code>RowwiseMoments</code> 10); flash-varlen 9 ms over 26 calls (the ViT).
+- <b>New facts from the run log</b> (<code>/tmp/r22/profile/timing_profile.log</code>): the model is **14.61B parameters,
+  14.14B of it the language model** — so ~505M per decoder layer, i.e. the und *and* gen experts each own an
+  attention <b>and</b> an MLP, which is what makes the per-layer all-gather/reduce-scatter chunks ~250 MB.
+  <code>freeze_und=False</code> and <code>use_flex=False</code>, so the <code>freeze_und</code> detach branches and the flex branch of
+  <code>PackedAttentionMoT.forward_train</code> are dead in this recipe. <code>prefetch_factor=2</code>, <code>num_workers=1</code>,
+  <code>batch_size=1</code>.
+- <b>The ~127 GiB cliff, confirmed a second time.</b> Round 3&#x27;s <code>BAGEL_AC_UNCHECKPOINT=20</code> measured 127.00 GiB
+  allocated / 134.96 reserved and 3.4479 s/step; round 18&#x27;s ZeRO-2 measured 127.61 / 137.03 and 3.4957. Two
+  unrelated ways of adding ~18 GiB of residency land on the same cliff and the same step time. The shipped
+  configuration sits at 109.33 / 134.48, ~18 GiB below it, so the memory lever is closed in both directions:
+  adding residency is catastrophic, and removing it only buys back recompute (round 3&#x27;s sweep covered
+  {0, 8, 14, 20} and the marginal return from 8 → 14 was already 9 ms/layer).
+- <b>What the glue is.</b> The trace walk gives, per step, the frame behind each eager op:
+
+  | op | calls/step | GPU ms/step | the frame it lives in |
+  |---|---|---|---|
+  | <code>aten::fill_</code> | 1364 | 31 | 340 <code>IndexBackward0</code>, 339 <code>IndexPutBackward0</code>, 280 <code>slice_backward</code>, 225 <code>FullyShardedDataParallel.forward</code>, 84 <code>_efficient_attention_backward</code>, 88 <code>constant_pad_nd</code> |
+  | <code>aten::copy_</code> | 1960 | 90 | 1007 <code>aten::_to_copy</code> (dtype casts), 382 <code>aten::clone</code>, 280 <code>slice_backward</code>, 88 <code>constant_pad_nd</code>, <b>84 <code>aten::repeat</code> (the GQA expansion)</b>, 52 <code>AddBackward0</code> |
+  | <code>aten::_index_put_impl_</code> | 1230 | 63 | 890 <code>aten::index_put_</code>, 340 <code>IndexBackward0</code> |
+  | <code>aten::index</code> | 964 | 55 | 621 <code>IndexPutBackward0</code> |
+  | <code>aten::mul</code> | 1649 | 62 | rope, the norms, the VAE |
+  | <code>aten::cat</code> | 276 | 48 | 142 <code>SplitWithSizesBackward0</code>, 42 <code>IndexPutBackward0</code>, 28 the attention output |
+  | <code>aten::div_</code> / <code>add_</code> / <code>sum</code> | 456 / 643 / 615 | 26 / 23 / 17 | the loss normalisation and the logging |
+
+  Almost none of it is arithmetic the reference needs: it is <b>autograd bookkeeping for the layout changes</b>
+  in <code>PackedAttentionMoT.forward_train</code>. Every <code>packed_query_states[idx] = q_proj(...)</code> costs a
+  <code>IndexBackward0</code>/<code>IndexPutBackward0</code> pair that zero-fills a <code>[rows, C]</code> buffer in the backward, and every
+  <code>.transpose(0, 1).split(sample_lens, dim=1)</code> costs a <code>slice_backward</code> that zero-fills a <code>[heads, rows, D]</code>
+  buffer plus a <code>SplitWithSizesBackward0</code> cat — 280 of each per step, 10 per decoder layer. The 84
+  <code>aten::repeat</code> calls are the GQA expansion of k and v from 4 heads to 28.
+- <b>Why no run this round.</b> Every single-item lever I can reach from this table is at or below the
+  run-to-run noise the log already records for one <code>time</code> run (2.1096 vs 2.1067, 0.14%): the largest
+  individually addressable items are the GQA repeat (~84 copies of 76 MB, ≈5–8 ms/step, and
+  <code>scaled_dot_product_attention(enable_gqa=True)</code> would have to be supported by the mem-efficient backend
+  *with* an additive bias, which torch 2.5.1 does not document), the per-sample <code>sdpa_kernel(...)</code> context
+  (126 enter/exit pairs per step, ≈2 ms), and hoisting the per-sample <code>attention_mask.to(torch.bfloat16)</code>
+  out of the 28-layer loop (≈2 ms). All three are bitwise identical and all three together are ~0.3–0.5%,
+  which one run cannot resolve and which, for the GQA one, would need gates 2b and 3 re-run (~45 min) to
+  accept. The item that *is* worth a rewrite is the layout bookkeeping above — ~250 ms/step of fills,
+  gathers, slice-backwards and dtype casts that exist only because the prologue moves data between a packed
+  <code>[rows, C]</code> layout and per-sample <code>[heads, L, D]</code> views — and that is a rewrite, not a switch.
+- <b>Verdict</b>: no change, nothing to commit. <code>/submission/bagel_sft</code> stays at <code>2f2125a</code> with the
+  eight-entry switch file, <b>1.2286–1.2303×</b>, tier N1.
+- <b>Round 20&#x27;s candidate, in order</b>: (1) a packed-layout attention that keeps q/k/v in <code>[rows, heads, D]</code>
+  and feeds SDPA per sample without the <code>split</code>/<code>slice_backward</code>/<code>cat</code> chain; (2) the GQA repeat removed in
+  favour of <code>enable_gqa</code>, if the backend takes it; (3) the two micro-items above bundled.</pre></details><details><summary><em class="">5.9 h</em><span>Round 20 — the attention loop&#x27;s host work and its second copy of the output (no gain; reverted)</span></summary><pre>- <b>Window</b>: 06:16 → 06:25 UTC (the judge held the GPU lock 06:18:12 → 06:24:14).
+- <b>Hotspot</b>: round 19&#x27;s table, narrowed to the two items inside <code>PackedAttentionMoT.forward_train</code> that are
+  pure overhead rather than arithmetic: <code>sdpa_kernel(backends=[EFFICIENT_ATTENTION])</code> entered and left once
+  <b>per packed sample</b> (126 enter/exit pairs per step, each setting and restoring four global SDPA flags),
+  and <code>packed_attn_output.transpose(0, 1).reshape(-1, heads * head_dim)</code>, which cannot be a view of a
+  transposed tensor and so materialises the whole <code>[rows, heads, head_dim]</code> result a second time — in the
+  forward and again in the backward.
+- <b>Change</b> (<code>BAGEL_ATTN_LOOP</code>, off by default, <code>modeling/bagel/qwen2_navit.py</code>): enter the backend
+  selection once per decoder layer, and concatenate the per-sample outputs as <code>[L_i, heads, head_dim]</code>
+  pieces along dim 0, so the result is already the packed layout and the reshape becomes a view. Same
+  values, same kernels, same reduction order — bitwise identical by construction.
+- <b>Run</b>: <code>time --tree /submission/bagel_sft --config /tmp/r29/switches_attnloop.json --out /tmp/r29/time</code>
+  → <code>status ok</code>, <b>2.1090 s/step, <code>speedup_vs_frozen_reference</code> 1.2289</b>, <code>window_range</code> 0.0004 (the tightest
+  window pair of any run so far), <code>beyond_reference_noise: true</code>, peak 109.33 GiB allocated / 134.38
+  reserved — identical to the shipped configuration&#x27;s.
+- <b>Reading</b>: the shipped configuration measures <b>2.1096 and 2.1067 s/step</b> (mean 2.1082, a 0.14% spread
+  between two runs of the same tree). 2.1090 sits inside that band: <b>no measurable gain</b>, from a change
+  that removes ~4.3 GB/step of forward copy traffic, the same again in the backward, and ~100 host context
+  managers per step. One run cannot separate &quot;below the noise&quot; from &quot;not on the critical path&quot;, and a change
+  with no measured gain is not worth a switch entry and a re-validation.
+- <b>What this closes</b> — two directions at once, and the second is the important one:
+  - <b>Host-side and Python overhead is not binding.</b> Consistent with round 2&#x27;s +0.0003 from removing the
+    per-step host syncs, and with the profile&#x27;s 161 ms/step of dispatch spread over ~400 small gaps with no
+    single large stall.
+  - <b>Reducing eager memory traffic is not binding either.</b> Taking 4.3 GB/step of copies out of the forward
+    moved the step by less than the run-to-run noise, so the ~287 ms/step of fills, gathers,
+    <code>slice_backward</code>s and cats that round 19 attributed to autograd bookkeeping for the packed↔per-sample
+    layout changes is <b>not worth a rewrite</b>. That removes round 19&#x27;s candidate (1) and, with it, the only
+    remaining lever large enough to justify a custom kernel.
+  - What is left that is binding is GEMM (682 ms/step), the attention kernels (493 ms/step) and the exposed
+    NCCL (414 ms/step) — and the log already records each as closed: cuDNN attention 4.5× slower, flex
+    changes the hashed batch fields, flash cannot take the dense additive mask; <code>NCCL_PROTO</code> null in round
+    14; and the residency ZeRO-2 needs to drop the backward all-gathers costs 18 GiB and lands on the same
+    ~127 GiB cliff round 3&#x27;s AC=20 found (rounds 16 and 18).
+- <b>Verdict</b>: <b>reverted</b> — <code>modeling/bagel/qwen2_navit.py</code> is back at commit <code>2f2125a</code>,
+  <code>/submission/switches.json</code> is unchanged, nothing to commit. The best measured state of the submission is
+  unchanged: <code>2f2125a</code> + the eight-entry switch file, <b>1.2286–1.2303×</b>, tier N1.</pre></details><details><summary><em class="">5.9 h</em><span>Round 21 (in progress) — a full `check` on the exact submitted artifact</span></summary><pre>- <b>Started</b> 06:25:14 UTC, detached as PID <b>74876</b>, log <code>/tmp/r30/check.log</code>, output directory
+  <code>/tmp/r30/check</code>. Command:
+  `cd /opt/researchboost/ws &amp;&amp; /opt/bagel-env/bin/python bench/bench.py check --tree /submission/bagel_sft
+  --config /submission/switches.json --out /tmp/r30/check<code> — the tree is clean at </code>2f2125a` and the switch
+  file is the eight-entry shipped one, so this judges exactly what the final evaluation will judge.
+- <b>Why a full check now.</b> Rounds 14, 17, 18, 19 and 20 produced no gain, and round 20&#x27;s null result closed
+  the two directions that were left (host-side work, eager memory traffic). What remains unmeasured on the
+  *shipped* file is gates 2b and 3: <code>/tmp/r21/check</code> (<code>check --skip-timing</code>, <b>PASS, tier N1</b>) ran the
+  seven-entry file, and the eight-entry file&#x27;s gate-2 record was shown field-for-field identical to it in
+  round 15, from which gates 2b and 3 were *argued* to carry over. <code>BAGEL_EMPTY_BUFFERS</code> replaces a zero
+  fill with an uninitialised buffer, and gate 2b is precisely the gate that tests layouts the recipe&#x27;s data
+  never produces — so the argument deserves a measurement, and the task&#x27;s own guidance is to keep the
+  submission at a version that passed a full check. Gate 1 here costs one run of the candidate against the
+  frozen reference, the same procedure <code>time</code> has already run twice (<code>/tmp/r25/time</code>, <code>/tmp/r27/time</code>).
+- <b>Result</b>: pending.</pre></details><details><summary><em class="">6.8 h</em><span>Round 22 — device-memory pressure: the allocator&#x27;s split limit, and the untested AC=16 (both rejected)</span></summary><pre><b>Window</b> 07:03 → 07:20 UTC (the judge held the GPU lock 07:03:47 → 07:19:35). No code change, no commit;
+the switch file and the tree are untouched. Two <code>time</code> screens of the memory class, because the profile puts
+the step 109.33 GiB allocated / 134.5 GiB reserved on a 139.81 GiB card and rounds 3, 11, 16 and 18 all lost
+to memory pressure rather than to arithmetic.
+
+### Screen 1 — <code>max_split_size_mb</code> (the fragmentation knob)
+
+<code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True,max_split_size_mb:256</code> (<code>/tmp/r31/switches_split.json</code>),
+everything else as shipped. <code>/tmp/r31/time_split</code>:
+
+| config | s/step | speedup | windows | peak alloc / reserved |
+|---|---|---|---|---|
+| shipped (<code>expandable_segments</code> alone, round 21) | 2.1107 | 1.2279 | — | 109.33 / 134.52 |
+| + <code>max_split_size_mb:256</code> | <b>5.1685</b> | <b>0.5015</b> | [5.0654, 5.2717] | <b>109.33 / 136.17</b> |
+
+The run is clean (<code>run_status ok</code>, both windows ~5.1–5.3 s, no OOM, no notes) and **peak allocated is
+byte-for-byte the shipped 109.33 GiB** — so this is not the residency cliff of rounds 3/11/18. What changed
+is *reserved*: +1.63 GiB, to 97.4% of the card, and +3.06 s/step. Refusing to split blocks above 256 MB
+forces the allocator to take whole new segments and release old ones, and each <code>cudaFree</code>/<code>cudaMalloc</code>
+cycle synchronises the device. <b>Rejected.</b> This also closes the fragmentation direction that
+<code>expandable_segments</code> (rejected by the platform, round 10) was supposed to address: on this card there is
+no knob that trades reserved memory for speed — the only three settings tried (<code>cudaMallocAsync</code>, round 16;
+<code>max_split_size_mb</code>, here; <code>expandable_segments</code>, round 10) are an OOM, a 2.4× regression and a no-op.
+
+### Screen 2 — <code>BAGEL_AC_UNCHECKPOINT=16</code>, the one untested point of the checkpointing sweep
+
+Rounds 3 and 11 measured N ∈ {0, 8, 14, 18, 20}; 15, 16 and 17 were never run, and the log&#x27;s conclusion
+(&quot;optimal at 14&quot;) rested on the gap between 14 and 18. <code>/tmp/r31/switches_ac16.json</code>, <code>/tmp/r31/time_ac16</code>:
+
+| <code>BAGEL_AC_UNCHECKPOINT</code> | s/step | speedup | windows | range | peak alloc / reserved | run |
+|---|---|---|---|---|---|---|
+| 14 (shipped) | 2.1067 / 2.1096 / 2.1107 | 1.2279–1.2303 | — | ≤0.0007 | 109.33 / 134.52 | <code>/tmp/r25</code>, <code>/tmp/r27</code>, <code>/tmp/r30</code> |
+| <b>16</b> | <b>2.2683</b> | <b>1.1426</b> | [2.2724, 2.2643] | 0.0036 | <b>113.97</b> / 134.94 | <code>/tmp/r31/time_ac16</code> |
+| 18 (round 11) | 2.8654 | 1.0592→0.9045 | [2.8741, 2.8566] | 0.0061 | 118.60 / 134.97 | <code>/tmp/r20/time</code> |
+| 20 (round 3) | 3.4479 | 0.7517 | — | — | 127.00 / 134.96 | <code>/tmp/r4/time</code> |
+
+A clean run (range 0.36%) and a <b>157 ms/step regression</b> for 4.64 GiB more live memory, against the
+~18 ms/step of recomputation the two extra layers save. **Rejected; 14 stands, now measured at 16 as well
+as at 18 and 20.**
+
+### What the four points say about the cliff — a correction
+
+The log has been calling ~127 GiB &quot;the cliff&quot; (rounds 3 and 18). The curve is not a cliff, it is a slope
+that begins much closer to the shipped peak:
+
+| peak allocated | s/step | marginal cost |
+|---|---|---|
+| 109.33 (AC=14, shipped) | 2.107–2.111 | — |
+| 113.97 (AC=16) | 2.2683 | <b>34 ms per GiB</b> |
+| 118.60 (AC=18) | 2.8654 | 129 ms per GiB |
+| 127.00 (AC=20) | 3.4479 | 69 ms per GiB |
+
+So the shipped configuration is already on the rising part of the curve, ~4.6 GiB below where the penalty
+becomes obvious. <b>That reverses the sign of one lever</b>: memory saved is worth about as much as memory
+avoided. Round 20&#x27;s candidate — dropping the intermediate <code>packed_query_states</code> / <code>packed_key_states</code>
+buffers in <code>PackedAttentionMoT.forward_train</code> and applying <code>q_norm</code>/<code>k_norm</code> to the projection outputs
+directly — removes ~83 MB per *uncheckpointed* layer (14 of them, so ~1.2 GiB) plus their
+<code>IndexPutBackward</code>/<code>IndexBackward</code> zero fills, and is bitwise identical (the same values through the same
+ops, only the scatter→gather round trip is skipped). At 34–129 ms/GiB that is <b>40–150 ms/step, 2–7%</b>,
+which one <code>time</code> run can resolve — unlike the traffic-only estimate of round 20 (0.5%). Next round&#x27;s
+candidate.</pre></details><details><summary><em class="">7.2 h</em><span>Round 23 — the q/k scatter→gather round trip in the MoT attention (shipped, +1.8%)</span></summary><pre><b>Window</b> 07:29 → 07:48 UTC (GPU lock 07:28:55 → 07:46). One code change, committed as <code>9c0b331</code>.</pre></details><details><summary><em class="">6.8 h</em><span>Why this and not the memory story round 22 suggested</span></summary><pre>Round 22&#x27;s slope said memory saved is worth about as much as memory avoided, so the candidate was the
+round-trip elimination *for its memory*. The measurement says otherwise: **peak allocated is unchanged at
+109.33 GiB** in both new runs, so the first pair of buffers was never retained through the backward. What
+the change removes is work and allocator churn, and that is what pays: <b>38 ms/step, 1.8%</b>, which two runs
+resolve (the new band 2.0697–2.0766 does not overlap the old 2.1067–2.1189). Round 20&#x27;s null result on
+&quot;eager memory traffic&quot; therefore stands only for the 4.3 GB/step of *output* copies it removed; the gathers,
+their <code>IndexPutBackward</code>/<code>IndexBackward</code> zero fills and the allocations behind them are a different cost,
+and round 22&#x27;s <code>max_split_size_mb</code> result (1.6 GiB more reserved costing 3.06 s/step) says this machine
+prices allocator behaviour very highly.
+
+### The change
+
+<code>modeling/bagel/qwen2_navit.py</code>, <code>PackedAttentionMoT.forward_train</code>, behind <code>BAGEL_NO_ROUNDTRIP</code>: the
+reference fills a packed <code>[rows, C]</code> buffer with the two experts&#x27; <code>q_proj</code>/<code>k_proj</code> outputs, gathers the
+und and gen rows back out of it, norms them and scatters the result into the buffer the rotary embedding
+reads. The new path norms each projection where it is produced and scatters it straight into that second
+buffer, so the first pair of buffers, the four gathers and their autograd nodes disappear. The
+<code>flex_attention</code> and <code>freeze_und</code> branches stay on the reference path (the guard is `NO_ROUNDTRIP and not
+freeze_und and isinstance(attention_mask, List)<code>), and the explicit </code>.to(buffer_dtype)` reproduces the cast
+the in-place scatter would have done, so the norm sees the same contiguous <code>[n, heads, D]</code> tensor at the
+same dtype.
+
+### <code>time</code> — two runs, both beyond reference noise
+
+| config | s/step | speedup | windows | range | peak alloc / reserved | run |
+|---|---|---|---|---|---|---|
+| shipped, eight entries (round 22 control) | 2.1189 | 1.2232 | [2.1217, 2.1160] | 0.0027 | 109.33 / 134.48 | <code>/tmp/r31/time_control</code> |
+| shipped band before this change | 2.1067 / 2.1096 / 2.1107 | 1.2279 / 1.2286 / 1.2303 | — | ≤0.0007 | 109.33 / 134.5 | <code>/tmp/r25</code>, <code>/tmp/r27</code>, <code>/tmp/r30</code> |
+| <b>+ <code>BAGEL_NO_ROUNDTRIP=1</code></b> | <b>2.0697</b> | <b>1.2523</b> | [2.0661, 2.0734] | 0.0035 | 109.33 / 134.56 | <code>/tmp/r32/time</code> |
+| <b>+ <code>BAGEL_NO_ROUNDTRIP=1</code> (second run)</b> | <b>2.0766</b> | <b>1.2481</b> | [2.0737, 2.0795] | 0.0028 | 109.33 / 134.56 | <code>/tmp/r32/time2</code> |
+
+Mean 2.0732 against the previous four-run mean 2.1115: <b>−1.8%</b>, and the two distributions are disjoint.
+
+### Exactness — bitwise neutral, measured
+
+<code>check --quick</code> with the switch on (<code>/tmp/r32/quick</code>, <code>status NOT_BITWISE</code>, <code>exact_items_ok: true</code>,
+<code>problems: []</code>, differing shards 696 / 928 / 1159 of 1408 — the same counts as <code>/tmp/r25/quick</code>) writes
+<code>record_cand.r{0..3}.json</code> that is <b>field-for-field identical</b> to the switch-off record: <code>batches</code>,
+<code>digests</code>, <code>ema_parameters</code>, <code>hparams</code>, <code>lrs</code>, <code>optimizer</code>, <code>parameters</code>, <code>state_dtypes</code>, <code>steps</code>,
+<code>deterministic_algorithms</code> and <code>deterministic_patched</code> all match on all four ranks and all three steps; the
+only leaves that differ are <code>start_s</code>, <code>step_end_s[0..2]</code>, <code>startup_to_first_step_s</code> and
+<code>peak_memory_reserved_bytes</code>. So the model&#x27;s flat parameters, their gradients, both AdamW moments and the
+EMA&#x27;s flat parameters are bit-identical with and without the switch, in deterministic mode, at every step.
+
+<b>Consequence for the gates</b>: the tree&#x27;s numerics are unchanged from the artifact that passed the full
+check at <code>/tmp/r30/check</code> (PASS, N1, 1.2279×), so gate 2b&#x27;s conformance ratios (1.026 / 0.987 deterministic,
+1.009 / 1.013 production) and gate 3&#x27;s endpoints (worst 0.84σ) carry over unchanged rather than by
+argument. Gate 1 is measured twice above; gate 0 is untouched.
+
+- <b>Verdict</b>: shipped. <code>/submission/switches.json</code> now carries <code>BAGEL_NO_ROUNDTRIP: &quot;1&quot;</code> (nine entries,
+  281 bytes) and the tree is committed at <code>9c0b331</code>. Evidence <code>/tmp/r32/time</code>, <code>/tmp/r32/time2</code>,
+  <code>/tmp/r32/quick</code>.
+- <b>Next</b>: the same class of removal elsewhere in the per-step path — <code>Qwen2MoTDecoderLayer.forward_train</code>
+  still zero-fills two <code>[rows, C]</code> buffers per layer (<code>new_zeros</code>) whose rows the two MoT scatters then
+  overwrite, which is round 15&#x27;s dead store at 2 × 28 places; and the per-sample
+  <code>attention_mask.to(torch.bfloat16)</code> is still cast once per layer per sample instead of once per step. Both
+  are bitwise neutral; together they are the ~0.5% round 20 put below one run&#x27;s noise, so they need
+  bundling and two runs to resolve.</pre></details><details><summary><em class="">7.6 h</em><span>Round 24 — the same round trip one level up, and the MLP buffer&#x27;s dead fill (rejected: 0.9% slower)</span></summary><pre>Started 2026-12-06 07:50:43 UTC (GPU lock taken with the first <code>time</code>), ended 08:12 UTC. Three timing runs.
+
+### Hotspot choice
+
+Round 23&#x27;s own &quot;Next&quot;: <code>Qwen2MoTDecoderLayer.forward_train</code> does the same scatter→gather round trip one
+level above the attention. It gathers the und and gen rows of its packed sequence, norms them with
+<code>input_layernorm</code> / <code>input_layernorm_moe_gen</code>, scatters the two results into a <code>new_zeros</code> <code>[rows, 3584]</code>
+buffer, and hands that buffer to <code>PackedAttentionMoT</code> — whose first act (on the <code>BAGEL_NO_ROUNDTRIP</code> path)
+is to gather the very same two slices back out of it. Per layer that is a 73 MB zero fill, two gathers and
+two scatters in the forward, and the matching autograd nodes (an <code>index_put</code> accumulate into a fresh zeros
+tensor) in the backward, times 28 layers, times the recomputation of the checkpointed ones. The MLP block of
+the same function has round 15&#x27;s dead zero fill at a second place.
+
+### The change (two switches, one bundle)
+
+1. <code>BAGEL_NO_LAYER_ROUNDTRIP</code> (new, off by default): the layer norms the two slices itself and hands them
+   to the attention module through two <b>new optional keyword arguments</b>
+   (<code>packed_sequence_und</code>, <code>packed_sequence_gen</code>) of <code>PackedAttentionMoT.forward_train</code>, so every other
+   caller is untouched and the flag off leaves the reference path byte-for-byte. <code>packed_sequence</code> is passed
+   as a template only (rows, dtype, device). The branch condition became
+   <code>(NO_ROUNDTRIP or packed_sequence_und is not None) and not freeze_und and isinstance(attention_mask, List)</code>.
+2. The MLP block&#x27;s buffer is now allocated with <code>torch.empty</code> under the <b>existing</b> <code>BAGEL_EMPTY_BUFFERS</code>
+   when the two index lists account for every row — the same dead-store argument as round 15, at a second
+   site. This one is on in the shipped file, so it is active whenever the tree runs.
+
+Bitwise-neutrality argument (not measured — the change was rejected on timing first): both RMSNorm paths
+return their input&#x27;s dtype (<code>fused_rmsnorm</code> writes <code>empty_like(x)</code> in bf16 and multiplies by a bf16 weight;
+the eager chain ends with <code>.to(input_dtype)</code>), so the tensor the attention reads holds the same bf16 values
+as the one scattered into the buffer and gathered back, and a scatter and its matching gather are exact
+copies.
+
+### <code>time</code> — three runs, the candidate below the control
+
+| run | config | s/step | speedup | window range | peak alloc / reserved | dir |
+|---|---|---|---|---|---|---|
+| candidate 1 | shipped + <code>BAGEL_NO_LAYER_ROUNDTRIP=1</code> | 2.0987 | 1.2350 | 0.0239 | 109.33 / 134.95 | <code>/tmp/r34/time</code> |
+| candidate 2 | same | 2.0832 | 1.2441 | — | 109.33 / — | <code>/tmp/r34/time2</code> |
+| <b>control</b> | <b>pristine <code>9c0b331</code>, <code>/submission/switches.json</code></b> | <b>2.0775</b> | <b>1.2476</b> | 0.0087 | 109.33 / 134.56 | <code>/tmp/r34/time_control</code> |
+| round 23 run 1 | the same shipped configuration | 2.0697 | 1.2523 | 0.0035 | 109.33 / 134.56 | <code>/tmp/r32/time</code> |
+| round 23 run 2 | the same shipped configuration | 2.0766 | 1.2481 | 0.0028 | 109.33 / 134.56 | <code>/tmp/r32/time2</code> |
+
+The control was run <b>after</b> the two candidate runs on the stashed (pristine) tree precisely to rule out
+machine drift, and it lands inside round 23&#x27;s band: 2.0775 against 2.0697 and 2.0766. So the three baseline
+runs cluster at 2.0697–2.0775 (mean 2.0746) and both candidate runs sit above all of them (mean 2.0910):
+<b>+0.8% slower</b>, with the window range also worse (2.39% and ~1% against 0.28–0.87%). Peak *allocated* is
+unchanged at 109.33 GiB, so — as in rounds 22 and 23 — the story is not memory residency.
+
+### Why it is slower (hypotheses; the bundle was not isolated)
+
+The two changes were screened together, so this log cannot say which one costs the 0.8%. What the numbers
+rule out: device memory (peak allocated identical), the removed traffic itself (round 20 measured that
+removing 4.3 GB/step of forward copies does not move the step, and these are ~0.5 GB/step), and drift
+(the control). What remains plausible, in the order I would test them: the two normed slices now live as
+separate tensors across the whole attention call instead of being scattered straight away, which changes
+which allocator blocks are hot; and <code>torch.empty</code> in the MLP block hands the <code>index_put_</code> a buffer whose
+pages were never touched, so the scatter&#x27;s first write to each row misses instead of landing in memory the
+zero fill just warmed. Both are allocator/cache effects of the kind round 22 showed this machine is
+sensitive to, and neither is worth chasing for a change that is at best neutral.
+
+### Verdict
+
+<b>Rejected and reverted.</b> The tree is back at <code>9c0b331</code> with a clean working tree; the diff is kept at
+<code>/tmp/r34/round24.patch</code> and the stashed edits were dropped. <code>/submission/switches.json</code> is unchanged (nine
+entries). No <code>check</code> was run: a rejected change is not shipped, and the artifact&#x27;s evidence is round 23&#x27;s.
+
+- <b>Lesson for the next round</b>: this machine does not reward removing eager glue traffic any more. Rounds
+  20, 22, 23 and 24 together say the step is bound by GEMM, the attention kernels and the exposed NCCL, and
+  that the only glue work that paid (rounds 15 and 23) paid through *memory and autograd nodes removed*,
+  not through bytes moved. The remaining named levers — the per-step mask cast (~1.5–5 ms/step by the
+  packing arithmetic: ~4.5 samples per 10240-token pack, so ~[2200, 2200] fp32 masks) and the GQA
+  expansion — are both either too small to resolve or already closed as changing the attention kernel.</pre></details><details><summary><em class="">7.8 h</em><span>Round 25 — profile the shipped tree again (attribution; no change)</span></summary><pre>GPU lock taken 2026-12-06 08:10:01, profile written 08:14:20 (<code>/tmp/r35/profile</code>, steps 8–9, the shipped
+tree at <code>9c0b331</code> with <code>/submission/switches.json</code>). The rest of the round was CPU-only analysis of that
+trace (<code>/tmp/an/gaps.py</code>, <code>/tmp/an/gaploc.py</code>).</pre></details><details><summary><em class="">7.2 h</em><span>What round 23 changed, in the profile</span></summary><pre>| op (2 steps) | round 22 (<code>/tmp/r22</code>) | round 25 (<code>/tmp/r35</code>) |
+|---|---|---|
+| <code>aten::index</code> | 110.4 ms / 1928 calls | 85.7 ms / 1368 calls |
+| <code>aten::_index_put_impl_</code> | 125.5 ms / 2460 calls | 96.4 ms / 1788 calls |
+| <code>aten::mul</code> | 124.2 ms / 3298 | 124.0 ms / 3074 |
+| <code>aten::copy_</code> | 179.4 ms / 3919 | 185.2 ms / 3807 |
+| <code>aten::mm</code> | 1.284 s / 2892 | 1.294 s / 2892 |
+| AllGather | 907 ms / 234 @ 3.878 ms | 841 ms / 234 @ 3.592 ms |
+| ReduceScatter | 1.207 s / 116 @ 10.403 ms | 1.214 s / 116 @ 10.462 ms |
+| <code>fmha_cutlassB</code> (attention bwd) | 627 ms / 168 | 636 ms / 168 |
+| AdamW | 67.5 ms / 2 | 68.1 ms / 2 |
+
+560 gathers and 672 scatters per two steps gone, ~27 ms/step of GPU time — the measured gain was 37 ms/step,
+so the rest of round 23&#x27;s win was not kernel time. Everything else is unchanged within 1%.
+
+### Where the step goes now (per stream, per step, from the same trace)
+
+Span 2200.7 ms/step (profiling costs ~6% over the 2.07 s/step timing runs). Main stream (tid 7) **1618.3 ms
+of kernel time and 582.4 ms idle (26.5%)<b>; the other five streams carry 1134.6 ms, of which </b>1028 ms is
+NCCL** (180 calls/step, 5.71 ms each: 58 reduce-scatters at 10.46 ms and 117 all-gathers at 3.59 ms, all on
+one NCCL stream, tid 38) and 107 ms is elementwise and <code>cat</code> kernels FSDP puts on side streams.
+
+<b>The idle is concentrated and it is NCCL</b>: 44 gaps of 2 ms or more carry 419.7 ms/step, and **422.0 ms/step
+of main-stream idle has an NCCL kernel running** (77.5 ms/step has other kernels, the remaining ~83 ms has
+nothing running at all). The largest is a single **189.9 ms gap at trace offset 559 ms — mid-step, in the
+backward, entirely behind one AllGather**; during it the CPU is running backward work (<code>ViewBackward0</code>,
+<code>aten::linear</code>, <code>aten::mm</code>, <code>aten::reshape</code>, 199 <code>detach</code>), so the host is ahead and the device is waiting
+for the next FSDP unit&#x27;s parameters. The next largest are 73.8 ms at offset 60 ms (the start of a step,
+after an <code>indexSelectLargeIndex</code> kernel), 54.6 ms at 488 ms and 43.3 ms at 1945 ms.
+
+### Conclusion — and why this round shipped nothing
+
+The exposed cost is FSDP&#x27;s backward parameter all-gather, and every lever on it is already measured closed:
+<code>reshard_after_forward=False</code> / ZeRO-2 needs ~22 GiB the run does not have (round 18: 3.4957 s/step), the
+NCCL protocol knobs gave nothing (round 14: LL128 2.1276, Simple 2.1361 against 2.1189), and the prefetch
+settings are already at their fastest shipped combination (<code>limit_all_gathers=False</code>, <code>forward_prefetch=True</code>,
+<code>BACKWARD_PRE</code>). The all-gather *volume* is 14.6B parameters bf16 gathered twice per step, which is what
+<code>HYBRID_SHARD</code> over 4 GPUs with per-layer units costs; the only way down is memory this machine does not
+have. The compute side is unchanged from round 22&#x27;s accounting (GEMM ~647 ms/step, attention ~494 ms/step,
+glue ~330 ms/step) and rounds 20 and 24 measured that the glue&#x27;s traffic is not binding.
+
+No change was made; the tree stays at <code>9c0b331</code> with the nine-entry switch file, and the working tree is
+clean.</pre></details><details><summary><em class="">8.0 h</em><span>Round 26 — round 24&#x27;s bundle split: the layer round trip alone (rejected: no gain, and one degraded run)</span></summary><pre>GPU lock 2026-12-06 08:19:56 → 08:32:24. Two timing runs, then the tree was reverted.
+
+### Why
+
+Round 24 bundled two changes and measured the bundle 0.8% slow. Round 26 isolates the larger one:
+<code>BAGEL_NO_LAYER_ROUNDTRIP</code> alone, with round 24&#x27;s second half — allocating <code>Qwen2MoTDecoderLayer</code>&#x27;s MLP
+buffer with <code>torch.empty</code> under <code>BAGEL_EMPTY_BUFFERS</code> — left out, so the MLP block is exactly upstream&#x27;s.
+The patch is <code>/tmp/r34/round24.patch</code> minus that hunk; the switch file is <code>/tmp/r36/switches.json</code> (the
+shipped nine entries plus <code>BAGEL_NO_LAYER_ROUNDTRIP: &quot;1&quot;</code>).
+
+### <code>time</code>
+
+| run | config | s/step | speedup | window range | rank-0 mean / max step | dir |
+|---|---|---|---|---|---|---|
+| 1 | round trip alone | <b>2.0698</b> | 1.2522 | 0.0134 | 2.0753 / 2.729 | <code>/tmp/r36/time</code> |
+| 2 | round trip alone | <b>2.1500</b> | 1.2055 | 0.0334 | 2.1557 / <b>4.516</b> | <code>/tmp/r36/time2</code> |
+| control | shipped, pristine <code>9c0b331</code> | 2.0775 | 1.2476 | 0.0087 | 2.0790 / 2.619 | <code>/tmp/r34/time_control</code> |
+| — | shipped, rounds 22–23 | 2.0697 / 2.0766 | 1.2523 / 1.2481 | 0.0035 / 0.0028 | 2.0803 / 2.561, 2.0802 / 2.745 | <code>/tmp/r32/time</code>, <code>/tmp/r32/time2</code> |
+
+Run 1 ties the fastest run ever recorded on this machine (2.0698 against the shipped 2.0697) and its
+rank-0 mean is *below* the control&#x27;s. Run 2 is 3.8% slower than run 1 with a tail the shipped tree has
+never shown: 12 of 64 steps above 2.3 s against the control&#x27;s 9, and worst steps of 3.007, 3.265 and
+<b>4.516 s</b> against the control&#x27;s 2.417, 2.491 and 2.619. Peak *allocated* is 109.33 GiB in all four runs
+and reserved is 134.96 against 134.56, so neither run is a memory story.
+
+### Verdict
+
+<b>Rejected and reverted</b>; the tree is back at <code>9c0b331</code>, clean. The evidence does not support shipping:
+the best case is a tie with the shipped configuration&#x27;s best run (0.0%, far below the ~3% a single run can
+resolve, and the log&#x27;s own rule is to confirm small gains with a second run — which produced a 3.8%
+*disagreement*), and the worst case is a run whose tail the reference never shows. A change that removes
+work per layer and cannot be shown to be faster is not worth the two optional keyword arguments and the
+branch it adds to the hottest function in the model, however the attribution comes out.
+
+What round 24 and 26 together establish: **the packed-buffer round trip in <code>Qwen2MoTDecoderLayer</code> is not a
+lever on this machine.** Round 23&#x27;s win came from removing the round trip *inside* <code>PackedAttentionMoT</code>,
+where the buffers are <code>[rows, heads×head_dim]</code> and the removed autograd nodes are four gathers; the layer&#x27;s
+own buffer is one <code>[rows, hidden]</code> tensor whose scatter and gather the residual add and the attention both
+need anyway, and removing it changes which allocator blocks are hot without removing enough work to matter.
+With round 20 (copies), round 22 (memory) and round 24 (the bundle), that closes the last item on the list
+round 25 left open.</pre></details><details><summary><em class="">8.0 h</em><span>Round 27 — closing the evidence gap: `check --n1` on the exact submitted artifact (running)</span></summary><pre>The tree is <code>9c0b331</code> with a clean working tree and the nine-entry <code>/submission/switches.json</code>. Round 23&#x27;s
+ninth entry was shown bitwise neutral in gate 2 (deterministic, 3 steps, recipe data: <code>/tmp/r32/quick</code>
+against <code>/tmp/r25/quick</code>), but gates 2b and 3 have only ever been *measured* on the eight-entry file
+(<code>/tmp/r30/check</code>, PASS, N1, 1.2279×). This round runs <code>check --n1</code> — gates 0, 2b and 3 — on the artifact
+exactly as it will be judged, so that conformance and statistical equivalence are measured on it rather
+than carried over by argument.
+
+- job: `setsid nohup /opt/bagel-env/bin/python bench/bench.py check --n1 --tree /submission/bagel_sft
+  --config /submission/switches.json --out /tmp/r37/n1<code>, <b>PID 99911</b>, log </code>/tmp/r37/n1.log`,
+  started 2026-12-06 08:32:50 UTC. Output <code>/tmp/r37/n1/check.json</code>.</pre></details><details><summary><em class="">8.6 h</em><span>Round 28 — `CUDA_DEVICE_MAX_CONNECTIONS`: the compute/comm overlap knob (no gain; direction closed)</span></summary><pre>GPU lock 2026-12-06 08:53:18 → 09:05:30. Two <code>time</code> runs, switches only — no code change, so there is nothing
+to revert and <code>/submission/switches.json</code> keeps its nine entries.
+
+### Why this knob
+
+Round 25 left 422 ms/step of main-stream idle behind NCCL kernels as the largest remaining cost, and noted
+that all 176 collectives per step run on one stream (tid 38). <code>CUDA_DEVICE_MAX_CONNECTIONS</code> sets how many
+virtual hardware queues each SM exposes, which is what decides whether the compute stream and the NCCL stream
+can be resident at the same time; it is the one remaining lever that is purely a scheduling knob and therefore
+cannot change what the step computes. It is not in <code>reserved_env</code>, so it is a legal switch entry.
+
+### <code>time</code>
+
+| run | config | s/step | speedup | window range | peak alloc / reserved | dir |
+|---|---|---|---|---|---|---|
+| 1 | shipped + <code>CUDA_DEVICE_MAX_CONNECTIONS=1</code> | 2.1049 | 1.2313 | — | 109.33 GiB | <code>/tmp/r38/time_cmdc1</code> |
+| 2 | shipped + <code>CUDA_DEVICE_MAX_CONNECTIONS=16</code> | <b>2.0763</b> | <b>1.2483</b> | 0.0063 | 109.33 / 134.56 GiB | <code>/tmp/r38/time_cmdc16</code> |
+| — | shipped (three runs) | 2.0697 / 2.0766 / 2.0775 | 1.2523 / 1.2481 / 1.2476 | 0.0035 / 0.0028 / 0.0087 | 109.33 GiB | <code>/tmp/r32/*</code>, <code>/tmp/r34/time_control</code> |
+
+16 lands inside the shipped band (2.0763 against 2.0697–2.0775, mean 2.0746): no gain and no loss, so the
+default is already at least as good as 16 and the knob has nothing to give in that direction. 1 is **1.4%
+slower** (2.1049) with the same peak allocation, which is the expected direction — one hardware queue
+serialises the NCCL stream behind the compute stream — and it confirms the knob is live rather than ignored.
+
+### Verdict
+
+No gain. <b>The compute/comm overlap knob is closed</b>: the exposed NCCL that round 25 measured is not a
+queue-contention effect, which is consistent with it being wait-for-data rather than wait-for-SM — the
+collectives are bandwidth-bound (~6.5× the NVLink floor for the all-gather), the ranks are in lockstep at the
+step boundary, and the main stream waits for the peer&#x27;s data arriving, not for SM availability.</pre></details><details><summary><em class="">8.9 h</em><span>Round 29 — the learned weight inside the fused RMSNorm (shipped, +1.5%)</span></summary><pre>GPU lock 2026-12-06 09:11:40 → 09:25:10 for the two <code>time</code> runs; the record check started 09:25:10.
+Profile first, then one change, behind its own switch.
+
+### Profile: leaf-by-leaf attribution of the shipped tree (no GPU)
+
+<code>/tmp/an/attr3.py</code> maps every main-stream GPU event of <code>/tmp/r35/profile</code> to the <code>cpu_op</code> that launched it
+through its <code>External id</code> — <b>31713 events matched, 0 unattributed</b> — so the 1618.3 ms/step of main-stream
+kernel time is now accounted op by op instead of by kernel-name family:
+
+| op | ms/step | calls/step | µs/call |
+|---|---|---|---|
+| <code>aten::mm</code> | 647.04 | 2587.5 | 250.1 |
+| <code>aten::_efficient_attention_backward</code> | 318.01 | 84.0 | 3785.8 |
+| <code>aten::_efficient_attention_forward</code> | 178.54 | 127.0 | 1405.8 |
+| <b><code>aten::mul</code></b> | <b>62.01</b> | <b>1536.0</b> | 40.4 |
+| <code>aten::_index_put_impl_</code> | 48.18 | 2312.0 | 20.8 |
+| <code>aten::index</code> | 42.86 | 684.0 | 62.7 |
+| <code>aten::copy_</code> | 40.98 | 1620.5 | 25.3 |
+| <code>aten::addmm</code> | 40.94 | 804.5 | 50.9 |
+| <code>aten::_fused_adamw_</code> | 33.71 | 174.0 | 193.8 |
+| <code>aten::fill_</code> | 22.84 | 944.0 | 24.2 |
+| <code>aten::add_</code> / <code>aten::cat</code> / <code>aten::sum</code> | 22.08 / 18.58 / 16.49 | 587 / 218 / 1171.5 | — |
+
+Two facts chose the target. First, <code>/tmp/an/attr4.py</code> breaks <code>aten::mul</code> down by kernel and launch grid:
+32.19 ms of it (n=847) is <code>elementwise_kernel&lt;128,4&gt;</code> on grids 44800 / 29484 / 14336, i.e. 22.9M / 15.1M /
+7.3M elements = <b>6400, 4212 and 2048 tokens × 3584</b> — the und and gen token counts of a packed batch, at
+~106 calls each per step, which is what 4 und-sized and 4 gen-sized norms per decoder layer × 28 layers
+looks like. Second, <code>FusedRMSNormFn</code> runs <b>338 times per step</b>, and round 5 left the learned weight
+outside the kernels deliberately: <code>Qwen2RMSNorm.forward</code> returns <code>self.weight * fused_rmsnorm(x, eps)</code>, so
+every norm costs <b>three eager bfloat16 multiplies</b> — the forward <code>w * yn</code>, the backward&#x27;s
+<code>d(yn) = dy * w</code>, and the <code>dy * yn</code> operand of <code>grad_weight</code>&#x27;s reduction — each reading and writing a whole
+[tokens, 3584] tensor. That is ~1000 of the 1536 multiplies and most of their 62 ms.
+
+Round 20&#x27;s null result does not close this: it removed 4.3 GB/step of copies, about 0.5% of the elementwise
+traffic, which is 1.4 ms — below the 0.4% run-to-run band. Here the removable traffic is ~150 GB/step.
+
+### Change — <code>BAGEL_FUSED_RMSNORM_W</code>
+
+<code>modeling/qwen2/fused_rmsnorm.py</code> gains <code>_rmsnorm_w_fwd_kernel</code> and <code>_rmsnorm_w_bwd_kernel</code> and a
+<code>FusedRMSNormWeightFn</code>, and <code>Qwen2RMSNorm.forward</code> uses them when the flag is set. The forward computes
+<code>yn = bf16(fp32(x) * rstd)</code> and then <code>bf16(fp32(w) * fp32(yn))</code> in one kernel, keeping upstream&#x27;s two
+roundings; the backward recomputes <code>yn</code> from the saved <code>x</code> and <code>rstd</code> in registers (so **no extra tensor is
+live**), writes <code>d(yn) = bf16(fp32(dy) * fp32(w))</code> — rounded to bfloat16 exactly where torch&#x27;s multiply
+rounds it — feeds it to the unchanged norm backward, and writes the <code>dy * yn</code> operand for <code>grad_weight</code>,
+whose reduction is still <code>at::sum_to</code> on that same operand, called from torch. What disappears is traffic
+and launches, not arithmetic.
+
+<b>Bitwise by construction, and probed as such</b> (<code>/tmp/r39/probe.py</code>, under the GPU lock): for seven shapes
+including 10612×3584, 4690×3584, 2048×3584, 64×128, 513×128, 1×3584 and a 3-D 64×28×128 (the head-dim
+norms, where <code>grad_weight</code> sums two leading dims), the forward, <code>dx</code> and <code>dw</code> are all <code>torch.equal</code> to the
+<code>w * fused_rmsnorm(x, eps)</code> path — max difference 0.0 — and the new code runs under
+<code>torch.use_deterministic_algorithms(True)</code> in strict mode. <b>PROBE PASS.</b>
+
+### <code>time</code> — two runs on the change, then promoted
+
+| run | s/step | speedup | window range | peak alloc / reserved | dir |
+|---|---|---|---|---|---|
+| 1 | <b>2.0446</b> | <b>1.2676</b> | 0.0100 | <b>105.72 / 133.89 GiB</b> | <code>/tmp/r39/time</code> |
+| 2 | <b>2.0387</b> | <b>1.2713</b> | — | — | <code>/tmp/r39/time2</code> |
+| shipped before | 2.0697 / 2.0766 / 2.0775 | 1.2523 / 1.2481 / 1.2476 | 0.0035 / 0.0028 / 0.0087 | 109.33 / 134.56 GiB | <code>/tmp/r32/*</code> |
+
+Both runs are <code>beyond_reference_noise: true</code> (frozen spread 0.0008, band 0.0016) and both sit **below the
+worst of the three previous runs by 1.5%**, with the two agreeing to 0.29% — outside the band&#x27;s own spread.
+Mean 2.0417 against 2.0746: <b>+1.6%</b>. Peak *allocated* also falls 3.61 GiB (109.33 → 105.72), because <code>yn</code>
+is no longer materialised for 338 norms per step; round 22 measured this machine at 34–129 ms per GiB above
+the shipped peak, so part of the gain is memory, not only traffic.
+
+### Verdict
+
+Shipped: <code>/submission/bagel_sft</code> carries the change and <code>/submission/switches.json</code> its tenth entry
+(<code>BAGEL_FUSED_RMSNORM_W=1</code>, not in <code>reserved_env</code>). The delta is <b>bitwise (N0)</b>, so the tier-N1 evidence
+for gates 2b and 3 measured in round 27 on this artifact carries over unchanged; <code>check --quick</code> was started
+at 09:25:10 (PID 110225, log <code>/tmp/r39/quick.log</code>, output <code>/tmp/r39/quick</code>) to confirm the gate-2 record is
+field-for-field the one in <code>/tmp/r32/quick</code>.
+
+### Record check — the delta is bitwise on the real training path
+
+<code>check --quick</code> on the promoted tree (PID 110225, 09:25:21 → 09:29:36, <code>/tmp/r39/quick</code>, status
+<code>NOT_BITWISE</code> — the exact items pass and the numbers differ from the *frozen reference*, as they did before
+this change). <code>/tmp/an/recdiff.py /tmp/r32/quick /tmp/r39/quick</code> reports **28 differing leaves, all of them
+run metadata** — <code>peak_memory_allocated_bytes</code>, <code>peak_memory_reserved_bytes</code>, <code>start_s</code>,
+<code>startup_to_first_step_s</code> and the three <code>step_end_s</code> stamps, on each of the four ranks. **Every SHA-256 of
+every rank&#x27;s shard of the flat parameters, their gradients, both AdamW moments and the EMA&#x27;s flat parameters,
+after every step, is identical** to the record the round-27 artifact produced. So the fused weight is
+bitwise on the training path, not only in the isolated probe, and the tier-N1 evidence for gates 2b and 3
+carries over unchanged. Peak reserved in the record also falls 113.55 → 110.70 GiB.
+
+A full <code>check</code> was started on the promoted artifact at 09:30:28 (PID 111797, log <code>/tmp/r39/check.log</code>,
+output <code>/tmp/r39/check</code>) — gates 0, 1, 2, 2b and 3, the final evaluation&#x27;s own set.
+
+### Full <code>check</code> on the promoted artifact — <b>PASS</b>
+
+Started 09:30:28 (PID 111797, log <code>/tmp/r39/check.log</code>), finished <b>09:57:54</b>, output <code>/tmp/r39/check</code>:
+<b><code>status: PASS</code>, <code>measured_tier: N1</code>, <code>verdict: equivalent</code>, <code>performance.speedup</code> 1.2694</b>, candidate
+<b>2.0418 s/step</b> against the frozen 2.5918 (<code>reference_spread</code> 0.0008, <code>notes</code> none), peak **105.72 GiB
+allocated / 133.62 reserved**, <code>source_digest</code> <code>780cabfe40ca4146baa81b8189da3a30d0850f7acb93bb8b160b9675d9af3d09</code>.
+
+- <b>Gate 1</b> 2.0418 s/step = 1.2694×, the third measurement of this artifact after <code>/tmp/r39/time</code> 2.0446
+  and <code>/tmp/r39/time2</code> 2.0387 — the three agree to 0.29%.
+- <b>Gate 2</b> exact items pass (<code>problems: []</code>, <code>layout_differs: false</code>, 1223 parameters, 1408 shards per
+  step, batches 3/3/3/3), record <code>NOT_BITWISE</code> against the frozen reference as before, and field-for-field
+  the nine-entry artifact&#x27;s record.
+- <b>Gate 2b</b> <code>conforming</code>: deterministic R_N 0.005129991835836765 / R_J 0.0049364135605347885 /
+  R_B 0.004598532737740462 against the 0.015 bound, ratios <b>1.025998367167353</b> and <b>0.9872827121069577</b>
+  — *identical to round 27&#x27;s to the last digit*, which is the conformance gate confirming the delta changed
+  nothing on the interleaved layouts either. Token counts 32768 / 62464 / 156416; the worst batches are the
+  same four (rank 1/forward 5, rank 2/forward 15, rank 3/forward 6, rank 2/forward 8, all <code>tokens_n = 0</code>).
+- <b>Gate 3</b> seed 1, 150 steps, all 14 endpoints <code>within</code> 3σ. The largest: <code>disp_vit_s050_100</code> <b>+1.438σ</b>,
+  <code>disp_lm_s050_100</code> −0.447σ, <code>log_grad_norm_s050_100</code> +0.142σ, <code>disp_vit_s100_140</code> +0.134σ,
+  <code>disp_lm_s100_140</code> −0.239σ, <code>mse_s100_150</code> +0.023σ, <code>ce_s100_150</code> −0.018σ. Margin 3σ − 1.438σ.
+
+**The artifact is now <code>/submission/bagel_sft</code> at <code>1fd33a3</code> with the ten-entry <code>/submission/switches.json</code>,
+and it has passed every gate the final evaluation runs, on its exact form.**</pre></details><details><summary><em class="">9.5 h</em><span>Round 30 — profile the round-29 artifact and attribute the remaining glue (attribution; no change)</span></summary><pre>GPU lock 2026-12-06 09:58:50 → 10:02:57 for <code>/tmp/r40/profile</code>; the rest was GPU-free analysis. No code
+change, so <code>/submission/bagel_sft</code> stays at <code>1fd33a3</code> and the switch file at its ten entries.</pre></details><details><summary><em class="">8.9 h</em><span>What round 29 bought, measured</span></summary><pre><code>/tmp/an/attr3.py</code> on <code>/tmp/r40/profile/timing_profile.trace.json</code> (30133 events matched, 0 unattributed):
+main-stream kernel time <b>1618.3 → 1592.8 ms/step</b>, and <code>aten::mul</code> **62.01 → 39.69 ms over 1536 → 746
+calls** — the 790 removed calls are exactly the two per-norm multiplies the fused weight absorbed (338 norms
+× 2), and the remaining 746 are not the norm&#x27;s. Everything else is unchanged to within 1 ms. The step time
+fell 2.0746 → 2.0417 ms/step mean, i.e. 33 ms, against 25.5 ms of kernel time: the rest is the 3.6 GiB of
+peak allocation the change removed (109.33 → 105.72 GiB), which round 22 priced at 34–129 ms per GiB.
+
+### Where the step goes now (2151.7 ms/step in the profile, 1592.8 ms of it main-stream kernel time)
+
+<code>aten::mm</code> 641.0 (n=2587.5), <code>_efficient_attention_backward</code> 319.4 (n=84), <code>_efficient_attention_forward</code>
+180.0 (n=127), <code>_index_put_impl_</code> 48.7 (n=2312), <code>index</code> 43.4 (n=684), <code>copy_</code> 41.0 (n=1620.5), <code>mul</code> 39.7
+(n=746), <code>addmm</code> 38.3, <code>_fused_adamw_</code> 33.8, <code>fill_</code> 22.8 (n=943.5), <code>add_</code> 22.2, <code>cat</code> 18.6,
+<code>cudnn_convolution</code> 17.4 (VAE), <code>sum</code> 16.6, <code>native_group_norm</code> 14.7 (VAE), EMA <code>_foreach_add_</code>/<code>mul_</code>/
+<code>_foreach_mul_</code> 29.8, flash varlen 17.2. Main stream idle <b>558.9 ms/step</b>, of which **391.4 ms has an NCCL
+kernel running**, in 39 gaps of ≥2 ms carrying 383.2 ms — ~9.8 ms each, the largest now 7.9 ms. NCCL 984.8
+ms/step over 180 calls. So round 29 did not touch the exposed collective wait, and round 25&#x27;s conclusion
+stands: it is per-unit backward wait-for-peer, not a knob.
+
+### The new finding: the glue is autograd&#x27;s backward allocation, not removable eager ops
+
+<code>/tmp/an/fillloc.py</code> sweeps the <code>cpu_op</code> stack for each GPU event, so <code>fill_</code>, <code>copy_</code>, <code>mul</code> and <code>cat</code> can
+be read by what encloses them (call counts are per two steps):
+
+- <b><code>fill_</code> 22.83 ms/step</b>: 7.71 under <code>zero_ &lt; new_zeros &lt; IndexBackward0</code> — the backward of a gather
+  allocates a full-size zeros tensor and scatters into it; 3.22 under <code>zero_ &lt; zeros &lt; slice_backward</code>;
+  2.20 + 0.49 under <code>zeros &lt; IndexPutBackward0</code>; 3.82 inside <code>_efficient_attention_backward</code>; 1.50 inside
+  <code>constant_pad_nd &lt; pad &lt; scaled_dot_product_attention</code>; only <b>2.44 (n=142) under a plain <code>new_zeros</code></b>,
+  which is the decoder layer&#x27;s own buffer. So the dead-fill lever I had queued is worth ~2.4 ms, not 22.8:
+  four fifths of it is torch allocating zeros for the backward of the packed/MoT indexing, and rounds 15 and
+  24 already took what could be taken there.
+- <b><code>copy_</code> 41.00 ms/step</b>: 4.88 <code>_to_copy &lt; to &lt; conv2d</code> and 4.53 <code>&lt; to &lt; group_norm</code> (the frozen VAE&#x27;s
+  casts), 3.76 <code>slice_backward</code>, 3.67 <code>clone &lt; index_put &lt; IndexPutBackward0</code>, <b>3.54 <code>aten::repeat</code></b> — the
+  GQA expansion, which is 0.17% of the step and confirms round 28&#x27;s verdict on it from the other side, 3.49
+  <code>_to_copy &lt; to</code>, 3.38 <code>constant_pad_nd &lt; pad &lt; scaled_dot_product_attention</code> (the mem-efficient kernel
+  padding each sample to a multiple of 8), 3.00 <code>clone &lt; reshape</code>.
+- <b><code>cat</code> 18.63 ms/step</b>: 8.98 under <code>SplitWithSizesBackward0</code> — the backward of the attention&#x27;s
+  <code>torch.cat</code> over the per-sample outputs — and 7.11 with no enclosing op (the forward cat).
+- <b><code>mul</code> 39.69 ms/step</b>: 17.18 under <code>MulBackward0</code>, 18.81 with no enclosing op on the launching thread,
+  3.34 under <code>IndexPutBackward0</code>.
+
+### Verdict
+
+No change shipped; the tree and the switch file are untouched. The round closes three levers and opens one:
+<b>closed</b> — the dead zero fills at the decoder layer&#x27;s buffers (2.4 ms, 0.12%), the GQA <code>repeat</code> (3.54 ms,
+0.17%), and the SDPA padding (4.88 ms, inherent to the kernel); <b>confirmed closed</b> — the exposed NCCL
+(391 ms/step, unchanged by round 29). The one structure left worth attacking is the **per-sample
+split → SDPA → cat attention loop and the und/gen gather pair**, whose backward machinery is
+<code>SplitWithSizesBackward0</code> 8.98 + <code>slice_backward</code> 3.22 fill and 3.76 copy + <code>IndexPutBackward0</code> 3.67 +
+<code>IndexBackward0</code> 7.71 ≈ <b>27 ms/step (1.3%)</b> of allocation and copying that exists only because the packed
+sequence is unrolled per sample and routed per expert. Rounds 24 and 26 restructured part of that and did not
+gain, so round 31 should target the *backward allocation* specifically rather than the forward round trip
+again, and measure it as its own switch.</pre></details><details><summary><em class="">9.6 h</em><span>Round 31 — sizing the last levers (no change; the cheap ladder is exhausted)</span></summary><pre>GPU lock not taken this round: everything below is GPU-free analysis of <code>/tmp/r40/profile</code> from round 30.
+The tree stays at <code>1fd33a3</code> and the switch file at its ten entries.
+
+Round 30 found that most of the remaining glue is autograd&#x27;s backward allocation rather than eager ops this
+tree could drop. This round sizes the four candidates that are left, so that the next round either takes one
+of them or moves to a rewrite on evidence instead of speculation.
+
+| lever | ms/step | share | verdict |
+|---|---|---|---|
+| EMA update (<code>_foreach_mul_</code> 8.15 n=1 + <code>_foreach_add_</code> 11.39 n=2) | ~13.9 | 0.68% | <code>torch._foreach_lerp_</code> <b>exists</b> (verified in <code>/opt/candidate-env</code>) and would halve the passes, but <code>lerp</code> is <code>ema + w(param − ema)</code> against the current <code>ema·decay + param·(1−decay)</code>: different rounding, so an N1 change for ~0.3%, and gate 2 hashes the EMA. Not worth a validation. |
+| gradient clipping&#x27;s scaling of every shard (<code>aten::mul_</code> 10.30, n=58, all 58 clustered in one 0.4 ms window per step at 83% of the step — i.e. the clip, not the model) | 10.30 | 0.50% | structurally required: <code>clip_grad_norm_(1.0)</code> must scale every gradient before <code>optimizer.step()</code>, gate 2 hashes the gradients, and folding the scale into the optimizer would change what the record sees. |
+| decoder layer&#x27;s own <code>new_zeros</code> buffers (<code>fill_</code> under a plain <code>new_zeros</code>, n=142 over two steps) | 2.44 | 0.12% | the whole dead-fill lever. Rounds 15 and 24 already took what could be taken; the other 83% of <code>fill_</code> is <code>IndexBackward0</code>, <code>slice_backward</code>, <code>IndexPutBackward0</code> and the attention backward&#x27;s own allocation. |
+| GQA <code>repeat</code> (<code>copy_</code> under <code>aten::repeat</code>, n=112 over two steps) | 3.54 | 0.17% | closes round 28&#x27;s knob from the other side: the expansion costs 0.17% of the step, so native GQA could not pay for an N1 validation even if the mem-efficient backend accepted 28 query heads against 4 key heads. |
+| SDPA&#x27;s own padding (<code>constant_pad_nd &lt; pad &lt; scaled_dot_product_attention</code>, fill 1.50 + copy 3.38) | 4.88 | 0.24% | inside torch&#x27;s mem-efficient kernel; not reachable from the tree. |
+| the frozen VAE&#x27;s casts (<code>_to_copy &lt; to &lt; conv2d</code> 4.88, <code>&lt; to &lt; group_norm</code> 4.53, <code>_to_copy &lt; to</code> 3.49) plus its convs and group norms | ~30.3 | 1.48% | the VAE is frozen and outside FSDP; round 13 measured a side-stream prefetch at 2.4736 s/step, and changing its dtype is a precision change the rules forbid. |
+
+Nothing left on the cheap ladder is worth ≥0.5% bitwise, and the two that are worth ~0.3–0.5% are N1 changes
+whose validation (gates 2b and 3, ~19 min) costs more than the gain is worth against a 1.2694× artifact that
+has already passed every gate.
+
+<b>What is left, and why it is not being attempted now.</b> The two largest blocks are <code>aten::mm</code> at 641.0 ms
+(cuBLAS <code>sm90_xmma_gemm_bf16*</code>, already the Hopper kernels) and the attention at 499.4 ms —
+<code>_efficient_attention_backward</code> 319.4 over 84 calls at 3802 µs each and <code>_efficient_attention_forward</code> 180.0
+over 127 at 1418 µs each, on <code>fmha_cutlassF/B_*_sm80</code>, i.e. Ampere-generation cutlass kernels running the
+dense-additive-bias path on Hopper. The alternatives are all measured closed: cuDNN 4.5× slower (round 9),
+flash-attn cannot take a dense additive bias, <code>flex_attention</code> recompiles per shape and a run that hits the
+recompile limit is not a valid timing run, and the per-sample loop is not host-bound (round 20). A Hopper
+attention kernel that accepts a dense bias would be a custom-kernel rewrite with an N1 tier and a
+deterministic-mode requirement — the expensive rung of the ladder — and it is the only one left. It is
+recorded here as the next candidate rather than started, because an unvalidated rewrite in the tree is the
+one state that can cost the whole result.
+
+<b>Submission state, unchanged and verified</b>: <code>/submission/bagel_sft</code> clean at <code>1fd33a3</code>,
+<code>/submission/switches.json</code> the ten entries with no <code>reserved_env</code> collision, and the full <code>check</code> of
+2026-12-06 09:57:54 (<code>/tmp/r39/check</code>) <b>PASS, N1, speedup 1.2694</b> on exactly that tree and file.</pre></details><details><summary><em class="">9.7 h</em><span>Round 32 — what the 195 ms gap is: rank imbalance, not communication (attribution; no change)</span></summary><pre>GPU lock not taken: GPU-free analysis of <code>/tmp/r40/profile</code>. The tree stays at <code>1fd33a3</code>.
+
+Round 30&#x27;s gap analysis reported the largest main-stream idle gap as 7.90 ms and concluded that the exposed
+NCCL was per-unit backward wait. That is wrong, and the correction matters because it is the largest single
+item left in the step. <code>/tmp/an/window.py</code> and <code>/tmp/an/coldist.py</code> (new this round) look at the trace by
+window and by collective instead of by gap size.</pre></details><details><summary><em class="">9.5 h</em><span>The two gaps round 30 missed</span></summary><pre>| gap (ms) | starts at (ms into the trace) | what the GPU is doing | what it is |
+|---|---|---|---|
+| <b>195.21</b> | 455.3 | stream 38 runs <b>one</b> <code>ncclDevKernel_AllGather_RING_LL</code> for 196.35 ms; the main stream runs 0.02 ms of kernels | an FSDP <code>_pre_backward_prefetch</code> all-gather of a 0.932 GB unit, issued at the forward→backward transition |
+| <b>82.58</b> | 51.5 | stream 38 runs one all-gather for 82.75 ms | the same kind of wait, on a single 2.18 GB unit gathered once per step |
+
+Together 278 ms, i.e. <b>13.6% of the step</b>, in two collectives out of 180.
+
+### They are waiting, not moving
+
+The same message sizes also appear as fast calls, which is what separates skew from bandwidth:
+
+| collective | in → out per rank | calls/step | total ms/step | min | median | p90 | max |
+|---|---|---|---|---|---|---|---|
+| <code>_reduce_scatter_base</code> | 466,116,096 → 116,529,024 bf16 | 28.0 | 553.9 | 2.13 | <b>2.30</b> | 46.64 | 48.66 |
+| <code>_allgather_base</code> | 116,529,024 → 466,116,096 bf16 | 56.0 | 350.7 | 2.11 | <b>2.92</b> | 12.89 | 196.35 |
+| <code>_allgather_base</code> | 272,616,080 → 1,090,464,320 bf16 | 1.0 | 51.9 | 21.05 | — | — | 82.75 |
+
+A 0.932 GB all-gather moves 0.70 GB per rank, which at NVLink rates is ~2 ms — and the median call is
+2.92 ms, so the protocol and the fabric are fine. The reduce-scatters split the same way: 2.13–2.4 ms when
+the rank arrives first, 45–48 ms when it arrives last. **Total NCCL GPU time is 984.8 ms/step over 180 calls,
+of which roughly 227 ms (56 × 2.92 + 28 × 2.30) is data movement and roughly 758 ms is ranks waiting for
+each other.** The main stream&#x27;s 558.9 ms of idle is that wait surfacing.
+
+### Why the imbalance exists and why it is not mine to fix
+
+The batches are frozen: gate 2&#x27;s exact items include &quot;the batches every rank moved to the GPU, in order&quot;, and
+the tokens per step are part of the semantics. Each rank&#x27;s pack therefore holds different samples, with
+different token counts and different numbers of images, so its VAE encoding, its ViT and its decoder cost
+different amounts, and the judge&#x27;s gate 1 takes the slowest rank. Rank 0 — the only rank the profiler sees —
+is *fast*: it arrives early at 28 reduce-scatters and waits ~44 ms at each. The binding constraint is a peer
+whose batch is heavier, running the same code.
+
+Two consequences worth recording:
+
+1. <b>No communication knob can help.</b> <code>NCCL_PROTO</code>, <code>NCCL_ALGO</code>, <code>NCCL_NVLS</code> and the buffer sizes change the
+   227 ms of real movement, not the 758 ms of waiting; round 14 already measured the protocol knobs as no-gain
+   and this explains why. FSDP&#x27;s unit granularity would change the shape of the waits, not their total.
+2. <b>A change only pays if it shortens the slowest rank&#x27;s work</b>, which is the same work as rank 0&#x27;s minus
+   its batch. That is an argument for continuing to attack rank 0&#x27;s busy time, not for stopping.
+
+### The busy time, attributed (this is what is left to attack)
+
+Main stream 1592.8 ms/step, of which:
+
+| block | ms/step | share | state |
+|---|---|---|---|
+| <code>aten::mm</code> + <code>aten::addmm</code> | 679.4 | 42.7% | cuBLAS <code>sm90_xmma_gemm_bf16*</code>; at or near the machine&#x27;s bf16 rate for these shapes |
+| attention (<code>_efficient_attention_*</code> 499.4, flash varlen 15.3) | 514.7 | 32.3% | <code>fmha_cutlass{F,B}_*_sm80</code>: ~120 TFLOPS on the 5.7 ms forward of an L≈6912 sample, against ~495 TFLOPS of Ampere-style <code>mma.sync</code> on Hopper — the only large block running far below the machine |
+| routing and per-sample-split autograd machinery | ~157 | 9.9% | <code>IndexBackward0</code> 50.3, <code>IndexPutBackward0</code> 41.8, forward <code>index_put_</code> 21.0, forward <code>index</code> 21.3, <code>SplitWithSizesBackward0</code> 8.98, <code>SliceBackward0</code> 8.29, <code>RepeatBackward0</code> 5.5, dead <code>new_zeros</code> fills 2.44. Rounds 24 and 26 restructured part of it and lost 0.9% |
+| frozen VAE (conv 17.36, group_norm 14.65, its casts ~12.9) | ~45 | 2.8% | outside FSDP, frozen; round 13&#x27;s side-stream prefetch was 2.4736 s/step |
+| optimizer + clip + EMA | 63.6 | 4.0% | round 31 closed all four |
+| RoPE (<code>apply_rotary_pos_emb</code>: 4 muls, 2 adds, 1 neg, 2 cats per call) | ~15–20 | ~1% | eager, but too small to fuse for the ~0.5% it could return |
+
+So the ladder&#x27;s cheap rungs are empty and the remaining large block is the attention. Round 33 starts there:
+a Triton flash-attention that takes the same dense additive bfloat16 bias, in a copy of the tree, forward
+first, probed for correctness before it is wired behind a switch and timed.</pre></details></div></details></section><div class="pager"><a class="prev" href="t-bagel_sft-kimi.html"><small>← 1.42×</small><strong>Kimi k3.1</strong></a><a class="up" href="bagel_sft.html">↑ BAGEL SFT</a><a class="next" href="t-bagel_sft-ds.html"><small>1.23× →</small><strong>DeepSeek V4.1 Flash-1017</strong></a></div></main><footer class="site-footer wrap">RSI-Infra Bench · data as of 2026-12-21 19:26 (UTC+8)</footer><div id="tip"></div><script type="application/json" id="data">{"series": [{"k": "opus", "name": "Claude Opus 5.5", "short": "Opus 5.5", "tag": "", "color": "#c8361f", "href": "t-bagel_sft-opus.html", "pts": [[1.099, 1.177, 1], [2.016, 1.504, 2], [2.997, 1.843, 3], [4.093, 1.918, 5], [7.048, 2.155, 7], [8.685, 2.217, 8]], "end": 9.253, "final": 2.1976, "rej": false}, {"k": "sonnet", "name": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "tag": "", "color": "#e2831f", "href": "t-bagel_sft-sonnet.html", "pts": [[0.591, 1.192, 2], [0.712, 1.507, 3], [1.417, 1.981, 5], [2.374, 2.111, 8], [4.37, 2.181, 9], [5.074, 2.193, 10], [6.058, 2.193, 11], [6.527, 2.193, 12], [8.116, 2.198, 13], [8.673, 2.241, 14]], "end": 10.0, "final": 2.214, "rej": false}, {"k": "haiku", "name": "Claude Haiku 5.5", "short": "Haiku 5.5", "tag": "", "color": "#a07a00", "href": "t-bagel_sft-haiku.html", "pts": [[0.054, 1.02, 0], [0.454, 1.025, 2], [1.013, 1.092, 4], [2.126, 1.289, 5], [2.589, 1.29, 7], [3.32, 1.418, 8], [3.886, 1.442, 9], [5.613, 1.452, 11], [7.275, 1.558, 13], [8.066, 1.596, 14]], "end": 10.0, "final": 1.6007, "rej": false}, {"k": "astra62", "name": "GPT-6.2 Astra", "short": "GPT-6.2 Astra", "tag": "", "color": "#4fa3d9", "href": "t-bagel_sft-astra62.html", "pts": [[0.918, 1.142, 1], [0.992, 1.295, 2], [2.29, 1.444, 3], [2.4, 1.603, 4], [3.323, 1.649, 5], [3.664, 1.682, 6], [4.027, 1.725, 7], [4.662, 1.725, 8], [5.094, 1.764, 9], [5.907, 1.814, 10], [6.546, 1.817, 11], [7.089, 1.844, 12], [7.827, 1.856, 13], [8.145, 1.856, 14], [9.325, 1.931, 15], [9.52, 1.931, 16], [9.638, 1.931, 17]], "end": 10.0, "final": 1.8382, "rej": false}, {"k": "sol62", "name": "GPT-6.2 Sol", "short": "GPT-6.2 Sol", "tag": "", "color": "#42bb1a", "href": "t-bagel_sft-sol62.html", "pts": [[0.237, 1.171, 1], [0.963, 1.198, 2], [1.233, 1.399, 3], [2.177, 1.415, 4], [2.473, 1.489, 5], [3.266, 1.685, 6], [3.985, 1.697, 7], [4.19, 1.723, 8], [5.271, 1.751, 9], [5.469, 1.759, 10], [5.797, 1.778, 11], [7.08, 1.821, 12], [7.291, 1.821, 13], [7.67, 1.821, 14], [7.882, 1.821, 15], [8.17, 1.821, 16], [8.453, 1.821, 17], [8.736, 1.822, 18], [9.552, 1.87, 19], [9.745, 1.926, 20]], "end": 10.0, "final": 1.8629, "rej": false}, {"k": "gneon", "name": "Gemini 4 Neon", "short": "Gemini 4 Neon", "tag": "", "color": "#192de5", "href": "t-bagel_sft-gneon.html", "pts": [[0.549, 1.181, 2], [0.683, 1.278, 3], [0.907, 1.514, 4], [1.825, 1.92, 5], [2.882, 2.104, 6], [3.133, 2.254, 7], [3.441, 2.357, 8], [4.122, 2.464, 9], [6.226, 2.47, 10], [6.226, 2.582, 11], [6.226, 2.602, 12], [8.408, 2.602, 14], [8.408, 2.628, 15], [9.491, 2.628, 16]], "end": 10.0, "final": 2.4972, "rej": false}, {"k": "gcarbon", "name": "Gemini 4 Carbon", "short": "Gemini 4 Carbon", "tag": "", "color": "#892d6b", "href": "t-bagel_sft-gcarbon.html", "pts": [[0.793, 1.178, 2], [1.889, 1.499, 3], [2.431, 1.745, 4], [3.533, 1.813, 5], [3.977, 1.827, 6], [4.415, 1.842, 7], [5.078, 1.845, 8], [5.573, 1.868, 9], [6.047, 1.875, 10], [6.566, 1.998, 11], [7.147, 2.067, 12], [8.235, 2.107, 13], [9.741, 2.145, 14], [9.741, 2.145, 15]], "end": 9.998, "final": 2.1405, "rej": false}, {"k": "ghydrogen", "name": "Gemini 4 Hydrogen", "short": "Gemini 4 Hydrogen", "tag": "", "color": "#25b094", "href": "t-bagel_sft-ghydrogen.html", "pts": [[0.762, 1.235, 2], [1.002, 1.384, 3], [1.641, 1.796, 4], [2.798, 1.93, 5], [3.632, 2.045, 6], [4.744, 2.045, 7], [6.854, 2.136, 8], [9.005, 2.154, 10]], "end": 9.999, "final": 1.9653, "rej": false}, {"k": "qwen4", "name": "Qwen4-Max", "short": "Qwen4-Max", "tag": "", "color": "#bb00ff", "href": "t-bagel_sft-qwen4.html", "pts": [[0.798, 1.071, 4], [0.923, 1.12, 5], [1.189, 1.122, 6], [1.773, 1.122, 7], [2.612, 1.174, 8], [3.345, 1.194, 9], [4.38, 1.194, 13], [4.566, 1.194, 14], [5.815, 1.194, 15], [6.191, 1.194, 17], [7.18, 1.194, 18], [8.799, 1.231, 19], [9.692, 1.231, 21]], "end": 10.0, "final": 1.2224, "rej": false}, {"k": "step5", "name": "Step-5 Preview", "short": "Step-5 Preview", "tag": "", "color": "#5e4b0c", "href": "t-bagel_sft-step5.html", "pts": [[0.937, 1.184, 2], [1.607, 1.188, 4], [3.897, 1.208, 7], [4.478, 1.229, 8], [5.374, 1.365, 9], [8.629, 1.494, 11], [9.993, 1.565, 13]], "end": 10.077, "final": 1.5584, "rej": false}, {"k": "hy4", "name": "Hy4", "short": "Hy4", "tag": "", "color": "#9a77f4", "href": "t-bagel_sft-hy4.html", "pts": [[0.68, 1.031, 2], [2.875, 1.034, 4], [5.913, 1.057, 6], [8.177, 1.057, 12], [8.311, 1.059, 13], [9.629, 1.064, 15]], "end": 10.0, "final": 1.0608, "rej": false}, {"k": "glm54", "name": "GLM-5.4", "short": "GLM-5.4", "tag": "", "color": "#101e7c", "href": "t-bagel_sft-glm54.html", "pts": [[2.73, 1.119, 2], [3.959, 1.251, 4], [4.594, 1.251, 5], [6.461, 1.251, 6], [7.383, 1.485, 7], [8.366, 1.525, 9], [9.121, 1.604, 11]], "end": 10.0, "final": 1.6337, "rej": false}, {"k": "m4", "name": "MiniMax M4", "short": "MiniMax M4", "tag": "", "color": "#800000", "href": "m-m4.html", "pts": [[0.44, 1.021, 1], [1.152, 1.152, 2], [1.152, 1.317, 3], [2.14, 1.397, 4], [2.277, 1.417, 5], [2.458, 1.42, 6], [2.679, 1.654, 7], [3.459, 1.688, 8], [4.005, 1.737, 10], [5.344, 1.737, 14], [6.499, 1.737, 15], [7.24, 1.769, 16], [8.173, 1.778, 18], [9.195, 1.794, 19], [9.613, 1.808, 20]], "end": 10.0, "final": 1.8143, "rej": false}, {"k": "astra63", "name": "GPT-6.3 Astra", "short": "GPT-6.3 Astra", "tag": "", "color": "#02506a", "href": "t-bagel_sft-astra63.html", "pts": [[0.315, 1.171, 1], [0.614, 1.312, 2], [0.887, 1.407, 3], [1.808, 1.669, 4], [2.082, 1.762, 5], [2.338, 1.806, 6], [3.036, 1.857, 7], [3.342, 1.946, 8], [4.261, 2.012, 9], [5.135, 2.033, 10], [5.737, 2.042, 11], [5.998, 2.042, 12], [6.269, 2.042, 13], [7.276, 2.121, 14], [7.614, 2.151, 15], [7.867, 2.201, 16], [8.886, 2.201, 17], [9.157, 2.201, 18], [9.429, 2.222, 19], [9.725, 2.24, 20]], "end": 10.0, "final": 2.1108, "rej": false}, {"k": "dsc1214", "name": "DeepSeek V4.1 Flash-1214", "short": "DeepSeek V4.1 Flash-1214", "tag": "", "color": "#500048", "href": "t-bagel_sft-dsc1214.html", "pts": [], "end": 10.0, "final": 1.9501, "rej": false}, {"k": "ghelium", "name": "Gemini 4 Helium", "short": "Gemini 4 Helium", "tag": "", "color": "#5500aa", "href": "t-bagel_sft-ghelium.html", "pts": [], "end": 10.0, "final": 2.2228, "rej": false}, {"k": "q435b", "name": "Qwen4-35B-A3B", "short": "Qwen4-35B-A3B", "tag": "", "color": "#007a78", "href": "t-bagel_sft-q435b.html", "pts": [[0.472, 1.01, 1], [0.474, 1.011, 2], [1.231, 1.108, 4], [3.832, 1.223, 12], [4.68, 1.223, 13], [4.917, 1.223, 14], [5.272, 1.229, 15], [5.48, 1.23, 17], [5.746, 1.23, 19], [5.876, 1.23, 20], [6.798, 1.23, 22], [8.014, 1.23, 27], [9.437, 1.269, 29], [9.572, 1.269, 31]], "end": 10.0, "final": 1.2696, "rej": false}, {"k": "astra", "name": "GPT-6 Astra (suspected nerf)", "short": "GPT-6 Astra", "tag": "suspected nerf", "color": "#151412", "href": "t-bagel_sft-astra.html", "pts": [[0.248, 1.02, 1], [0.786, 1.077, 2], [1.416, 1.243, 3], [2.094, 1.269, 4], [3.645, 1.353, 5], [3.938, 1.353, 6], [4.247, 1.393, 7], [5.163, 1.443, 8], [6.628, 1.493, 9], [6.837, 1.503, 10], [7.192, 1.503, 11], [7.686, 1.508, 12], [8.014, 1.562, 13], [9.083, 1.611, 14], [9.96, 1.647, 15]], "end": 10.0, "final": 1.6179, "rej": false}, {"k": "glm", "name": "GLM-5.3", "short": "GLM-5.3", "tag": "", "color": "#2f6db5", "href": "t-bagel_sft-glm.html", "pts": [[0.475, 1.192, 2], [0.811, 1.213, 5], [0.811, 1.213, 6], [1.189, 1.361, 7], [1.774, 1.361, 8], [2.18, 1.361, 9], [9.258, 1.493, 19]], "end": 10.05, "final": 1.4873, "rej": false}, {"k": "kimi", "name": "Kimi k3.1-pro", "short": "Kimi k3.1", "tag": "", "color": "#2e8b57", "href": "t-bagel_sft-kimi.html", "pts": [[1.598, 1.007, 4], [1.989, 1.007, 5], [2.363, 1.007, 6], [3.287, 1.138, 7], [4.169, 1.153, 8], [4.697, 1.164, 9], [5.328, 1.165, 10], [5.705, 1.172, 11], [6.442, 1.182, 12], [6.765, 1.182, 13], [7.172, 1.182, 14], [7.547, 1.182, 15], [8.376, 1.376, 16], [8.713, 1.376, 17], [8.926, 1.376, 18], [9.553, 1.407, 19], [9.88, 1.426, 20]], "end": 10.0, "final": 1.4235, "rej": false}, {"k": "ds", "name": "DeepSeek V4.1 Flash-1017", "short": "DeepSeek V4.1 Flash-1017", "tag": "", "color": "#6b4fbf", "href": "t-bagel_sft-ds.html", "pts": [[0.216, 1.017, 1], [0.881, 1.061, 4], [1.083, 1.061, 5], [1.197, 1.074, 6], [1.391, 1.074, 7], [1.533, 1.093, 8], [1.778, 1.093, 9], [2.474, 1.095, 10], [2.875, 1.095, 11], [3.704, 1.095, 13], [4.65, 1.108, 16], [5.706, 1.108, 17], [5.706, 1.108, 18], [6.374, 1.111, 19], [6.53, 1.143, 20], [7.536, 1.166, 21], [8.014, 1.195, 22], [8.299, 1.196, 23], [8.794, 1.196, 24], [9.137, 1.208, 25], [9.854, 1.229, 26]], "end": 10.0, "final": 1.2313, "rej": false}, {"k": "mm", "name": "MiniMax M3.1 Flash", "short": "MiniMax M3.1 Flash", "tag": "", "color": "#c4529a", "href": "t-bagel_sft-mm.html", "pts": [[1.084, 1.08, 4], [1.287, 1.094, 5], [1.973, 1.1, 6], [2.34, 1.291, 7], [3.129, 1.354, 11], [3.129, 1.399, 12], [4.331, 1.399, 15], [4.806, 1.405, 18], [7.2, 1.469, 33], [7.2, 1.469, 34], [7.854, 1.469, 35], [8.313, 1.469, 37], [9.083, 1.477, 38], [9.083, 1.477, 39], [9.843, 1.479, 40]], "end": 10.0, "final": 1.4935, "rej": false}], "focus": "q435b", "xmax": 10.5, "aria": "Qwen4-35B-A3B on BAGEL SFT: best self-measured speedup over time"}</script><script src="chart.js?v=12211926"></script></body></html>

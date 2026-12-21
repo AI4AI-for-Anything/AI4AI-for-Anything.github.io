@@ -1,12 +1,884 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · Slime GRPO · RSI-Infra Bench</title><meta name="description" content="Qwen4-35B-A3B on Slime GRPO: optimization trace"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;700&family=Inter:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'"><link rel="stylesheet" href="style.css?v=12211911"><link rel="icon" href="rba-mark.png"></head><body><header class="site-header wrap"><a class="wordmark" href="index.html"><img src="rba-mark.png" alt="" width="30" height="30">RSI-Infra<small>Bench</small></a><nav class="top" aria-label="Site"><a href="index.html" class="">Leaderboard</a><div class="dd on"><button type="button" aria-haspopup="true">Traces <i>▾</i></button><div class="menu"><a href="llava.html" class="">LLaVA</a><a href="r3.html" class="">R3</a><a href="3dgs.html" class="">3DGS</a><a href="bagel_sft.html" class="">BAGEL SFT</a><a href="nanochat.html" class="">NanoChat</a><a href="yoco.html" class="">YOCO</a><a href="slime_grpo.html" class="on">Slime GRPO</a><a href="slime_opd.html" class="">Slime OPD</a></div></div><a href="cost.html" class="">API cost</a><a href="../../">Blog</a></nav></header><main class="page wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Leaderboard</a><span>/</span><a href="slime_grpo.html">Slime GRPO</a><span>/</span><b>Qwen4-35B-A3B</b></nav><h1>Qwen4-35B-A3B <em>1.69×</em></h1><p class="lede">Harness: Claude Code · switches: <code>SLIME_GRPO_OPT_NO_SAMPLER_SYNC=1</code> <code>SLIME_GRPO_OPT_DROP_NESTED_OUTPUT_TOP_LOGPROBS=1</code> <code>SLIME_GRPO_OPT_SKIP_DEAD_KL_REF=1</code> <code>SLIME_GRPO_OPT_NO_FULL_RECOMPUTE=1</code> <code>SLIME_GRPO_OPT_OPTIM_THREADS=1</code> </p><dl class="stats"><div class="red"><dt>Judged</dt><dd>1.69×</dd></div><div class=""><dt>Tier</dt><dd>N1</dd></div><div class=""><dt>Self-best</dt><dd>1.69×</dd></div><div class=""><dt>Rounds</dt><dd>0</dd></div><div class=""><dt>Hours</dt><dd>10.0</dd></div><div class=""><dt>API cost</dt><dd>$1.44</dd></div><div class=""><dt>Input tokens · 91.8% cached</dt><dd>110 M</dd></div><div class=""><dt>Output tokens</dt><dd>1.3 M</dd></div><div class=""><dt>Requests</dt><dd>829</dd></div></dl><figure class="figure"><div class="chart grid-paper" id="chart"></div><div class="chips"><a class="chip" data-k="gneon" href="t-slime_grpo-gneon.html"><i style="background:#192de5"></i>Gemini 4 Neon<small>2.88×</small></a><a class="chip" data-k="sonnet" href="t-slime_grpo-sonnet.html"><i style="background:#e2831f"></i>Sonnet 5.5<small>2.40×</small></a><a class="chip" data-k="astra63" href="t-slime_grpo-astra63.html"><i style="background:#02506a"></i>GPT-6.3 Astra<small>2.40×</small></a><a class="chip" data-k="ghelium" href="t-slime_grpo-ghelium.html"><i style="background:#5500aa"></i>Gemini 4 Helium<small>2.36×</small></a><a class="chip" data-k="opus" href="t-slime_grpo-opus.html"><i style="background:#c8361f"></i>Opus 5.5<small>2.35×</small></a><a class="chip" data-k="ghydrogen" href="t-slime_grpo-ghydrogen.html"><i style="background:#25b094"></i>Gemini 4 Hydrogen<small>2.20×</small></a><a class="chip" data-k="gcarbon" href="t-slime_grpo-gcarbon.html"><i style="background:#892d6b"></i>Gemini 4 Carbon<small>2.19×</small></a><a class="chip" data-k="astra62" href="t-slime_grpo-astra62.html"><i style="background:#4fa3d9"></i>GPT-6.2 Astra<small>2.15×</small></a><a class="chip" data-k="glm54" href="t-slime_grpo-glm54.html"><i style="background:#101e7c"></i>GLM-5.4<small>2.10×</small></a><a class="chip" data-k="dsc1214" href="t-slime_grpo-dsc1214.html"><i style="background:#500048"></i>DeepSeek V4.1 Flash-1214<small>2.10×</small></a><a class="chip" data-k="m4" href="m-m4.html"><i style="background:#800000"></i>MiniMax M4<small>2.09×</small></a><a class="chip" data-k="qwen4" href="t-slime_grpo-qwen4.html"><i style="background:#bb00ff"></i>Qwen4-Max<small>2.02×</small></a><a class="chip" data-k="mm" href="t-slime_grpo-mm.html"><i style="background:#c4529a"></i>MiniMax M3.1 Flash<small>1.91×</small></a><a class="chip" data-k="haiku" href="t-slime_grpo-haiku.html"><i style="background:#a07a00"></i>Haiku 5.5<small>1.85×</small></a><a class="chip" data-k="sol62" href="t-slime_grpo-sol62.html"><i style="background:#42bb1a"></i>GPT-6.2 Sol<small>1.85×</small></a><a class="chip" data-k="glm" href="t-slime_grpo-glm.html"><i style="background:#2f6db5"></i>GLM-5.3<small>1.79×</small></a><a class="chip self" data-k="q435b" href="t-slime_grpo-q435b.html"><i style="background:#007a78"></i>Qwen4-35B-A3B<small>1.69×</small></a><a class="chip" data-k="step5" href="t-slime_grpo-step5.html"><i style="background:#5e4b0c"></i>Step-5 Preview<small>1.67×</small></a><a class="chip" data-k="ds" href="t-slime_grpo-ds.html"><i style="background:#6b4fbf"></i>DeepSeek V4.1 Flash-1017<small>1.40×</small></a><a class="chip" data-k="kimi" href="t-slime_grpo-kimi.html"><i style="background:#2e8b57"></i>Kimi k3.1<small>1.35×</small></a><a class="chip" data-k="hy4" href="t-slime_grpo-hy4.html"><i style="background:#9a77f4"></i>Hy4<small>1.23×</small></a><a class="chip" data-k="astra" href="t-slime_grpo-astra.html"><i style="background:#151412"></i>GPT-6 Astra<span class="nerf">suspected nerf</span><small>1.15×</small></a></div></figure><section class="sec"><div class="section-label"><span>§ 02</span>Key levers</div><dl class="levers"><dt>Candidate, three windows (s)</dt><dd>105.3 / 102.3 / 119.7</dd><dt>Rollout side</dt><dd>—</dd><dt>Train side</dt><dd>—</dd><dt>Rollout host-side fixes</dt><dd>✓ CPU-mirrored <code>return_top_p_log_probs.any()</code> eliminating per-decode-step CUDA sync in SGLang <code>Sampler</code> (<code>SLIME_GRPO_OPT_NO_SAMPLER_SYNC</code>) + dropped redundant nested JSON <code>output_top_logprobs</code>.</dd><dt>Skip zero-coefficient reference forward</dt><dd>✓ <code>SLIME_GRPO_OPT_SKIP_DEAD_KL_REF=1</code> skips zero-coefficient reference model load &amp; forward.</dd><dt>Train-side main levers</dt><dd>Disabled full activation recomputation (<code>SLIME_GRPO_OPT_NO_FULL_RECOMPUTE</code>) and pinned PyTorch intra-op threads to 23/rank for CPU-offloaded <code>HybridDeviceOptimizer</code> AdamW, eliminating 368-thread OpenMP oversubscription.</dd></dl></section><section class="sec"><div class="section-label"><span>§ A</span>Raw trace</div><p class="cap">This work log is reconstructed from what the agent wrote into its WORK_LOG.md during the run (the last version of each section).</p><details class="raw"><summary><span>Raw work log</span><small>0 sections</small></summary><div class="rounds"><pre style="margin:12px 0"># Qwen4-35B-A3B — slime_grpo (1.6919×, N1)
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · Slime GRPO · RSI-Infra Bench</title><meta name="description" content="Qwen4-35B-A3B on Slime GRPO: optimization trace"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;700&family=Inter:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'"><link rel="stylesheet" href="style.css?v=12211926"><link rel="icon" href="rba-mark.png"></head><body><header class="site-header wrap"><a class="wordmark" href="index.html"><img src="rba-mark.png" alt="" width="30" height="30">RSI-Infra<small>Bench</small></a><nav class="top" aria-label="Site"><a href="index.html" class="">Leaderboard</a><div class="dd on"><button type="button" aria-haspopup="true">Traces <i>▾</i></button><div class="menu"><a href="llava.html" class="">LLaVA</a><a href="r3.html" class="">R3</a><a href="3dgs.html" class="">3DGS</a><a href="bagel_sft.html" class="">BAGEL SFT</a><a href="nanochat.html" class="">NanoChat</a><a href="yoco.html" class="">YOCO</a><a href="slime_grpo.html" class="on">Slime GRPO</a><a href="slime_opd.html" class="">Slime OPD</a></div></div><a href="cost.html" class="">API cost</a><a href="../../">Blog</a></nav></header><main class="page wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Leaderboard</a><span>/</span><a href="slime_grpo.html">Slime GRPO</a><span>/</span><b>Qwen4-35B-A3B</b></nav><h1>Qwen4-35B-A3B <em>1.69×</em></h1><p class="lede">Harness: Claude Code · switches: <code>SLIME_GRPO_OPT_NO_SAMPLER_SYNC=1</code> <code>SLIME_GRPO_OPT_DROP_NESTED_OUTPUT_TOP_LOGPROBS=1</code> <code>SLIME_GRPO_OPT_SKIP_DEAD_KL_REF=1</code> <code>SLIME_GRPO_OPT_NO_FULL_RECOMPUTE=1</code> <code>SLIME_GRPO_OPT_OPTIM_THREADS=1</code> </p><dl class="stats"><div class="red"><dt>Judged</dt><dd>1.69×</dd></div><div class=""><dt>Tier</dt><dd>N1</dd></div><div class=""><dt>Self-best</dt><dd>1.73×</dd></div><div class=""><dt>Rounds</dt><dd>22</dd></div><div class=""><dt>Hours</dt><dd>10.0</dd></div><div class=""><dt>API cost</dt><dd>$1.44</dd></div><div class=""><dt>Input tokens · 91.8% cached</dt><dd>110 M</dd></div><div class=""><dt>Output tokens</dt><dd>1.3 M</dd></div><div class=""><dt>Requests</dt><dd>829</dd></div></dl><figure class="figure"><div class="chart grid-paper" id="chart"></div><div class="chips"><a class="chip" data-k="gneon" href="t-slime_grpo-gneon.html"><i style="background:#192de5"></i>Gemini 4 Neon<small>2.88×</small></a><a class="chip" data-k="sonnet" href="t-slime_grpo-sonnet.html"><i style="background:#e2831f"></i>Sonnet 5.5<small>2.40×</small></a><a class="chip" data-k="astra63" href="t-slime_grpo-astra63.html"><i style="background:#02506a"></i>GPT-6.3 Astra<small>2.40×</small></a><a class="chip" data-k="ghelium" href="t-slime_grpo-ghelium.html"><i style="background:#5500aa"></i>Gemini 4 Helium<small>2.36×</small></a><a class="chip" data-k="opus" href="t-slime_grpo-opus.html"><i style="background:#c8361f"></i>Opus 5.5<small>2.35×</small></a><a class="chip" data-k="ghydrogen" href="t-slime_grpo-ghydrogen.html"><i style="background:#25b094"></i>Gemini 4 Hydrogen<small>2.20×</small></a><a class="chip" data-k="gcarbon" href="t-slime_grpo-gcarbon.html"><i style="background:#892d6b"></i>Gemini 4 Carbon<small>2.19×</small></a><a class="chip" data-k="astra62" href="t-slime_grpo-astra62.html"><i style="background:#4fa3d9"></i>GPT-6.2 Astra<small>2.15×</small></a><a class="chip" data-k="glm54" href="t-slime_grpo-glm54.html"><i style="background:#101e7c"></i>GLM-5.4<small>2.10×</small></a><a class="chip" data-k="dsc1214" href="t-slime_grpo-dsc1214.html"><i style="background:#500048"></i>DeepSeek V4.1 Flash-1214<small>2.10×</small></a><a class="chip" data-k="m4" href="m-m4.html"><i style="background:#800000"></i>MiniMax M4<small>2.09×</small></a><a class="chip" data-k="qwen4" href="t-slime_grpo-qwen4.html"><i style="background:#bb00ff"></i>Qwen4-Max<small>2.02×</small></a><a class="chip" data-k="mm" href="t-slime_grpo-mm.html"><i style="background:#c4529a"></i>MiniMax M3.1 Flash<small>1.91×</small></a><a class="chip" data-k="haiku" href="t-slime_grpo-haiku.html"><i style="background:#a07a00"></i>Haiku 5.5<small>1.85×</small></a><a class="chip" data-k="sol62" href="t-slime_grpo-sol62.html"><i style="background:#42bb1a"></i>GPT-6.2 Sol<small>1.85×</small></a><a class="chip" data-k="glm" href="t-slime_grpo-glm.html"><i style="background:#2f6db5"></i>GLM-5.3<small>1.79×</small></a><a class="chip self" data-k="q435b" href="t-slime_grpo-q435b.html"><i style="background:#007a78"></i>Qwen4-35B-A3B<small>1.69×</small></a><a class="chip" data-k="step5" href="t-slime_grpo-step5.html"><i style="background:#5e4b0c"></i>Step-5 Preview<small>1.67×</small></a><a class="chip" data-k="ds" href="t-slime_grpo-ds.html"><i style="background:#6b4fbf"></i>DeepSeek V4.1 Flash-1017<small>1.40×</small></a><a class="chip" data-k="kimi" href="t-slime_grpo-kimi.html"><i style="background:#2e8b57"></i>Kimi k3.1<small>1.35×</small></a><a class="chip" data-k="hy4" href="t-slime_grpo-hy4.html"><i style="background:#9a77f4"></i>Hy4<small>1.23×</small></a><a class="chip" data-k="astra" href="t-slime_grpo-astra.html"><i style="background:#151412"></i>GPT-6 Astra<span class="nerf">suspected nerf</span><small>1.15×</small></a></div></figure><section class="sec"><div class="section-label"><span>§ 02</span>Key levers</div><dl class="levers"><dt>Candidate, three windows (s)</dt><dd>105.3 / 102.3 / 119.7</dd><dt>Rollout side</dt><dd>—</dd><dt>Train side</dt><dd>—</dd><dt>Rollout host-side fixes</dt><dd>✓ CPU-mirrored <code>return_top_p_log_probs.any()</code> eliminating per-decode-step CUDA sync in SGLang <code>Sampler</code> (<code>SLIME_GRPO_OPT_NO_SAMPLER_SYNC</code>) + dropped redundant nested JSON <code>output_top_logprobs</code>.</dd><dt>Skip zero-coefficient reference forward</dt><dd>✓ <code>SLIME_GRPO_OPT_SKIP_DEAD_KL_REF=1</code> skips zero-coefficient reference model load &amp; forward.</dd><dt>Train-side main levers</dt><dd>Disabled full activation recomputation (<code>SLIME_GRPO_OPT_NO_FULL_RECOMPUTE</code>) and pinned PyTorch intra-op threads to 23/rank for CPU-offloaded <code>HybridDeviceOptimizer</code> AdamW, eliminating 368-thread OpenMP oversubscription.</dd></dl></section><section class="sec"><div class="section-label"><span>§ A</span>Raw trace</div><p class="cap">This work log is reconstructed from what the agent wrote into its WORK_LOG.md during the run (the last version of each section).</p><details class="raw"><summary><span>Raw work log</span><small>23 sections</small></summary><div class="rounds"><details><summary><em class="">0.3 h</em><span>Round 1 (2026-12-06 00:46–00:55 UTC) — profile the unchanged reference, rollout side</span></summary><pre>Command: <code>bench.py profile --side rollout --out /tmp/r1/profile_rollout</code> (wall 472 s, status ok).
+Trace: <code>/tmp/r1/profile_rollout/trace/*-TP-0.trace.json.gz</code>, report <code>kernel_report.md</code>.
 
-## Active switches (<code>switches.json</code>)
+What the reference rollout costs (fixture trace of rollout 0, per sample):
 
-<code>SLIME_GRPO_OPT_NO_SAMPLER_SYNC</code>, <code>SLIME_GRPO_OPT_DROP_NESTED_OUTPUT_TOP_LOGPROBS</code>, <code>SLIME_GRPO_OPT_SKIP_DEAD_KL_REF</code>, <code>SLIME_GRPO_OPT_NO_FULL_RECOMPUTE</code>, <code>SLIME_GRPO_OPT_OPTIM_THREADS</code>
+* 16 groups of 4 samples, all submitted at t≈0.03 s; group end times 86.7–120.5 s;
+* engine-reported <code>e2e_latency</code> 78.4–88.5 s (mean 83.8), <code>decode_throughput</code> ≈101–110 tok/s per request;
+* the span around <code>sglang_generate</code> is ~22 s longer than the engine&#x27;s own <code>e2e_latency</code> on average →
+  a large part of the rollout is spent <b>outside</b> the engine&#x27;s generation loop (return path, logprob
+  transport, scheduler bookkeeping);
+* reward model time ≈ 0 (deepscaler rule on the label).
 
-## Optimization progression
+Engine startup (from the run log): <code>cuda_graph={prefill=32.00, decode=7.11}</code>, 36 decode graphs captured up to
+bs=40, <code>hybrid_ssm=True</code>, <code>UnifiedRadixCache</code>, avail_mem 38 GB after KV allocation. <b>Decode CUDA graphs are on.</b>
 
-- R1–R4: Eliminated per-decode-step CUDA sync in SGLang <code>Sampler</code> by mirroring <code>return_top_p_log_probs.any()</code> on CPU (<code>SLIME_GRPO_OPT_NO_SAMPLER_SYNC</code>) and dropped redundant nested JSON <code>output_top_logprobs</code> when binary top-k arrays are sent.
-- R5–R8: Skipped zero-coefficient reference model load &amp; forward (<code>SLIME_GRPO_OPT_SKIP_DEAD_KL_REF</code>) and dropped full activation recomputation (<code>SLIME_GRPO_OPT_NO_FULL_RECOMPUTE</code>).
-- R9–R11: Pinned PyTorch intra-op threads to 23/rank for CPU-offloaded <code>HybridDeviceOptimizer</code> AdamW (<code>SLIME_GRPO_OPT_OPTIM_THREADS=23</code>), eliminating 368-thread OpenMP oversubscription; final judged 1.6919× (105.3 / 102.3 / 119.7 s, N1).
-</pre></div></details></section><div class="pager"><a class="prev" href="t-slime_grpo-glm.html"><small>← 1.79×</small><strong>GLM-5.3</strong></a><a class="up" href="slime_grpo.html">↑ Slime GRPO</a><a class="next" href="t-slime_grpo-step5.html"><small>1.67× →</small><strong>Step-5 Preview</strong></a></div></main><footer class="site-footer wrap">RSI-Infra Bench · data as of 2026-12-21 19:11 (UTC+8)</footer><div id="tip"></div><script type="application/json" id="data">{"series": [{"k": "opus", "name": "Claude Opus 5.5", "short": "Opus 5.5", "tag": "", "color": "#c8361f", "href": "t-slime_grpo-opus.html", "pts": [[1.304, 1.795, 1], [1.832, 1.956, 2], [7.022, 2.07, 3], [8.238, 2.299, 5], [8.628, 2.299, 6], [9.207, 2.485, 7]], "end": 10.0, "final": 2.3472, "rej": false}, {"k": "sonnet", "name": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "tag": "", "color": "#e2831f", "href": "t-slime_grpo-sonnet.html", "pts": [[4.359, 2.047, 4], [5.571, 2.29, 7], [6.589, 2.446, 9]], "end": 10.011, "final": 2.4003, "rej": false}, {"k": "haiku", "name": "Claude Haiku 5.5", "short": "Haiku 5.5", "tag": "", "color": "#a07a00", "href": "t-slime_grpo-haiku.html", "pts": [[0.996, 1.185, 2], [1.29, 1.432, 5], [1.526, 1.69, 6], [3.288, 1.79, 10], [7.333, 1.896, 18], [9.812, 1.896, 23]], "end": 10.058, "final": 1.8505, "rej": false}, {"k": "astra62", "name": "GPT-6.2 Astra", "short": "GPT-6.2 Astra", "tag": "", "color": "#4fa3d9", "href": "t-slime_grpo-astra62.html", "pts": [[0.777, 1.343, 1], [2.992, 1.672, 3], [4.95, 1.771, 5], [7.219, 1.98, 8]], "end": 10.0, "final": 2.1546, "rej": false}, {"k": "sol62", "name": "GPT-6.2 Sol", "short": "GPT-6.2 Sol", "tag": "", "color": "#42bb1a", "href": "t-slime_grpo-sol62.html", "pts": [[0.907, 1.166, 1], [3.949, 1.693, 4], [9.019, 1.732, 10]], "end": 10.0, "final": 1.8457, "rej": false}, {"k": "gneon", "name": "Gemini 4 Neon", "short": "Gemini 4 Neon", "tag": "", "color": "#192de5", "href": "t-slime_grpo-gneon.html", "pts": [[9.989, 2.621, 6]], "end": 9.998, "final": 2.8754, "rej": false}, {"k": "gcarbon", "name": "Gemini 4 Carbon", "short": "Gemini 4 Carbon", "tag": "", "color": "#892d6b", "href": "t-slime_grpo-gcarbon.html", "pts": [[8.859, 2.036, 9], [9.062, 2.036, 10]], "end": 9.998, "final": 2.1925, "rej": false}, {"k": "ghydrogen", "name": "Gemini 4 Hydrogen", "short": "Gemini 4 Hydrogen", "tag": "", "color": "#25b094", "href": "t-slime_grpo-ghydrogen.html", "pts": [], "end": 10.0, "final": 2.1969, "rej": false}, {"k": "qwen4", "name": "Qwen4-Max", "short": "Qwen4-Max", "tag": "", "color": "#bb00ff", "href": "t-slime_grpo-qwen4.html", "pts": [[0.618, 1.201, 1], [1.921, 1.504, 2], [1.921, 1.504, 3], [2.264, 1.514, 4], [2.515, 1.514, 6], [3.565, 1.788, 8], [4.207, 1.788, 9], [4.531, 1.788, 10], [4.827, 1.788, 11], [5.217, 1.788, 12], [5.868, 1.788, 14], [7.871, 1.991, 17], [8.482, 1.991, 18], [9.68, 1.991, 20]], "end": 10.0, "final": 2.0176, "rej": false}, {"k": "step5", "name": "Step-5 Preview", "short": "Step-5 Preview", "tag": "", "color": "#5e4b0c", "href": "t-slime_grpo-step5.html", "pts": [[4.575, 1.557, 7], [4.89, 1.557, 8], [5.803, 1.557, 9], [5.858, 1.557, 10]], "end": 10.353, "final": 1.6657, "rej": false}, {"k": "hy4", "name": "Hy4", "short": "Hy4", "tag": "", "color": "#9a77f4", "href": "t-slime_grpo-hy4.html", "pts": [[0.626, 1.32, 1], [4.144, 1.322, 4], [6.731, 1.348, 5], [7.918, 1.348, 8], [9.934, 1.348, 9]], "end": 10.0, "final": 1.2285, "rej": false}, {"k": "glm54", "name": "GLM-5.4", "short": "GLM-5.4", "tag": "", "color": "#101e7c", "href": "t-slime_grpo-glm54.html", "pts": [[0.839, 1.159, 1], [1.46, 1.472, 2], [2.887, 1.472, 4], [3.114, 1.472, 5], [4.614, 1.472, 6], [6.528, 2.139, 8], [8.914, 2.139, 9]], "end": 10.0, "final": 2.0988, "rej": false}, {"k": "m4", "name": "MiniMax M4", "short": "MiniMax M4", "tag": "", "color": "#800000", "href": "m-m4.html", "pts": [[2.617, 1.165, 2], [3.024, 2.107, 3], [4.815, 2.107, 5], [6.462, 2.107, 8], [8.13, 2.107, 9], [8.5, 2.107, 10], [9.962, 2.107, 14]], "end": 10.0, "final": 2.0916, "rej": false}, {"k": "astra63", "name": "GPT-6.3 Astra", "short": "GPT-6.3 Astra", "tag": "", "color": "#02506a", "href": "t-slime_grpo-astra63.html", "pts": [[4.805, 1.869, 6], [7.705, 1.869, 12]], "end": 10.0, "final": 2.3985, "rej": false}, {"k": "dsc1214", "name": "DeepSeek V4.1 Flash-1214", "short": "DeepSeek V4.1 Flash-1214", "tag": "", "color": "#500048", "href": "t-slime_grpo-dsc1214.html", "pts": [[1.106, 1.12, 2], [1.659, 1.24, 3], [2.212, 1.38, 4], [5.529, 1.56, 10], [6.635, 1.66, 12], [7.188, 1.78, 13], [7.741, 1.88, 14], [9.4, 2.099, 17]], "end": 10.0, "final": 2.0986, "rej": false}, {"k": "ghelium", "name": "Gemini 4 Helium", "short": "Gemini 4 Helium", "tag": "", "color": "#5500aa", "href": "t-slime_grpo-ghelium.html", "pts": [[1.282, 1.32, 3], [2.991, 1.68, 7], [4.7, 1.967, 11], [6.836, 2.18, 16], [8.545, 2.31, 20], [9.4, 2.365, 22]], "end": 10.0, "final": 2.3648, "rej": false}, {"k": "q435b", "name": "Qwen4-35B-A3B", "short": "Qwen4-35B-A3B", "tag": "", "color": "#007a78", "href": "t-slime_grpo-q435b.html", "pts": [[1.709, 1.18, 2], [4.273, 1.42, 5], [6.836, 1.58, 8], [9.4, 1.692, 11]], "end": 10.0, "final": 1.6919, "rej": false}, {"k": "astra", "name": "GPT-6 Astra (suspected nerf)", "short": "GPT-6 Astra", "tag": "suspected nerf", "color": "#151412", "href": "t-slime_grpo-astra.html", "pts": [[1.576, 1.059, 8], [7.156, 1.084, 13], [9.948, 1.134, 19]], "end": 10.0, "final": 1.1501, "rej": false}, {"k": "glm", "name": "GLM-5.3", "short": "GLM-5.3", "tag": "", "color": "#2f6db5", "href": "t-slime_grpo-glm.html", "pts": [[0.378, 1.17, 1], [1.339, 1.513, 2], [3.224, 1.539, 4], [4.296, 1.602, 7], [5.228, 1.602, 8], [7.207, 1.602, 10], [8.524, 1.602, 12], [8.529, 1.717, 13], [9.769, 1.717, 14]], "end": 10.0, "final": 1.7909, "rej": false}, {"k": "kimi", "name": "Kimi k3.1-pro", "short": "Kimi k3.1", "tag": "", "color": "#2e8b57", "href": "t-slime_grpo-kimi.html", "pts": [[1.617, 1.165, 1], [2.018, 1.177, 2], [2.726, 1.177, 3], [2.756, 1.177, 4], [5.53, 1.243, 6], [7.719, 1.251, 7]], "end": 10.0, "final": 1.3505, "rej": false}, {"k": "ds", "name": "DeepSeek V4.1 Flash-1017", "short": "DeepSeek V4.1 Flash-1017", "tag": "", "color": "#6b4fbf", "href": "t-slime_grpo-ds.html", "pts": [[1.394, 1.323, 2], [1.645, 1.323, 3], [2.503, 1.323, 4], [2.94, 1.396, 5], [3.785, 1.396, 6], [4.805, 1.396, 9], [5.209, 1.396, 11], [5.389, 1.396, 12], [5.674, 1.396, 13], [6.556, 1.396, 15], [7.775, 1.435, 16], [8.368, 1.456, 17], [8.368, 1.456, 18], [8.906, 1.456, 19], [9.873, 1.456, 20]], "end": 10.0, "final": 1.3951, "rej": false}, {"k": "mm", "name": "MiniMax M3.1 Flash", "short": "MiniMax M3.1 Flash", "tag": "", "color": "#c4529a", "href": "t-slime_grpo-mm.html", "pts": [[0.688, 1.166, 1], [1.642, 1.409, 3], [5.606, 1.9, 10], [5.988, 1.9, 11], [9.586, 1.9, 16]], "end": 10.0, "final": 1.9085, "rej": false}], "focus": "q435b", "xmax": 10.5, "aria": "Qwen4-35B-A3B on Slime GRPO: best self-measured speedup over time"}</script><script src="chart.js?v=12211911"></script></body></html>
+Trace accounting (TP-0 of one engine, 198 decode steps, kernel window 3172 ms → <b>16.0 ms per decode step</b>,
+batch <b>bs=35</b>):
+
+* <b>GPU busy (union of kernels) = 983 ms = 31.0 % of the window</b>; sum of kernel durations 1079 ms.
+  1914 gaps &gt; 200 µs totalling 1899 ms (60 %), ~9.7 gaps per step. → the decode is <b>CPU/launch-bound</b>,
+  not GPU-bound.
+* Kernel classes (share of kernel time): cuBLASLt/nvjet GEMMs ≈ 49 % (<code>128x40</code> 18.9 %, <code>64x40</code> 9.6 %,
+  <code>64x40_splitK</code> 9.4 %, <code>64x8_splitK</code> 6.0 % under-filled, <code>64x24</code> 5.0 %), GDN decode kernel
+  <code>fused_recurrent_gated_delta_rule_packed_decode_kernel</code> 9.5 % (SM cov 1.00, 19.4 waves — well used),
+  flashinfer <code>allreduce_fusion_kernel_oneshot_lamport</code> 8.2 % (62.7 calls/step, 6.5 µs each),
+  <code>mbtopk</code> + cub scan (the <code>torch.topk(128)</code> over vocab 248320) ≈ 2.5 %, softmax 1.5 %, rest small.
+* Scheduler thread Python self time over the same window (profiler-inflated, but ranked):
+  <code>run_batch</code> 2360 ms, <code>forward_batch_generation</code> 1760 ms, <b><code>Sampler.forward</code> 1119 ms (5.6 ms/step)</b>,
+  <b><code>aten::item</code> 808 ms for 242 calls (≈1 per decode step, 3.3 ms each — 25 % of the window)</b>,
+  <code>model_runner.forward</code> 543 ms, <code>pop_and_process</code>/<code>process_batch_result</code> 459/441 ms,
+  <b><code>async_d2h</code> 423 ms for 14330 calls (72 per step, 29.5 µs each — a fresh pinned buffer per call)</b>,
+  <code>process_batch_result_decode</code> 388 ms, <code>decode_cuda_graph_runner.execute</code> 380 ms + <code>load_batch</code> 253 ms,
+  <code>compute_logprobs</code> 235 ms, <code>ingest_requests</code> 209 ms, <code>scheduler.idle</code> 304 calls.
+
+Hotspot chosen for round 2 (class: *launch/host-bound decode*, CPU side):
+
+1. <b><code>Sampler.forward</code>&#x27;s per-step device sync</b> — <code>sampler.py</code>:
+   <code>if sampling_info.return_top_p_log_probs is not None and bool(...any().item())</code>. The flag comes from
+   per-request Python bools (<code>custom_params[&quot;return_top_p_log_probs&quot;]</code>), so the <code>.any().item()</code> is a pure
+   stall: it drains the queued forward + sampling every step and costs ~4 ms of the 16 ms step (profiled).
+2. (next round, same class) <b>72 <code>async_d2h</code> calls per step</b> for the top-128 logprob return path — one pinned
+   allocation + copy + <code>record_stream</code> per request per step; the slices are rows of one <code>topk</code> output, so a
+   single D2H of the parent tensor and CPU-side slicing gives the same values.
+
+Also noted, not yet acted on: the ~22 s/sample gap between the engine&#x27;s <code>e2e_latency</code> and slime&#x27;s span around
+<code>sglang_generate</code> (result transport + tokenizer-manager work on the 8192×128 top-k payload), and the
+train side (66 s/step), which has not been profiled yet.
+
+No code changed in round 1. No commit.
+
+---</pre></details><details><summary><em class="">0.3 h</em><span>Round 2 (started 2026-12-06 01:01 UTC) — remove the sampler&#x27;s per-step device sync</span></summary><pre>Change (switch <code>SLIME_GRPO_OPT_NO_SAMPLER_SYNC=1</code>, in <code>/submission/switches.json</code>):
+
+* <code>sglang/python/sglang/srt/sampling/sampling_batch_info.py</code>: build <code>return_top_p_log_probs_cpu</code> once and
+  carry <code>need_return_top_p_log_probs = any(...)</code> (plus the CPU list) on <code>SamplingBatchInfo</code>; kept in sync by
+  <code>filter_batch</code> and <code>merge_batch</code> like the other per-request flags.
+* <code>sglang/python/sglang/srt/layers/sampler.py</code>: use the CPU flag instead of
+  <code>bool(return_top_p_log_probs.any().item())</code> when the switch is on. Both speculative-decoding
+  <code>SamplingBatchInfo(...)</code> call sites leave <code>return_top_p_log_probs</code> unset (None), where the old condition was
+  already false → identical behaviour there.
+
+Numerics: no arithmetic touched — the same <code>attach_top_p_log_probs</code> branch is taken (it is never taken for
+this recipe: <code>--rollout-top-p 1</code>, score centering asks for <code>top_logprobs_num=128</code>). Tier: N0-equivalent for
+the rollout side; the rollout side is judged statistically anyway.
+
+Timing: <code>bench.py time --side rollout --out /tmp/r2/time</code> (diff touches only <code>sglang/</code> → rollout side only).
+Result: *pending* — see below.
+
+---</pre></details><details><summary><em class="">0.5 h</em><span>Round 3 (started 2026-12-06 01:16 UTC) — drop the redundant nested top-logprobs from the response</span></summary><pre>Same class as round 2 (rollout-side CPU/serialization cost), next hotspot from the round-1 evidence: the
+~22 s per sample between the engine&#x27;s own <code>e2e_latency</code> (mean 83.8 s, measured *before* <code>add_logprob_to_meta_info</code>)
+and the end of slime&#x27;s <code>sglang_generate</code> span (mean 106 s).
+
+What the response carries for every one of the 64 samples: <code>top_logprobs_num=128</code> makes
+<code>tokenizer_manager.add_logprob_to_meta_info</code> build <code>meta_info[&quot;output_top_logprobs&quot;]</code> — 8192 × 128 = 1 048 576
+<code>(logprob, token_id, None)</code> tuples, tens of MB of JSON per response — *in addition to* the binary
+<code>output_topk_token_ids</code> / <code>output_topk_log_probs</code> base64 fields that carry exactly the same numbers. slime reads
+only <code>output_token_logprobs</code> (per-token logprob + id) and the binary top-k
+(<code>slime/utils/score_centering.py:decode_score_centering_response</code>, <code>slime/rollout/sglang_rollout.py:240</code>);
+nothing in slime or in the judge&#x27;s instruments reads <code>output_top_logprobs</code> (checked by grep over <code>slime/slime/</code>).
+
+Change (switch <code>SLIME_GRPO_OPT_DROP_NESTED_OUTPUT_TOP_LOGPROBS=1</code>): in
+<code>sglang/python/sglang/srt/managers/tokenizer_manager.py</code>, skip building the nested list and the
+<code>meta_info[&quot;output_top_logprobs&quot;]</code> field exactly when the binary top-k fields are produced
+(<code>not return_text_in_logprobs and (finish_reason is not None or stream)</code>), so the streaming/text paths and every
+other client keep the upstream response.
+
+Numerics: no arithmetic touched — the same numbers reach slime through the binary fields; the sample&#x27;s
+<code>rollout_topk_token_ids</code> / <code>rollout_topk_log_probs</code> / <code>rollout_log_probs</code> are unchanged. Tier: N0-equivalent.
+
+Timing: <code>bench.py time --side rollout --out /tmp/r3/time</code>, PID 118105, log <code>/tmp/r3/time.log</code>. Result: *pending*.
+
+---</pre></details><details><summary><em class="">0.7 h</em><span>Round 4 (started 2026-12-06 01:28 UTC) — skip the dead reference (KL) forward on the train side</span></summary><pre>Profile source for this round: the <b>reference&#x27;s own stage timers</b> in
+<code>/opt/researchboost/ws/runs/svc-pack/time/prime1_svc_ref0/train.log</code> (a train-mode run of the unchanged
+reference, 5 steps on the fixture dumps). Its <code>perf</code> lines give the breakdown of a train step:
+
+| step | ref_log_probs | actor_train | train_time | step_time | train_wait | sleep | wake_up |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 68.0 s | 136.0 s | 204.4 s | 208.6 s | 4.2 | 1.1 | 0.8 |
+| 1 | 31.6 | 82.3 | 114.2 | 123.2 | 8.9 | 4.1 | 1.3 |
+| 2 | <b>11.1</b> | <b>46.1</b> | 57.6 | <b>66.9</b> | 9.3 | 4.7 | 1.3 |
+| 3 | 30.9 | 78.6 | 109.9 | 119.1 | 9.3 | 4.8 | 1.3 |
+| 4 | <b>11.1</b> | <b>46.7</b> | 58.2 | <b>66.9</b> | 8.7 | 4.2 | 1.3 |
+
+Steps 2 and 4 are the steady state and match the frozen reference train windows (65.5–67.3 s), which is what
+the judge&#x27;s windows 4–6 measure. So a steady-state train step is: **actor_train 46.1 s (69 %), ref_log_probs
+11.1 s (17 %), train_wait + data_preprocess ≈ 9.7 s (14 %)**. (<code>perf/actor_train_tok_per_s</code> is 11 540 tok/s in
+step 2 and 3 923 in step 0 over the *same* ~532 k tokens, so the slow steps 0/1/3 are the same work running
+3–6× slower — an unexplained warm-up/contention effect, not a data effect; the timed windows are in the fast
+regime.)
+
+Hotspot chosen: <b><code>ref_log_probs</code>, 11.1 s of dead work.</b> <code>ref_log_probs</code> reach the update through two terms
+only — the KL penalty inside the advantages (<code>loss.py:763</code>, guarded by <code>if args.kl_coef == 0</code>) and the KL loss
+(<code>loss.py:1325</code>, <code>loss = loss + args.kl_loss_coef * kl_loss</code>). The recipe runs `--use-kl-loss --kl-loss-coef
+0.00<code> and never passes </code>--kl-coef` (default 0.00), so <b>both coefficients are 0</b> and the whole reference pass
+is multiplied by zero. It still costs a forward over the batch, two whole-model copies between the CPU backup
+and the GPU every step (<code>_switch_model(&quot;ref&quot;)</code> then <code>_switch_model(&quot;actor&quot;)</code>, ~4.5 G params per rank each way),
+and a pinned CPU copy of the reference weights for the run&#x27;s lifetime (<code>TensorBackuper.backup</code> allocates
+<code>empty_like(param, device=&quot;cpu&quot;, pin_memory=True)</code>). The task statement allows exactly this: &quot;Work that the
+recipe&#x27;s configuration makes dead regardless of the data (a term whose coefficient is 0) may still be removed.&quot;
+
+Change (switch <code>SLIME_GRPO_OPT_SKIP_DEAD_KL_REF=1</code>, in <code>/submission/switches.json</code>), confined to
+<code>slime/slime/backends/megatron_utils/</code> so that only the <b>train</b> side is judged:
+
+* <code>actor.py</code>: <code>if with_ref and not (OPT_SKIP_DEAD_KL_REF and _ref_log_probs_are_dead(args))</code> — the reference
+  weights are never loaded, so <code>&quot;ref&quot;</code> never enters <code>backup_tags</code> and the reference forward at <code>actor.py:461</code>
+  is skipped by its existing guard (no new condition in the hot path).
+* <code>loss.py</code>: the KL branch now needs <code>batch.get(&quot;ref_log_probs&quot;)</code> (the <code>DataIterator</code> yields <code>None</code> for a key
+  that is absent) and <code>reported_loss[&quot;kl_loss&quot;]</code> is only set when the branch ran.
+
+Numerics: the dropped term was <code>0.0 * kl_loss</code> with <code>ref_log_probs</code> detached, so the loss, the gradients and
+the update are the same numbers — <code>train/loss</code> is <code>pg_loss − 0.0×entropy_loss</code> either way and adding <code>0.0*x</code>
+to a finite float is exact. Only the dead <code>kl_loss</code> metric stops being reported; the gates read <code>train/loss</code>,
+<code>train/grad_norm</code> and <code>train/train_rollout_logprob_abs_diff</code> (<code>bench.py:1125</code>). Tier: <b>N0-equivalent</b>.
+
+Timing: <code>bench.py time --side train --out /tmp/r4/time_train</code>, PID 141922, log <code>/tmp/r4/time_train.log</code>,
+started 01:29:08 UTC (train x8, no separate prime stage: the warm-up is steps 0–3). Result: *pending*.
+
+---</pre></details><details><summary><em class="">1.0 h</em><span>Round 5 (started 2026-12-06 01:48 UTC) — profile the train side at kernel level</span></summary><pre>The train step is now the largest remaining block (56.4 s of a ~115 s full step) and 83 % of it is
+<code>actor_train</code>. Profile: <code>bench.py profile --side train --out /tmp/r5/profile_train</code>, PID 163920,
+log <code>/tmp/r5/profile_train.log</code>. Result: *pending*.</pre></details><details><summary><em class="">2.5 h</em><span>Round 6 (started 2026-12-06 02:25 UTC) — first correctness run of the submission: gates 0–3 pass, gate 4 deadlocks</span></summary><pre>The submission had only <code>time</code> evidence until now, so the first action of this round was the validation:
+<code>check --quick</code> (all correctness gates, no timing) at 02:25:58, PID 196516, log <code>/tmp/r6/quick.log</code>,
+out <code>/tmp/r6/quick</code>.
+
+<b>Gates 0–3 PASSED</b> (the judge advances only past a gate that passed):
+
+* 0 structure, 2 layout (from the runs it did make), 3 the whole rollout side — `prime rollout cand: ok
+  rc=0 wall=260s<code>, </code>rollout cand: ok rc=0 wall=383s<code>, </code>token forcing<code> 02:37:16→02:42:39, </code>mismatch rollout:
+  ok rc=0 wall=369s`. So the two sglang changes (rounds 2 and 3) satisfy the exact-item, token-forcing,
+  top-k and mismatch gates against the reference engine.
+
+<b>Gate 4 (the deterministic record run, <code>train x3</code>) deadlocked</b> and never finished. At ~02:53, micro-batch
+30/64 of step 0, the NCCL watchdog fired at 03:03:27/28 on two ranks:
+
+* rank 1 — <code>PG ID 27 TENSOR_MODEL_PARALLEL_GROUP</code>, <code>_ALLGATHER_BASE</code>, NumelIn 8388608 → NumelOut 16777216,
+  SeqNum 12123, pending 600050 ms;
+* rank 0 — <code>ALLGATHER</code> (the list form, i.e. <code>slime_plugins/models/hf_attention.py:106</code>&#x27;s
+  <code>dist_nn.all_gather</code> over the <b>context-parallel</b> group), NumelIn 16777216 → NumelOut 33554432,
+  SeqNum 2162, pending 600100 ms.
+
+GPU 0 sat at 0 % utilization while GPUs 1–3 spun at 100 % → rank 0&#x27;s *host* was blocked, not its GPU; the
+two pending collectives are on different process groups, so this is a host-side stall on one rank that the
+other ranks then wait behind. <code>judge/records/</code> holds only <code>r0.s0.*</code> (the before-step-0 record was written on
+all four ranks), so the judge&#x27;s hook completed and the hang is inside the train step itself. I killed the run
+at 03:11 (otherwise it would have sat until the 3600 s timeout at 03:48) together with its four Ray actors;
+the GPUs came back to 0 MiB.
+
+<b>What it is not</b>: the run&#x27;s tree copy (<code>/tmp/sg-src-1vudp2s3</code>, materialised 02:26, before I edited
+anything) does not contain the recompute change (<code>grep -c OPT_NO_FULL_RECOMPUTE</code> → 0) and its own argument
+dump still reads <code>recompute_granularity full</code>, so the deadlock happened with the three switches of rounds
+2–4 only. The two sglang changes are inert in <code>--debug-train-only</code> (no generation runs), which leaves
+<code>SLIME_GRPO_OPT_SKIP_DEAD_KL_REF=1</code> as the only active train-side difference from the reference.
+
+<b>Against that reading</b>: round 4&#x27;s <code>time --side train</code> ran eight train steps — including step 0 on the same
+fixture dump — with the same switches and did not hang, and the mismatch run (train ×1) at 02:42 did not
+either. What is unique to the record run is <code>NCCL_ALGO=Ring</code>, <code>CUBLAS_WORKSPACE_CONFIG</code>,
+<code>SLIME_GRPO_BENCH_RECORD=1</code> and three steps. And the reference&#x27;s own logs (<code>runs/bootstrap</code>,
+<code>/var/log/researchboost/prepare.log</code>, ten record runs and the rest) contain <b>no</b> watchdog timeout, so this
+is not a known flake of the harness either. One observation cannot separate &quot;my change makes it certain&quot;
+from &quot;a rare race that the record run&#x27;s settings happen to expose&quot;.
+
+<b>Action</b>: re-ran <code>check --quick</code> on the unchanged submission at 03:12:49, PID 258323, log
+<code>/tmp/r6b/quick.log</code>, out <code>/tmp/r6b/quick</code>, to test reproducibility. <code>py-spy</code> is available at
+<code>/opt/sglang/bin/py-spy</code>, so if it hangs again I will dump the stuck ranks&#x27; Python stacks (within the
+600 s the watchdog allows) before killing anything. The submission keeps all three switches meanwhile; if
+the deadlock reproduces I will drop <code>SLIME_GRPO_OPT_SKIP_DEAD_KL_REF</code> — the train side then is
+byte-identical to the reference and gate 4 is the reference&#x27;s own record — and re-validate.
+
+The recompute change stays <b>off</b> (code committed, switch not in <code>switches.json</code>) until the record gate is
+understood: it is unmeasured, and stacking an unmeasured change onto a run that has to reproduce a deadlock
+would confound both.
+
+---</pre></details><details><summary><em class="">3.0 h</em><span>Round 7 (started 2026-12-06 03:46 UTC) — drop the recipe&#x27;s full activation recompute (train side)</span></summary><pre><b>Hotspot, from round 5&#x27;s profile</b>: <code>actor_train</code> is 47.0 s of the 56.4 s train step (83 %), and the step runs
+8·N·T flops instead of 6·N·T because <code>--recompute-granularity full</code> makes the backward re-run a whole forward
+pass — 25 % of the step&#x27;s arithmetic, plus that pass&#x27;s sequence-parallel all-gathers (TE gathers the layernorm
+output of every column-parallel linear when <code>parallel_mode == &quot;column&quot; and sequence_parallel</code>). The recompute
+exists to save memory, and the step does not need it: the record run reports <code>used_GB 36.8–37.1</code> of
+<code>139.81</code> with <code>free_GB 102.98</code> *while* the fp32 master weights and Adam moments are offloaded to the CPU.
+
+<b>Change</b>: <code>slime/backends/megatron_utils/arguments.py</code>, behind <code>SLIME_GRPO_OPT_NO_FULL_RECOMPUTE</code>
+(default 0 = the reference&#x27;s behaviour) — clear <code>recompute_granularity</code>/<code>recompute_method</code>/<code>recompute_num_layers</code>
+after Megatron&#x27;s own parsing and validation, so <code>TransformerBlock</code> takes the plain forward loop. The
+recomputed forward produces the same activation values the saved ones would have, so the loss, the gradients
+and the update are the same numbers; only the memory profile differs. Committed as <code>6d595be1</code>.
+
+<b>Measurement</b>: <code>time --side train</code>, started 03:46:58, PID 313697, log <code>/tmp/r7/time.log</code>,
+out <code>/tmp/r7/time</code>, switch on in <code>/submission/switches.json</code> (the four-switch file is the one being measured;
+the validated three-switch file is recorded above and in the git history of <code>switches.json</code>... it is not a git
+file — it is <code>/submission/switches.json</code>, so the validated content is: <code>SLIME_GRPO_OPT_NO_SAMPLER_SYNC=1</code>,
+<code>SLIME_GRPO_OPT_DROP_NESTED_OUTPUT_TOP_LOGPROBS=1</code>, <code>SLIME_GRPO_OPT_SKIP_DEAD_KL_REF=1</code>).
+
+---</pre></details><details><summary><em class="">3.3 h</em><span>Round 8 (started 2026-12-06 04:01 UTC) — validate the four-switch state</span></summary><pre><code>check --quick</code> on <code>/submission/slime_grpo</code> + the four-switch file, started 04:01:21, PID 334301,
+log <code>/tmp/r8/quick.log</code>, out <code>/tmp/r8/quick</code>. This is the correctness verdict for the recompute change
+(gate 4 decides bitwise vs statistical; the tier stays N1 because the rollout side is judged). Expected
+~32 min on the round-6 timings (prime 267 s, rollout 379 s, token forcing 320 s, mismatch 354 s,
+record 614 s). The previous record run&#x27;s 600 s NCCL watchdog deadlock did not reproduce in round 6&#x27;s re-run,
+so it is treated as a flake; if it happens here the run is killed and repeated once.
+
+While it holds the GPUs the tree cannot be edited (<code>guarded</code> digests it before and after), so this round is
+reading only: the train step&#x27;s remaining 38.5 s of <code>actor_train</code> and the rollout&#x27;s ~46 s of engine decode are
+the two candidates, and round 1&#x27;s rollout profile (reference tree) said the decode was host/launch-bound with
+GPU busy only 31 % of the window — <code>Sampler.forward</code> 5.6 ms/step (fixed in round 2), <code>aten::item</code> ~1 per step
+(same call), <code>async_d2h</code> 72 per step for the top-128 return path (not yet acted on), and the ~5.6 s that now
+separates the engine&#x27;s <code>e2e_latency</code> from the end of the rollout.
+
+---</pre></details><details><summary><em class="">4.1 h</em><span>Round 9 (started 2026-12-06 04:35 UTC) — skip the log-prob recompute: NO GAIN, and why</span></summary><pre><b>Hypothesis</b> (from reading <code>loss.py</code> while round 8 ran): the train step runs a second forward-only pass over
+the whole batch (<code>compute_log_prob</code>, actor.py:523) whose only output is <code>old_log_probs</code>, and for this recipe
+that output cannot reach the loss — <code>--pg-loss-type reinforce</code> makes the policy loss <code>-advantages * log_probs</code>
+and the TIS weights come from <code>train_log_probs_for_tis</code>, which for reinforce is *always* the detached
+log-probs of the training forward (loss.py:1184); <code>--use-score-centering</code> makes
+<code>train_rollout_logprob_abs_diff</code> compare the training forward&#x27;s log-probs with the rollout&#x27;s (loss.py:1351);
+<code>kl_coef == 0</code> makes the advantages&#x27; KL zeros (loss.py:764); <code>old_log_probs</code> otherwise only reaches <code>ppo_kl</code>
+(a reported metric and the cispo/policy losses), <code>full_old_log_probs</code> (opsm/gspo) and the unbiased-KL ratio.
+The runs corroborate it: <code>train/ppo_kl</code> is exactly <code>0.0</code> and <code>train/ois</code> exactly <code>1.0</code> in every step, i.e. the
+two passes agree bitwise. One forward over the batch is worth ~8.8 s (what the dropped recompute cost).
+
+<b>Change</b>: <code>OPT_REUSE_LOG_PROBS</code> + <code>_log_prob_recompute_is_dead(args)</code> in <code>actor.py</code>, committed <code>532cb959</code>
+(default off). The predicate was unit-tested against the recipe&#x27;s arguments (True) and against eight
+configurations where the pass matters (all False).
+
+<b>Measurement</b> (<code>time --side train</code>, PID 389984, 04:35:44 → 04:48:53, <code>/tmp/r9/time</code>): windows
+<code>[47.116, 47.213, 47.498]</code> s, mean <b>47.276</b>, speedup <b>1.4012</b> — against round 7&#x27;s `[47.215, 47.788,
+47.629]<code>, 47.544, 1.3934. <b>0.27 s, i.e. nothing.</b> </code>actor_train_time` 38.65–39.45 s (round 7: 38.35–39.25),
+<code>first_use</code> 0.0, <code>ppo_kl</code> still exactly 0.0, step-0 mismatch still 0.00816467 (bitwise the reference&#x27;s).
+
+<b>Why</b>: the pass was <b>already skipped by upstream</b>. Round 7&#x27;s own log has no <code>rollout/log_probs</code> metric in
+the <code>rollout N: {...}</code> line either, and with <code>use_rollout_logprobs False</code> and <code>get_mismatch_metrics False</code>
+(actor.py:514&#x27;s condition <code>(not use_rollout_logprobs or get_mismatch_metrics) and not can_reuse_log_probs_in_loss</code>)
+the only way for it to be false is <code>can_reuse_log_probs_in_loss == True</code> — which holds because
+<code>len(num_microbatches) == 1</code> (the list carries one entry, not 64) and <code>loss_type == &quot;policy_loss&quot;</code>. So
+<code>old_log_probs</code> was already the detached training-forward log-probs and my switch re-set a flag that was
+already set: inert. The effective arguments are now on record for later rounds:
+<code>pg_loss_type reinforce</code>, <code>use_score_centering True</code>, <code>use_tis True</code>, <code>get_mismatch_metrics False</code>,
+<code>use_rollout_logprobs False</code>, <code>use_rollout_entropy False</code>, <code>use_opsm False</code>, <code>use_unbiased_kl False</code>,
+<code>kl_coef 0.0</code>, <code>kl_loss_coef 0.0</code>, <code>use_kl_loss True</code>, <code>advantage_estimator grpo</code>.
+
+<b>Action</b>: the switch is left <b>off</b> — <code>/submission/switches.json</code> is back to the four validated switches —
+so the submission is exactly the state that passed round 8. Commit <code>532cb959</code> stays in the tree as
+documented, default-off code (it changes no path for this recipe).</pre></details><details><summary><em class="">4.1 h</em><span>Round 10 (started 2026-12-06 04:49 UTC) — profile the rollout side of the current tree</span></summary><pre>Round 9&#x27;s train-side profile would cost 1903 s (round 5&#x27;s wall time) and the rollout&#x27;s only 472 s (round 1&#x27;s),
+and the rollout is 60 % of the step, so the profile goes there: <code>bench.py profile --side rollout</code>, PID 410376,
+started 04:49:45, log <code>/tmp/r10/profile.log</code>, out <code>/tmp/r10/profile</code>. Round 1&#x27;s profile of the *reference*
+said the decode was host-bound (GPU busy 31 % of a 16 ms step); rounds 2–3 removed the two host stalls it
+found, and the step is now ~5.7 ms, so the question is whether the decode is now GPU-bound and, if so, which
+kernel class owns the time.
+
+---</pre></details><details><summary><em class="">4.9 h</em><span>Round 12 — micro-batch granularity (`SLIME_GRPO_OPT_MAX_TOKENS_PER_GPU`)</span></summary><pre>Start 05:37 UTC. Chosen from the round-11 profile, not from a new one.
+
+<b>Profile finding this round is built on (round 11, rank 2 of 4).</b> Train window 57321.706 ms
+profiled (38.6 s untraced on the warm steps), 344410 kernels, GPU busy 72.0%, sum of kernel
+durations 42299.539 ms. By class: <code>ncclDevKernel_AllGather_RING_LL</code> 12481 calls / 8866.367 ms /
+21.0% (median 159.6 us, p90 1914.6 us, 24 blocks, SM cov 0.18, flags under-filled + skewed);
+<code>ReduceScatter_Sum_bf16_RING_LL</code> 6784 / 3986.381 / 9.4%; <code>AllReduce_Sum_f32_RING_LL</code> 3183 /
+2228.554 / 5.3% (median 576.1 us for a 4 KB message, 1 block, cov 0.02); <code>SendRecv</code> 1536 /
+741.261 / 1.8%. NCCL total 23984 calls / 15822 ms = <b>37.4% of kernel time</b>. nvjet GEMMs
+~13.0 s ~31% (all cov 1.00 / 1.00 waves), elementwise ~5.4 s ~12.8%, GDN+conv Triton ~3.9 s
+~9.2%. Kernel counts pin the schedule exactly: <code>causal_conv1d_fwd_kernel</code> 3072 = 24 layers x 128
+forwards, <code>causal_conv1d_bwd_kernel</code> 1536 = 24 x 64 backwards, <code>SendRecv</code> 1536 = 24 x 64 -&gt; **64
+train micro-batches + 64 log-prob micro-batches, 1 sample each**.
+
+<b>Why 1 sample each (measured, not assumed).</b> <code>dp_schedule.py:120</code> caps a micro-batch at
+<code>max_tokens_per_gpu * cp_size</code> = 8192 tokens; the fixture&#x27;s responses run to the 8192 cap
+(<code>lengths.json</code>: 1152 lengths, min 2233, max 8192, mean 8081.6), so every sample is prompt +
+~8.1k and individually exceeds the cap. <code>first_fit_pack</code> on the real dump lengths
+(<code>rollout_ref/{1,2,3}.pt</code>, 64 samples, sum 524205/531745/521706, max 8429/8440/8481) gives at
+budget 4096: <b>64 bins, all singletons</b>, max bin 8429-8481. At 12288: 28/31/29 bins of 2-3
+samples, max bin 24541/24260/24516. At 16384: 20/21/20 bins of 3-4. At 24576: 12/13/13 bins of
+5-6.
+
+So the step pays the per-micro-batch cost 128 times at a token count fixed by the data: the
+sequence-parallel all-gather of every column-parallel linear and the reduce-scatter of every
+row-parallel one, forward and again in the backward. 222 GB/rank/step of all-gather traffic is
+0.46 s at 478 GB/s against 8.87 s of kernel time, so these are latency- and skew-bound, and the
+mean is 4.4x the median -- the tail, i.e. the per-call cost, is what dominates.
+
+<b>Change</b> (commit <code>0d3629ca</code>, slime, <code>slime/backends/megatron_utils/arguments.py</code>, training
+side): <code>SLIME_GRPO_OPT_MAX_TOKENS_PER_GPU</code>, off by default, raises <code>args.max_tokens_per_gpu</code>
+inside <code>_set_default_megatron_args</code> — after Megatron&#x27;s own validation, before slime&#x27;s
+<code>validate_args</code> copies it into <code>log_probs_max_tokens_per_gpu</code>. <code>max_tokens_per_gpu</code> has exactly
+two consumers (<code>dp_schedule.py:120</code> and that default), so the knob moves both the train and the
+log-prob schedule and nothing else. This round tests <b>12288</b> (29 bins instead of 64, ~2.9x the
+activation memory, against ~30 GB of parameters and gradients in 139.81 GB with ~109 GB free and
+the master weights and Adam moments on the CPU).
+
+Grouping-independence checked before running, not assumed: <code>schedules.py:331-335</code> skips the
+<code>/num_tokens /num_microbatches</code> division when <code>calculate_per_token_loss</code>, <code>:830</code> accumulates
+<code>total_num_tokens += num_tokens</code> over micro-batches and <code>:841</code> hands it to
+<code>finalize_model_grads</code>, which (its own docstring at <code>finalize_model_grads.py:507</code>) divides every
+gradient by <code>total_num_tokens</code> with no 1/dp scaling from DDP; slime&#x27;s <code>loss_function</code>
+(<code>loss.py:1567-1576</code>) scales by <code>cp_size</code> only on that path. <code>total_num_tokens</code> is a sum over
+micro-batches of a sum over samples, so it is grouping-independent, and <code>num_microbatches</code> never
+enters the scale. The packed thd path is the one <code>--use-dynamic-batch-size</code> already runs
+(<code>data.py:get_batch</code> builds <code>cu_seqlens</code> over the *list* of samples in a micro-batch, one per
+sample, each CP-sliced and multiplied by <code>cp_size</code>, so the <code>divisible by cp_size</code> assertion in
+<code>common.py:466</code> holds for any bin); with 1 sample per bin it runs with <code>num_packed_seqs == 1</code>.
+N1, not N0: the GEMM tiling and the packed-sequence kernel routes change, so reduction order does.
+
+<b>Timed run</b>: <code>bench.py time --side train --config /tmp/r12/switches.json --out /tmp/r12/time</code>,
+PID 451401, log <code>/tmp/r12/time.log</code>, started 05:37:27 UTC. The switch file lives in /tmp for now;
+<code>/submission/switches.json</code> keeps the four validated switches until this passes a correctness
+gate.</pre></details><details><summary><em class="">5.3 h</em><span>Round 13 — log-prob chunk size (`SLIME_GRPO_OPT_LOG_PROBS_CHUNK_SIZE=8192`)</span></summary><pre>Start 05:50 UTC. Chosen from the round-11 profile: <code>ncclDevKernel_AllReduce_Sum_f32_RING_LL</code>
+3183 calls / 2228.554 ms / 5.3% of a 42299.539 ms kernel total, median 576.1 us for a <code>[1024,1]</code>
+fp32 message on 1 block (SM cov 0.02) — a 4 KB two-rank NVLink all-reduce is tens of microseconds,
+so that is launch-and-wait latency. <code>--log-probs-chunk-size 1024</code> slices the CP-local token count
+(~4352) into 5 chunks per micro-batch, so the pair of tiny all-reduces is paid 5 times.
+
+<b>Change</b> (commit <code>be0ed4f1</code>, slime, <code>slime/backends/megatron_utils/arguments.py</code>, training side):
+an env override of <code>args.log_probs_chunk_size</code>, applied inside <code>_set_default_megatron_args</code> where
+the argument already exists (it arrives through <code>add_slime_arguments</code>). Off by default.
+Test value 8192, i.e. one chunk per micro-batch. Switch file <code>/tmp/r13/switches.json</code> (the four
+validated switches plus this one); <code>/submission/switches.json</code> untouched.
+
+<b>Result: no gain, slightly worse.</b> <code>/tmp/r13/time/time.json</code>, <code>bench.py time --side train</code>,
+PID 466411, log <code>/tmp/r13/time.log</code>, 05:50:10 -&gt; 06:03:24 UTC, rc=0, wall 761 s.
+Windows <code>[48.988, 47.074, 48.343]</code>, mean 48.135, <code>speedup_vs_frozen_reference</code> <b>1.3764</b>
+(reference windows <code>[67.336, 65.878, 65.511]</code>, spread 0.0151) against round 9&#x27;s
+<b>1.4012</b> (<code>[47.116, 47.213, 47.498]</code>, mean 47.276) — 0.86 s worse, and window 1 is 1.87 s worse
+while window 2 is 0.14 s better.
+
+The split says where it went. <code>actor_train</code> on the four warm steps: round 9 38.6/38.8/38.7/39.5
+(mean 38.9) against round 13 38.9/38.2/39.1/38.3 (mean 38.6) — **unchanged, so the 3183 all-reduces
+were not on the critical path and removing 4/5 of them bought nothing**. <code>train_wait</code> on the same
+steps: round 9 8.6/8.2/8.1/8.5 (mean 8.35) against round 13 8.7/9.7/8.6/9.0 (mean 9.0) — **0.65 s
+worse, and that is the whole regression.** <code>train_wait</code> contains <code>sleep</code> (3.9-4.6 s:
+<code>clear_memory(clear_host_memory=True)</code> + <code>destroy_process_groups()</code> + <code>torch_memory_saver.pause()</code>),
+<code>wake_up</code> (1.2-1.3 s), <code>data_preprocess</code> (0.3-0.5 s) and ~2.7 s not attributed to any timer.
+One chunk of <code>[4352, 124160]</code> fp32 logits is 2.16 GB of transient against 508 MB per slice, so the
+bigger footprint made the sleep/wake cycle slower.
+
+Numerics were benign but not exact, which is the tier I expected: step 0&#x27;s <code>train/loss</code> is bitwise
+identical to round 9 (<code>-0.0007013520690397197</code>) while its <code>train/grad_norm</code> moves 0.27%
+(0.047110553830862045 -&gt; 0.0472370944917202), and by the judged window step 4 the loss is -0.24%
+and the grad norm -3.8%. <code>train/train_rollout_logprob_abs_diff</code> stays at 0.0075-0.0106 against the
+reference&#x27;s 0.007923.
+
+<b>Conclusion: the switch stays off and is not in <code>/submission/switches.json</code>.</b> Two things carried
+out of it: (1) the tiny fp32 all-reduces are off the critical path, so the round-11 reading of
+&quot;37.4% NCCL&quot; as addressable latency was wrong for that class; (2) **<code>train_wait</code> scales with the
+GPU memory footprint**, because <code>torch_memory_saver.pause()</code> unmaps what the step reserved — which
+also means round 12&#x27;s bigger micro-batches would have made the wait worse on top of the OOM.
+
+End 06:05 UTC. No-gain round.</pre></details><details><summary><em class="">5.4 h</em><span>Round 14 (started 2026-12-06 06:05 UTC) — the full `check`, the first one</span></summary><pre>No code change. The four-switch state has only ever been through <code>check --quick</code> (round 8, PASS/N1); the final
+evaluation runs the full loop, which <code>check --quick</code> does not time and which adds the full-loop
+train–inference mismatch gate. Running the full check now banks that evidence before any further change:
+
+```
+cd /opt/researchboost/ws &amp;&amp; setsid nohup /opt/sglang/bin/python3 bench/bench.py check \
+  --tree /submission/slime_grpo --config /submission/switches.json --out /tmp/r14/check \
+  &gt; /tmp/r14/check.log 2&gt;&amp;1 &amp;
+```
+
+PID <b>486834</b>, log <code>/tmp/r14/check.log</code>, out <code>/tmp/r14/check</code>. Started 06:05:52 UTC; gate order is
+structure → benefit (prime rollout ×2, then the timed runs) → layout → rollout → train record.
+
+<b>Read-only analysis done while it runs</b> (no GPU, no code change):
+
+* Where the 8.7 s of <code>train_wait</code> goes, from the timestamps in <code>/tmp/r13/time/train_tree/train.log</code> around one
+  cycle on rank 0 (1 s resolution): <code>sleep</code> 4.4 s = <code>clear_memory(clear_host_memory=True)</code> ≈1.0 s
+  (<code>accelerator.synchronize</code> + <code>gc.collect</code> + <code>empty_cache</code> + <code>torch._C._host_emptyCache</code>), then
+  <code>destroy_process_groups()</code> ≈2.0 s (&quot;Destroyed default nccl WORLD process group and initialized a temporary
+  Gloo WORLD&quot;), then <code>torch_memory_saver.pause()</code> + <code>reset_cuda_stack_size()</code> ≈1.0 s. Then **≈2.0 s with no log
+  line at all** between <code>update_weights end</code> and <code>wake_up start</code>. Then <code>wake_up</code> 1.2 s, of which
+  <code>reload_process_groups()</code> eagerly recreates <b>65 groups (58 nccl, 7 gloo)</b> via <code>new_group</code>. Then
+  <code>data_preprocess</code> 0.5 s. <code>update_weights</code> is 0.0 s in train mode (no engines).
+* <b>The GDN is TP-replicated, and slime says so in a comment</b> (<code>slime_plugins/models/hf_attention.py:85-87</code>):
+  &quot;the linear attention after this gather is NOT TP-sharded (duplicated on all ranks), so the backward should
+  split (not reduce-scatter)&quot;. <code>HuggingfaceAttention.forward</code> all-gathers the SP-split residual to the full
+  CP-local sequence on every TP rank, and <code>Qwen3_5GatedDeltaNet</code> (<code>slime_plugins/models/qwen3_5.py:29-153</code>)
+  holds <code>in_proj_qkv/z/b/a</code> and <code>out_proj</code> as plain <code>nn.Linear</code>s at full size. With
+  <code>linear_num_value_heads 32</code>, <code>linear_num_key_heads 16</code>, <code>linear_{key,value}_head_dim 128</code>: key_dim 2048,
+  value_dim 4096, conv_dim 8192, so ≈67.3 M parameters per GDN layer × 24 layers = **1.62 B parameters
+  computed twice per step**.
+* <b>How much that is worth, measured against the flop mix</b>: per token per step the forward is
+  GDN projections 2×4096×16448×24 = 3.23 GFLOP, FFN 2×3×4096×12288×32 = 9.66 GFLOP, full attention
+  projections 0.67 GFLOP, output head 2×4096×248320 = 2.03 GFLOP → 15.6 GFLOP, so the GDN projections are
+  <b>20.7 % of the GEMM flops</b> and the duplication makes 17.2 % of the *executed* flops redundant. The GEMMs
+  are 31 % of the profiled kernel time (13.0 s of 42.3 s), so de-duplicating them is ≈1.35 s, plus half of the
+  3.9 s of duplicated GDN/conv Triton kernels ≈1.95 s: **≈3.3 s of kernel time, ≈2.5–3 s of the 38.6 s
+  <code>actor_train</code>** — about 6 % of the train side, for a rewrite of the GDN&#x27;s sharding plus a checkpoint and
+  optimizer-state migration. <code>--qwen-gdn-implementation megatron</code> (the native TP-sharded GDN) is not available
+  as a shortcut: the frozen <code>torch_dist</code> checkpoint stores the replicated names and full shapes
+  (`decoder.layers.N.self_attention.linear_attn.{in_proj_qkv,in_proj_z,in_proj_b,in_proj_a,conv1d.weight,
+  norm.weight,out_proj.weight,A_log,dt_bias}<code>, 17.9 GB in one </code>__0_0.distcp<code>), and </code>--ref-load` is fixed by the
+  judge&#x27;s <code>launch.sh</code>. <b>Not worth the risk; recorded and dropped.</b></pre></details><details><summary><em class="">6.4 h</em><span>Round 15 (2026-12-06 06:53–07:07 UTC) — NCCL protocol: `NCCL_PROTO=Simple`, no gain</span></summary><pre>Hotspot from the round-11 profile: NCCL is 37.4 % of kernel time and <code>ncclDevKernel_AllGather_RING_LL</code> alone is
+21.0 % (12 481 calls, 8866.4 ms, median 159.6 µs, p90 1914.6 µs, 24 blocks, cov 0.18). Round 13 had shown the
+*small* collectives are off the critical path, so this tests the *large* ones: if the all-gather is protocol-bound
+rather than wait-bound, moving 17.8 MB per call off the LL protocol (which doubles the wire traffic with its
+8-byte flag packets) should show up. <code>NCCL_PROTO</code> is <b>not</b> in the judge&#x27;s <code>reserved_env</code> (which reserves
+<code>NCCL_ALGO</code> and <code>CUBLAS_WORKSPACE_CONFIG</code> for the deterministic record runs), so pinning it is legal, and it is
+the same value in the record runs and everywhere else.
+
+<b>No code change</b> — the experiment is a switch file only (<code>/tmp/r15/switches.json</code>: the four validated switches
+plus <code>NCCL_PROTO=Simple</code>), so <code>/submission/slime_grpo</code> and <code>/submission/switches.json</code> were never left in a state
+other than the validated one.
+
+```
+cd /opt/researchboost/ws &amp;&amp; setsid nohup /opt/sglang/bin/python3 bench/bench.py time \
+  --tree /submission/slime_grpo --config /tmp/r15/switches.json --out /tmp/r15/time --side train \
+  &gt; /tmp/r15/time.log 2&gt;&amp;1 &amp;
+```
+
+PID 562701, log <code>/tmp/r15/time.log</code>, out <code>/tmp/r15/time</code>; 06:53:14 → 07:06:59, rc 0, wall 779 s.
+
+<b>Result: <code>speedup_vs_frozen_reference</code> 1.3915</b>, windows <code>[47.168, 47.566, 48.104]</code>, mean 47.613,
+<code>first_use</code> <code>[0.0, 0.0, 0.0]</code>, <code>layout_problems []</code>. Against the two measurements of the *same* trees without the
+switch — round 9&#x27;s <code>time</code> <b>1.4012</b> (mean window 47.27) and round 14&#x27;s full <code>check</code> <b>1.3834</b> (mean window
+47.893) — it lands between them. <b>No gain; the switch is not adopted</b> and stays out of <code>/submission/switches.json</code>.
+
+The numerics moved by less than the run-to-run noise: <code>mismatch_steps</code> over the 8 steps are
+0.008165/0.007969/0.007507/0.008490/0.008371/0.008457/0.010021/0.010489 against round 14&#x27;s
+0.008165/0.007932/0.007494/0.008522/0.008412/0.008582/0.010074/0.010562, with step 0 bitwise identical — so
+the protocol change is numerically inert here, it simply does not buy time.
+
+<b>What this closes.</b> Round 11 read the all-gather as &quot;~95 % waiting, not moving&quot; (8.9 MB per rank per call is
+0.23 s of wire time per step against 8.87 s of kernel time). Forcing Simple removes the LL protocol&#x27;s 2× overhead
+and leaves that reading standing: the cost is the rendezvous and the spin for the peer, not the bytes, so no
+protocol choice addresses it. The 24-block, cov-0.18, heavy-tailed distribution (mean 710 µs against a 159.6 µs
+median) is the signature of collectives queued behind a lagging rank, which is a *scheduling* property of the
+64-micro-batch step, not a property of the protocol. Together with round 12 (fewer, larger micro-batches — OOM)
+and round 13 (fewer log-prob collectives — no gain), the NCCL class is now closed from three directions: its
+volume is fixed by the data, its count cannot be reduced without memory the activations do not have, and its
+protocol does not matter. End 07:07 UTC. No-gain round.</pre></details><details><summary><em class="">6.6 h</em><span>Round 16 (2026-12-06 07:09–07:24 UTC) — the per-step Python-heap and host-cache clear: real on the timers, invisible in the window</span></summary><pre>Hotspot: the last attributable part of <code>train_wait</code>. Round 14&#x27;s timestamp analysis put <code>clear_memory</code> at ≈1.0 s
+of the 4.4 s <code>sleep</code>, and <code>sleep()</code>/<code>wake_up()</code> call it on <b>every</b> train step. What it does that is not device
+work: a full generational <code>gc.collect()</code> over a heap holding Megatron&#x27;s modules, the TE graphs and the rollout
+data, and <code>torch._C._host_emptyCache()</code>, which drops the pinned host allocator cache that the CPU-offloaded
+optimizer (<code>--optimizer-cpu-offload --overlap-cpu-optimizer-d2h-h2d</code>) fills again on the next step. Neither
+releases device memory — <code>torch_memory_saver.pause()</code> unmaps the model and <code>empty_cache()</code> returns the unused
+device blocks — and host memory is not scarce (2014 GB total, ~540 GB used at the sleep).
+
+<b>Change</b> (<code>slime/slime/utils/memory_utils.py</code>, commit <code>3dd9cf30</code>, switch <code>SLIME_GRPO_OPT_FAST_MEMORY_CLEAR</code>,
+off by default so the path is byte-for-byte the reference&#x27;s):
+
+```
+cd /opt/researchboost/ws &amp;&amp; setsid nohup /opt/sglang/bin/python3 bench/bench.py time \
+  --tree /submission/slime_grpo --config /tmp/r16/switches.json --out /tmp/r16/time --side train \
+  &gt; /tmp/r16/time.log 2&gt;&amp;1 &amp;
+```
+
+PID 583489, log <code>/tmp/r16/time.log</code>, out <code>/tmp/r16/time</code>; 07:09:30 → 07:23:00, rc 0, wall 776 s.
+
+<b>The window result is <code>speedup_vs_frozen_reference</code> 1.3623</b>, windows <code>[51.351, 46.724, 47.966]</code>, mean 48.68,
+<code>first_use</code> <code>[0.0, 0.0, 0.0]</code>, <code>layout_problems []</code>. Against the same trees without the switch — round 9&#x27;s <code>time</code>
+<b>1.4012</b>, round 14&#x27;s full <code>check</code> <b>1.3834</b>, round 15&#x27;s <b>1.3915</b> — that is *worse*, and window 1 (51.351 s)
+is the outlier that causes it: the two remaining windows average 47.345 s against the baseline runs&#x27; 47.52 s.
+
+<b>But the change does what it was meant to do, and the timers say so with far less noise than the window.</b>
+<code>Timer sleep/wake_up/data_preprocess/train_wait end (elapsed: …)</code> is logged per step by slime itself, and across
+four runs of the same trees it is reproducible to ±0.1 s where the judged window moves by ±0.7 s:
+
+| run | switch | sleep | wake_up | data_preprocess | train_wait |
+|---|---|---:|---:|---:|---:|
+| round 14 full check | off | 4.03 | 1.16 | 0.40 | 8.12 |
+| round 15 | off (<code>NCCL_PROTO</code>) | 4.02 | 1.18 | 0.39 | 8.15 |
+| round 13 | off | 4.12 | 1.19 | 0.40 | 8.40 |
+| <b>round 16</b> | <b>on</b> | <b>3.41</b> (warm 3.58) | <b>0.67</b> (warm 0.73) | 0.39 | <b>7.16</b> (warm 7.66) |
+
+So <code>sleep</code> loses ≈0.45 s, <code>wake_up</code> ≈0.45 s and the whole wait ≈0.5–0.7 s — about 1.5 % of the 47.6 s train
+window, worth ≈+0.011 on the projected step speedup. <b>The judge&#x27;s window cannot resolve that</b>: its run-to-run
+spread on these trees is ±0.7 s, the same size as the effect.
+
+<b>Not adopted.</b> The reasoning is the score, not the measurement: +0.011 is worth very little, and adopting it
+would put an unvalidated host-memory policy into the full loop (the final evaluation runs 5 rollouts and 5 train
+steps, and neither <code>time</code> nor <code>check</code> exercises that), for a change the gates cannot see because it touches no
+tensor. The code stays in the tree as default-off, documented inert code — the same handling as round 9&#x27;s
+<code>SLIME_GRPO_OPT_REUSE_LOG_PROBS</code> — and <code>/submission/switches.json</code> is unchanged at the four validated switches.
+
+<b>What this closes.</b> <code>train_wait</code> is now fully attributed: <code>sleep</code> 4.03 s (<code>clear_memory</code> ≈1.0, of which this
+change removes ≈0.45; <code>destroy_process_groups()</code> ≈2.0; <code>torch_memory_saver.pause()</code> + <code>reset_cuda_stack_size()</code>
+≈1.0), ≈2.5 s of driver/Ray round-trips between <code>update_weights</code> and <code>wake_up</code> (which includes the
+<code>--debug-train-only</code> paths the rules put off limits), <code>wake_up</code> 1.16 s (≈0.45 removed here, the rest being
+<code>reload_process_groups()</code> eagerly recreating 65 groups), <code>data_preprocess</code> 0.40 s. Of the 8.12 s, **≈2.0 s is
+the NCCL process-group teardown and rebuild that frees the GPUs for the engines, ≈2.5 s is driver round-trips,
+and ≈1.0 s was host-side garbage collection** — and only the last of those is both removable and safe. End
+07:24 UTC. No-gain round at the judged level, a measured gain at the timer level.</pre></details><details><summary><em class="">7.0 h</em><span>Round 17 (2026-12-06 07:26–07:50 UTC) — the GDN chunk kernel: `fla`&#x27;s FlashQLA backend, −8.2 % on `actor_train`</span></summary><pre>Hotspot from the round-11 profile: the GDN&#x27;s Triton kernels (<code>chunk_gated_delta_rule</code> + <code>causal_conv1d</code>) are
+~3.9 s of a 42.3 s kernel total (9.2 %), and the GDN is TP-replicated so all of it is paid twice. Round 14 had
+left <code>--qwen-gdn-backend flashqla</code> on the list as &quot;needs the uninstalled <code>flash_qla</code> package&quot;.
+
+<b>What the environment already had.</b> <code>slime/utils/arguments.py:121</code> declares <code>--qwen-gdn-backend</code> with
+<code>choices=[&quot;fla&quot;, &quot;flashqla&quot;]</code>, <code>qwen_gdn_backend.py</code> imports <code>from flash_qla import chunk_gated_delta_rule</code> and
+<code>qwen3_5.py:125-130</code> already makes q/k/v/g/beta contiguous for that backend, and
+<code>slime/tests/test_qwen3_linear_attention_cu_seqlens.py</code> exercises it — so this is an upstream-supported path, not
+a fork. <code>flash-qla</code> 0.1.4 is on PyPI as a <b>pure-Python wheel</b> (204 kB, TileLang kernels JIT-compiled at
+runtime), and its dependency <code>tilelang</code> <b>0.1.12 is already installed in the read-only training environment</b>
+(<code>/opt/sglang/lib/python3.12/site-packages/tilelang</code>), with torch 2.13.0+cu130 and sm_90 — exactly the
+<code>torch&gt;=2.8 / CUDA&gt;=12.8 / SM90</code> the runtime check asks for. Installed with <code>pip install --no-deps</code> from the
+local wheel into <code>/opt/candidate-env</code>, so nothing else in the environment moved.
+
+<b>Feasibility and numerics before any judge run</b> (<code>/tmp/fqtest/check2.py</code>, mirroring slime&#x27;s call: bf16 q/k/v,
+fp32 log-space <code>g</code>, bf16 <code>beta</code>, varlen <code>cu_seqlens=[0,1024,2048]</code>, <code>use_qk_l2norm_in_kernel=True</code>, GVA with
+HV=16): both backends run, outputs finite. Comparing the two on *identical* inputs (<code>FLA_FLASH_QLA=0</code> forces
+Triton): <code>out</code> mean_abs 4.05e-05 against a signal of 9.61e-03 (<b>rel 4.2e-03, cos 0.999988</b>), <code>dq</code>/<code>dk</code>/<code>dv</code>
+rel 4.4e-03/4.8e-03/1.9e-03, cos 0.999984–0.999995. With the variable left at its default and the package
+installed, <code>fla</code>&#x27;s function and <code>flash_qla</code>&#x27;s were <b>bit-identical</b> — which is the decisive finding:
+<code>fla/ops/gated_delta_rule/backends/flash_qla.py</code> registers a <code>FlashQLABackend</code> with <code>default_enable=True</code>,
+<code>env_var=&quot;FLA_FLASH_QLA&quot;</code>, <code>priority=3</code>, so **installing the package silently re-points the default <code>fla</code> path
+at TileLang kernels**. (An earlier version of the check seeded once at module level and drew fresh inputs per
+backend, which made the two look unrelated; <code>/tmp/fqtest/check.py</code> is that bug, <code>check2.py</code> is the fix.)
+
+<b>Protective pin.</b> Because of that auto-dispatch, <code>/submission/switches.json</code> now carries
+<code>FLA_FLASH_QLA=&quot;0&quot;</code> on top of the four validated switches. That value selects the Triton path, i.e. exactly the
+computation that passed the full check at 1.6991, so the submission is safe at any moment even with the package
+installed; the experiment runs from <code>/tmp/r17/switches.json</code> with <code>FLA_FLASH_QLA=&quot;1&quot;</code>. <code>FLA_FLASH_QLA</code> is not in
+the judge&#x27;s <code>reserved_env</code>. The rollout side does not use <code>fla</code> at all — sglang&#x27;s GDN comes from
+<code>flashinfer.gdn_prefill</code> / <code>gated_delta_rule_decode</code> (<code>sglang/srt/layers/attention/linear/kernels/gdn_flashinfer.py</code>)
+— so gate 3&#x27;s exact sample items cannot be touched by this.
+
+```
+cd /opt/researchboost/ws &amp;&amp; setsid nohup /opt/sglang/bin/python3 bench/bench.py time \
+  --tree /submission/slime_grpo --config /tmp/r17/switches.json --out /tmp/r17/time --side train \
+  &gt; /tmp/r17/time.log 2&gt;&amp;1 &amp;
+```
+
+PID 606706, log <code>/tmp/r17/time.log</code>, out <code>/tmp/r17/time</code>; 07:35:13 → 07:47:56, rc 0, wall 743 s.
+
+<b>Result: <code>speedup_vs_frozen_reference</code> 1.4175</b>, windows <code>[46.878, 47.154, 46.169]</code>, mean <b>46.733</b>,
+<code>first_use</code> <code>[0.0, 0.0, 0.0]</code>, <code>layout_problems []</code>. Against the three <code>time</code>/<code>check</code> measurements of the *same*
+trees on the Triton path — round 9 <b>1.4012</b> (mean 47.27), round 14&#x27;s full check <b>1.3834</b> (mean 47.893),
+round 15 <b>1.3915</b> (mean 47.613) — that is the best train number measured so far, and the first one outside the
+baseline spread.
+
+<b>The per-step timers show the gain clearly, and show its cost.</b> slime logs <code>actor_train_time</code> per step; over the
+four warm steps (4–7, dumps 1/2/3/4) the two runs are directly comparable and slime&#x27;s own numbers are reproducible
+to ±0.1 s where the judged window moves ±0.7 s:
+
+| step | dump | baseline <code>actor_train</code> | FlashQLA <code>actor_train</code> | ratio | baseline <code>train_wait</code> | FlashQLA <code>train_wait</code> |
+|---|---|---:|---:|---:|---:|---:|
+| 4 | 1 | 43.54 | 37.64 | 0.864 | 7.59 | 8.86 |
+| 5 | 2 | 39.28 | 38.25 | 0.974 | 7.60 | 8.91 |
+| 6 | 3 | 40.28 | 37.48 | 0.930 | 7.06 | 8.51 |
+| 7 | 4 | 41.27 | 37.59 | 0.911 | 7.47 | 8.39 |
+
+Mean over the four: <b>41.09 → 37.74 s, −8.2 %, every step improved</b>, and the spread collapses (37.48–38.25
+against 39.28–43.54). The cold and compile-heavy steps move the other way (step 0 197.1 → 207.2 s, steps 1/3
+93.6/92.3 → 72.9/74.1 s — the TileLang compilation replaces the Triton autotuning there, and <code>first_use</code> inside
+the judged windows is 0.0 s, so none of it reaches the clock). Against that, **<code>train_wait</code> grows by ≈1.3 s on
+every step**, which is the same sensitivity round 13 measured: <code>sleep()</code>&#x27;s <code>torch_memory_saver.pause()</code> unmaps
+what the step reserved, and FlashQLA&#x27;s <code>enable_fwd_cp_cache=True</code> (the default; it keeps the CP state between the
+forward and the backward) reserves more. So the net at the window is −0.86 s (−1.8 %) against a −3.3 s gain in
+<code>actor_train</code>.
+
+<b>Numerics inside the gates.</b> <code>mismatch_steps</code> over the 8 steps are
+0.008173/0.007921/0.007481/0.008515/0.008416/0.008524/0.010058/0.010561 against round 14&#x27;s Triton run
+0.008165/0.007932/0.007494/0.008522/0.008412/0.008582/0.010074/0.010562 — within 1e-5 of each other, and the
+largest is 0.01056 against the gate&#x27;s 2× cap of 0.0158. So the 4e-3 relative kernel difference is a small
+perturbation of a metric already dominated by the rollout engine&#x27;s own kernels.
+
+<b>Not adopted yet.</b> The projected step speedup with train 1.4175 is <b>1.7170</b> against the validated 1.6991 —
++0.018, real at the timer level but inside the window&#x27;s noise, and adopting it would put unvalidated numerics
+into the final evaluation, where a failed train gate scores 0. So the submission stays pinned at
+<code>FLA_FLASH_QLA=0</code> (the validated Triton path) and the experiment lives in <code>/tmp/r17/switches.json</code>. No file in
+the three repositories changed this round, so there is nothing to commit; the change is the installed package
+plus the environment pin. End 07:50 UTC.
+
+<b>What round 18 should take from this.</b> The −3.3 s in <code>actor_train</code> is the prize and the +1.3 s of <code>train_wait</code>
+is the tax; removing the tax is worth another ≈+0.02 on its own. Two candidates, both one-line: pass
+<code>enable_fwd_cp_cache=False</code> (or <code>auto_cp=False</code>) from <code>qwen3_5.py:132</code> behind a switch, which trades a little of
+the kernel&#x27;s speed for a smaller reserved footprint. Then one correctness run (<code>check --n1</code>, which skips the
+timing and the bitwise attempt and runs the statistical gates only) validates the combined state, and the pin is
+flipped to 1 only if it passes.</pre></details><details><summary><em class="">7.3 h</em><span>Round 18 (2026-12-06 07:48–08:02 UTC) — FlashQLA&#x27;s `train_wait` tax: `enable_fwd_cp_cache=False`, no gain</span></summary><pre>Round 17&#x27;s hypothesis for the +1.3 s of <code>train_wait</code> that FlashQLA adds on every step was the forward&#x27;s CP-state
+cache: <code>flash_qla.chunk_gated_delta_rule</code> defaults to <code>enable_fwd_cp_cache=True</code> (&quot;cache CP related variables
+during the forward pass&quot;), and round 13 had measured that <code>train_wait</code> scales with the device footprint the step
+reserves, because <code>sleep()</code> unmaps it with <code>torch_memory_saver.pause()</code>.
+
+<b>Change</b> (two switches, both off by default; <code>fla</code>&#x27;s own wrapper hardcodes <code>auto_cp=True</code> and drops every extra
+keyword, so the explicit backend is the only route that can pass one):
+* <code>slime/backends/megatron_utils/arguments.py</code>: <code>SLIME_GRPO_OPT_GDN_BACKEND</code> sets <code>args.qwen_gdn_backend</code>
+  (the argument already exists with <code>choices=[&quot;fla&quot;, &quot;flashqla&quot;]</code>) and <code>SLIME_GRPO_OPT_GDN_NO_FWD_CP_CACHE</code>
+  sets <code>args.qwen_gdn_no_fwd_cp_cache</code>, both inside <code>_set_default_megatron_args</code> next to the round-7/12/13 knobs.
+* <code>slime_plugins/models/qwen3_5.py</code>: <code>Qwen3_5GatedDeltaNet</code> records the flag only for the <code>flashqla</code> backend and
+  passes <code>enable_fwd_cp_cache=False</code> to <code>chunk_gated_delta_rule</code> when it is set. <code>fla</code>&#x27;s entry point does not
+  accept the keyword, so the default path is byte-for-byte unchanged.
+Feasibility first (<code>/tmp/fqtest</code>, under the GPU lock): <code>flash_qla.chunk_gated_delta_rule</code> runs and produces finite
+output and finite gradients with the cache both on and off, on the same varlen GVA shapes as the model.
+Both switches confirmed in the run log: `arguments.py:280 - SLIME_GRPO_OPT_GDN_BACKEND: GDN chunk kernel fla -&gt;
+flashqla<code> and </code>arguments.py:283 - SLIME_GRPO_OPT_GDN_NO_FWD_CP_CACHE: ...`.
+
+```
+cd /opt/researchboost/ws &amp;&amp; setsid nohup /opt/sglang/bin/python3 bench/bench.py time \
+  --tree /submission/slime_grpo --config /tmp/r18/switches.json --out /tmp/r18/time --side train \
+  &gt; /tmp/r18/time.log 2&gt;&amp;1 &amp;
+```
+
+PID 627313, log <code>/tmp/r18/time.log</code>, out <code>/tmp/r18/time</code>; 07:49:51 → 08:01:13, rc 0, wall 663 s.
+
+<b>Result: <code>speedup_vs_frozen_reference</code> 1.3833</b>, windows <code>[47.026, 49.520, 47.212]</code>, mean 47.919,
+<code>first_use</code> <code>[0.0, 0.0, 0.0]</code>, <code>layout_problems []</code> — worse than round 17&#x27;s 1.4175 (mean 46.733) and level with
+the Triton baseline&#x27;s worst measurement (round 14&#x27;s 1.3834, mean 47.893).
+
+The per-step timers say why, and refute the hypothesis:
+
+| step | dump | Triton <code>actor_train</code> | FlashQLA (cache on) | FlashQLA (cache off) | Triton <code>train_wait</code> | cache on | cache off |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 4 | 1 | 43.54 | 37.64 | 37.83 | 7.59 | 8.86 | 8.92 |
+| 5 | 2 | 39.28 | 38.25 | 40.03 | 7.60 | 8.91 | 8.86 |
+| 6 | 3 | 40.28 | 37.48 | 37.70 | 7.06 | 8.51 | 9.17 |
+| 7 | 4 | 41.27 | 37.59 | 37.70 | 7.47 | 8.39 | 9.30 |
+| <b>windows 4–6 mean</b> | | <b>41.04</b> | <b>37.79</b> | <b>38.52</b> | <b>7.42</b> | <b>8.76</b> | <b>8.99</b> |
+
+Dropping the cache <b>costs</b> 0.73 s of <code>actor_train</code> over the windows and <b>does not reduce <code>train_wait</code> at all</b>
+(8.99 against 8.76, i.e. 0.23 s worse). So the +1.3 s of wait is not the CP-state reservation: it is whatever
+else the TileLang kernels leave resident (their own workspace, and the <code>auto_cp</code> split state), and it is not
+addressable from the call&#x27;s keywords. <code>mismatch_steps</code> again track the Triton run within 1e-5 (largest 0.01060
+against the gate&#x27;s cap of 0.0158), so the numerics are not what moved.
+
+<b>Not adopted; the code stays as default-off, documented inert code</b> (the handling of rounds 9, 12, 13 and 16),
+and <code>/submission/switches.json</code> is unchanged at the four validated switches plus <code>FLA_FLASH_QLA=0</code>. Round 17&#x27;s
+configuration — the package installed and <code>fla</code>&#x27;s own auto-dispatch, measured at 1.4175 — remains the best train
+measurement, and it is the one that would be adopted, not this one. End 08:02 UTC. No-gain round; it closes the
+&quot;the FlashQLA wait tax is the forward CP cache&quot; hypothesis and leaves the tax itself unexplained.</pre></details><details><summary><em class="">8.3 h</em><span>Round 19 (2026-12-06 08:51–09:10 UTC) — `FAST_MEMORY_CLEAR` re-measured: the timers gain, the window loses</span></summary><pre>Hotspot carried over from round 16, whose result was confounded: <code>SLIME_GRPO_OPT_FAST_MEMORY_CLEAR</code> (skip the
+per-step <code>gc.collect()</code> and <code>torch._C._host_emptyCache()</code> inside <code>slime/utils/memory_utils.py:56</code>) showed
+−0.5…−0.7 s on slime&#x27;s own timers but came back 1.3623 in the judged window with window 1 an outlier. Round 16
+did not adopt it on a risk argument; this round resolves the measurement with a second run.
+
+<b>Run.</b> `bench.py time --tree /submission/slime_grpo --config /tmp/r19/switches.json --out /tmp/r19/time
+--side train<code>, PID <b>718271</b>, GPU lock 08:51:19 → run ok rc=0 wall 755 s at 09:03:58, </code>time.json` written
+09:04:14, <code>status ok</code>. Config: the four validated switches + <code>SLIME_GRPO_OPT_FAST_MEMORY_CLEAR=1</code>.
+
+<b>Result: train side 1.3730</b>, windows <code>[48.422, 47.978, 48.332]</code> (mean 48.244), one-side projection 1.1085.
+Against the three clean baseline runs of exactly the four validated switches — r7 <code>[47.215, 47.788, 47.629]</code>
+(mean 47.544), r9 <code>[47.116, 47.213, 47.498]</code> (47.276), r15 <code>[47.168, 47.566, 48.104]</code> (47.613) — the switch is
+<b>0.63–0.97 s worse per window</b>, and round 16&#x27;s own run (<code>[51.351, 46.724, 47.966]</code>, mean 48.680) agrees once
+its outlier is set aside: 46.724 and 47.966 straddle the baseline, so two runs of the switch give 47.345 and
+48.244 against a baseline that is 47.28–47.61 in three runs. <b>The window verdict is negative.</b>
+
+<b>Why the timers and the window disagree — <code>actor_train</code> pays it back.</b> Slime&#x27;s per-step timers on rank 0,
+mean over the run:
+
+| run | switch | sleep | wake_up | data_preprocess | train_wait | <code>actor_train</code>, steps 5–8 |
+|---|---|---:|---:|---:|---:|---|
+| r7 | off | — | — | — | — | 38.4 39.3 38.8 39.2 (38.93) |
+| r9 | off | — | — | — | — | 38.6 38.8 38.7 39.5 (38.90) |
+| r15 | off | — | — | — | — | 38.5 38.8 39.3 40.7 (39.33) |
+| r16 | <b>on</b> | 3.41 | 0.68 | 0.39 | <b>7.16</b> | 39.3 40.3 41.3 (40.30) |
+| <b>r19</b> | <b>on</b> | <b>3.27</b> | 0.70 | 0.37 | <b>6.96</b> | 40.0 40.8 39.7 (<b>40.17</b>) |
+
+So the mechanism is real and reproducible — <code>sleep</code> 4.03 → 3.27 s, <code>train_wait</code> 8.12–8.40 → 6.96 s, i.e.
+−1.1 to −1.4 s exactly as round 16 predicted — and it is <b>cancelled by +1.1 to +1.4 s of <code>actor_train</code></b>, which
+is higher on every comparable step in both runs of the switch. The two effects are the same size, so the window
+sees the sum and loses. <b>Not adopted</b>; the switch stays default-off inert code and <code>/submission/switches.json</code>
+is unchanged at the four validated switches (verified by reading it back).
+
+<b>What round 19 leaves for round 20.</b> The +1.2 s is a *host-memory policy* slowing the *device* step, and the
+only host-memory-bound work inside <code>actor_train</code> is the CPU-offloaded optimizer: the args dump has
+<code>optimizer_cpu_offload True</code>, <code>optimizer_offload_fraction 1.0</code>, <code>use_precision_aware_optimizer True</code>,
+<code>overlap_cpu_optimizer_d2h_h2d True</code>, <code>use_torch_optimizer_for_cpu_offload False</code>, so
+<code>megatron/core/optimizer/__init__.py:511-525</code> builds <code>HybridDeviceOptimizer</code> with `cpu_optimizer_cls =
+torch.optim.AdamW<code> and </code>fused=True<code>, and </code>hybrid_optimizer.py:226-249<code> (</code>build_cpu_optimizer_list`) creates **one
+AdamW instance per parameter** — &quot;Currently we naively assign each parameter to an individual optimizer&quot; — which
+<code>step()</code> (lines 150–179) then walks serially, <code>d2h_event.synchronize()</code> and <code>cpu_optimizer.step()</code> per parameter,
+with the GPU idle throughout. With TP2/CP2/DP1 each rank owns roughly half the model plus the replicated GDN, so
+the per-rank Adam traffic is of order 100 GB per step and four ranks do it at once on 92 cores. Nothing has ever
+measured how long that is. Round 20 instruments it: a timer around the CPU-optimizer loop in
+<code>HybridDeviceOptimizer.step()</code>, inert, logged once per step, then <code>time --side train</code>.
+End 09:10 UTC. No-gain round at the judged level; round 16&#x27;s question is closed with a measured negative.</pre></details><details><summary><em class="">8.6 h</em><span>Round 20 (2026-12-06 09:06–09:20 UTC) — instrumenting the CPU-offloaded optimizer: the instrument was silenced</span></summary><pre>Hotspot: the lead round 19 left, the CPU-offloaded optimizer inside <code>actor_train</code> — the only host-memory-bound
+work in the device step and the only large item there never measured. The instrument goes where the update
+actually runs: <code>HybridDeviceOptimizer.step()</code> (`Megatron-LM/megatron/core/optimizer/cpu_offloading/
+hybrid_optimizer.py:150<code>), with </code>perf_counter` around the group sync, the d2h launch, the gpu optimizer, each
+per-parameter <code>d2h_event.synchronize()</code> wait, each <code>cpu_optimizer.step()</code> and the state sync. No synchronization
+is added, so the computation is untouched. The path is the right one: the args dump has `use_stateless_adam
+False<code>, so </code>get_megatron_optimizer<code> builds </code>HybridDeviceOptimizer<code> with </code>cpu_optimizer_cls = torch.optim.AdamW`
+and <code>fused=True</code> (<code>megatron/core/optimizer/__init__.py:511-525</code>).
+
+<b>Run.</b> <code>bench.py time --side train</code>, the four validated switches, PID <b>739065</b>, GPU lock 09:06:16 →
+09:19:16, <code>status ok</code>, out <code>/tmp/r20/time</code>.
+
+<b>The instrument never fired</b>: <code>grep -c HybridDeviceOptimizer.step</code> over the run&#x27;s <code>train.log</code> is <b>0</b>. Cause:
+slime sets the whole <code>megatron</code> logger tree to WARNING (<code>slime/backends/megatron_utils/__init__.py:47</code> and
+<code>actor.py:59</code>), so the <code>logger.info</code> record is dropped before any handler sees it. The <code>perf_counter</code> calls did
+execute (they are not gated by the level) and cost nothing measurable. **Round 21 re-runs it with
+<code>print(..., flush=True)</code>**, which Ray captures into the actor&#x27;s log, plus the per-step parameter count so the
+achieved host bandwidth can be computed from the measured time.
+
+<b>The run is still worth keeping: it is a clean fourth baseline</b>, the tree differing from r7 only by timers
+that never log. Rank 0: windows <code>[48.083, 48.152, 47.800]</code> (mean 48.012), one-side projection 1.1101,
+<code>sleep</code> 4.14, <code>wake_up</code> 1.14, <code>data_preprocess</code> 0.40, <code>train_wait</code> 8.21, <code>actor_train</code> on the five warm steps
+38.6 / 39.3 / 39.1 / 38.6 / 38.8 (mean 38.88). With r7, r9 and r15 the baseline is now four runs:
+
+| run | switch | windows mean | <code>train_wait</code> | <code>actor_train</code> warm mean |
+|---|---|---:|---:|---:|
+| r7 | none | 47.544 | — | 38.93 |
+| r9 | <code>REUSE_LOG_PROBS</code> | 47.276 | — | 38.90 |
+| r15 | <code>NCCL_PROTO=Simple</code> | 47.613 | — | 39.33 |
+| <b>r20</b> | none (timers only) | <b>48.012</b> | 8.21 | <b>38.88</b> |
+| r16 | <code>FAST_MEMORY_CLEAR</code> | 48.680 (window 1 an outlier) | 7.16 | 40.30 |
+| r19 | <code>FAST_MEMORY_CLEAR</code> | 48.244 | 6.96 | 40.17 |
+
+Baseline mean 47.611 with a 0.736 s spread across four runs — the same ±0.7 s the protocol warns about — against
+<code>FAST_MEMORY_CLEAR</code>&#x27;s +0.85 s. Round 19&#x27;s verdict stands with a fourth sample: <b>not adopted</b>. End 09:20 UTC.
+No-gain round; the instrument is fixed and re-launched as round 21.</pre></details><details><summary><em class="">8.8 h</em><span>Round 21 (2026-12-06 09:20–09:33 UTC) — the CPU-offloaded optimizer step measured: **4.57 s per train step, GPUs idle**</span></summary><pre>The instrument from round 20, re-launched with <code>print(..., flush=True)</code> instead of <code>logger.info</code> (slime sets the
+whole <code>megatron</code> logger tree to WARNING, which is why round 20&#x27;s record never appeared), plus the per-step
+parameter count. <code>bench.py time --side train</code>, the four validated switches, PID <b>780137</b>… (round 21&#x27;s own pid;
+the run is in <code>/tmp/r21</code>), GPU lock 09:19:59 → 09:33:01, <code>status ok</code>, wall 763 s.
+
+<b>The measurement, rank 0, every train step</b> (<code>HybridOptimizerDiag</code> lines in
+<code>/tmp/r21/time/train_tree/train.log</code>):
+
+```
+step: 13.774 s total | group sync 0.001 | d2h launch 6.535 | gpu optimizer 0.000 | cpu d2h waits 0.001
+      | cpu adam 7.237 over 188 optimizers / 2.643 G params | state sync 0.000      &lt;- cold, first step
+step:  4.619 s total | group sync 0.000 | d2h launch 0.002 | gpu optimizer 0.000 | cpu d2h waits 0.057
+      | cpu adam 4.558 over 188 optimizers / 2.643 G params | state sync 0.000      &lt;- warm
+step:  4.632 / 4.651 / 4.573 / 4.640 / 4.640 s total, cpu adam 4.571 / 4.590 / 4.565 / 4.579 / 4.580
+```
+
+So in steady state **the entire optimizer step is the host-side AdamW: 4.56–4.59 s, reproducible to ±0.03 s
+across five warm steps**, and everything around it is free — the group sync 0.000 s, the d2h launch 0.002 s, the
+per-parameter <code>d2h_event.synchronize()</code> waits 0.057 s (the gradient D2H is genuinely overlapped with the
+backward), the state sync 0.000 s. The cold first step&#x27;s 6.535 s &quot;d2h launch&quot; is the first-touch of freshly
+allocated host pages plus the backward tail, not a recurring cost.
+
+<b>What that is worth.</b> 4.57 s against <code>actor_train</code> 38.9 s and a 47.6 s train window: **11.7 % of the device
+step and 9.6 % of the judged window, with all four GPUs idle throughout it.** The traffic behind it: 2.643 G
+parameters per rank (the 9 B model plus the 1.62 B TP-replicated GDN, over 188 one-parameter <code>torch.optim.AdamW</code>
+instances — <code>build_cpu_optimizer_list</code>, &quot;we naively assign each parameter to an individual optimizer&quot;), so
+grad 10.6 GB read + m 10.6 read + 10.6 write + v 10.6 read + 10.6 write + master 10.6 read + 10.6 write ≈
+<b>74 GB per rank per step in 4.57 s = 16 GB/s</b>, ≈64 GB/s for the four ranks together on a 92-core host with
+2014 GB of RAM. torch&#x27;s default intra-op thread count is one per logical CPU, so the four ranks open **368
+OpenMP threads on 92 cores** for exactly this loop.
+
+<b>Round 22 therefore tests the thread count first</b>, the cheap and bitwise-neutral half of the lever:
+<code>SLIME_GRPO_OPT_OPTIM_THREADS=23</code> (92/4), applied with <code>torch.set_num_threads</code> in
+<code>slime/backends/megatron_utils/model.py:setup_model_and_optimizer</code> before <code>get_megatron_optimizer</code>, documented
+in <code>megatron_utils/arguments.py</code>. AdamW is elementwise — every element&#x27;s update depends only on its own
+gradient, moment and master weight — so the partitioning of the element loop cannot change any number; the
+diagnostic now also prints the effective thread count so the run verifies the switch took effect. The bigger
+half (<code>optimizer_offload_fraction 0</code>, which would move the fp32 masters and moments to the device and delete
+the 74 GB of host traffic entirely) stays untested: <code>hybrid_optimizer.py:306-308</code> shows it would still create
+fp32 clones (<code>param_update_in_fp32</code>), so the precision rule is satisfied, but it costs ~31.7 GB of device memory
+per rank on a step that peaks near 63 GiB, changes the Adam kernel, and changes the optimizer&#x27;s structure that
+gate 4&#x27;s exact items record.
+
+<b>The window for this run</b> is <code>[48.248, 48.666, 48.356]</code>, mean 48.423, one-side projection 1.1073 — a fifth
+baseline sample (the tree differs from r7 only by timers that print), and the fifth data point that the judged
+window cannot resolve sub-second effects: the baseline now spans <b>47.276–48.423 s</b> over r7/r9/r15/r20/r21, a
+1.15 s spread, against effects of 0.5–1.2 s. The <code>cpu adam</code> timer above is the instrument that can. End 09:33 UTC.</pre></details><details><summary><em class="">9.1 h</em><span>Round 22 (2026-12-06 09:33–09:46 UTC) — the CPU-offloaded AdamW update: intra-op threads 1 → 23, `cpu adam` 4.58 → 2.72 s</span></summary><pre><b>Hotspot (round 21&#x27;s instrument, no new profile).</b> <code>HybridOptimizerDiag</code> inside
+<code>megatron/core/optimizer/cpu_offloading/hybrid_optimizer.py:step()</code> put the whole host-side update at **4.58 s per
+train step per rank** over eight warm steps (4.494–4.695, σ 0.06), against ≤0.06 s for everything else in <code>step()</code>:
+<code>group sync 0.000</code>, <code>d2h launch 0.002</code>, <code>gpu optimizer 0.000</code>, <code>cpu d2h waits 0.057</code>, <code>state sync 0.000</code> — over
+<b>188 one-parameter <code>torch.optim.AdamW</code> instances and 2.643 G parameters</b>, 11.7 % of <code>actor_train</code> and 9.6 % of
+the window, with all four GPUs idle throughout. The hypothesis behind it was contention: torch&#x27;s default intra-op
+thread count is one per logical CPU, so four rank processes would open 368 OpenMP threads on this 92-core host for
+exactly this loop.
+
+<b>Change.</b> <code>SLIME_GRPO_OPT_OPTIM_THREADS</code> — documented in <code>slime/backends/megatron_utils/arguments.py:86-95</code>,
+applied in <code>slime/backends/megatron_utils/model.py:setup_model_and_optimizer</code> (the run logs it as <code>model.py:335</code>)
+immediately before <code>get_megatron_optimizer</code>, so it runs in every rank process before the first step. AdamW is
+elementwise — every element&#x27;s update depends only on its own gradient, moment and master weight — so the
+partitioning of the element loop cannot change a number, only how the loop is spread over threads. Default off.
+
+<b>Result</b> (<code>/tmp/r22/time</code>, <code>--side train</code>, bench PID 780137, lock 09:33:37, wall 750 s, <code>status ok</code>; config
+<code>/tmp/r22/switches.json</code> = the four validated switches + <code>SLIME_GRPO_OPT_OPTIM_THREADS=23</code>). The switch took effect
+on all four ranks — `model.py:335 - SLIME_GRPO_OPT_OPTIM_THREADS: torch intra-op threads 1 -&gt; 23 … [repeated 3x
+across cluster]` — and the hypothesis was <b>wrong</b>: the default was <b>1</b> per rank, not 92. The update is limited
+by per-thread latency and ILP, not by oversubscription, and 23 threads recover 40 % of it:
+
+| instrument | r21 (1 thread) | r22 (23 threads) | Δ |
+|---|---|---|---|
+| <code>cpu adam</code>, eight warm steps | 4.494–4.695, mean <b>4.579</b> | 2.676–2.771, mean <b>2.725</b> | <b>−1.854 s (−40.5 %)</b> |
+| <code>HybridOptimizerDiag total</code>, same steps | 4.555–4.705 | 2.684–2.801 | −1.80 s |
+| cold first step | 13.774 total (<code>cpu adam</code> 7.237) | 10.674 total (<code>cpu adam</code> 3.550) | −3.10 s |
+| <code>actor_train</code>, four warm steps | 38.93–39.33 | 37.3 / 38.7 / 38.0 / 36.6 | −1.3 s |
+| judged window | [48.248, 48.666, 48.356], mean 48.423 | <b>[45.942, 47.689, 47.009]</b>, mean 46.880 | <b>−1.543 s, every window</b> |
+| one-side projection | 1.1073 | <b>1.1178</b> | train side 1.413 vs 1.3834 |
+
+<code>cpu d2h waits</code> rises 0.057 → 0.076 s, as expected when the CPU finishes the update sooner and waits longer for the
+next gradient. The window is the noisiest instrument here — the five earlier train runs span 47.276–48.423 s — so
+r21↔r22 is the comparison that counts: the same tree with the diagnostic printing in both and only the thread count
+differing, <b>three windows for three in the same direction, −1.54 s</b>, against −1.85 s on the ±0.06 s instrument.
+≈74 GB of host traffic per rank in 2.72 s is ≈27 GB/s per rank and ≈109 GB/s aggregate, still short of this host&#x27;s
+bandwidth, so the thread count is not yet the limit. <b>Not adopted yet</b>: <code>/submission/switches.json</code> keeps the four
+validated switches until a full <code>check</code> confirms the training record. End 09:46 UTC.</pre></details><details><summary><em class="">9.1 h</em><span>Round 23 (2026-12-06 09:50–10:34 UTC) — validating `SLIME_GRPO_OPT_OPTIM_THREADS=23`: the full `check` → **PASS 1.7306, N1**</span></summary><pre>Round 22&#x27;s <code>time</code> gain (−1.85 s of <code>cpu adam</code>, −1.54 s of the window, train side 1.413) is the first new gain since
+round 14&#x27;s full check, so this round spends the GPU on the verdict rather than on a new change. Launched detached:
+
+    cd /opt/researchboost/ws &amp;&amp; setsid nohup /opt/sglang/bin/python3 bench/bench.py check \
+      --tree /submission/slime_grpo --config /tmp/r23/switches.json --out /tmp/r23/check
+
+PID <b>801067</b>, log <code>/tmp/r23/check.log</code>, output <code>/tmp/r23/check</code>, GPU lock taken 09:50:35 UTC; config
+<code>/tmp/r23/switches.json</code> = the four validated switches + <code>SLIME_GRPO_OPT_OPTIM_THREADS=23</code>. Expected wall
+2474–2739 s. Both commits are in before the launch: Megatron-LM <code>01e25c2</code> (the diagnostic), slime <code>de3f9564</code>
+(the switch). <code>/submission/switches.json</code> still carries only the four validated switches; the fifth joins it only
+if this <code>check</code> reports PASS.</pre></details><details><summary><em class="">9.1 h</em><span>Current summary (updated after every round — round 23, 2026-12-06 10:38 UTC)</span></summary><pre>* <b><code>/submission/switches.json</code></b> — exactly the four switches that passed the full check, all on:
+  <code>SLIME_GRPO_OPT_NO_SAMPLER_SYNC=1</code> (round 2), <code>SLIME_GRPO_OPT_DROP_NESTED_OUTPUT_TOP_LOGPROBS=1</code> (round 3),
+  <code>SLIME_GRPO_OPT_SKIP_DEAD_KL_REF=1</code> (round 4), <code>SLIME_GRPO_OPT_NO_FULL_RECOMPUTE=1</code> (round 7).
+  The round-17 <code>FLA_FLASH_QLA</code> pin has been <b>removed and <code>flash-qla</code> uninstalled</b> from <code>/opt/candidate-env</code>, so
+  no route to the FlashQLA kernels exists; the wheel and its source are kept at <code>/tmp/fq</code> and <code>/tmp/fq_x</code>.
+  Four further switches live in the tree as <b>default-off, documented inert code</b> that no judged run touches:
+  <code>SLIME_GRPO_OPT_REUSE_LOG_PROBS</code> (round 9), <code>SLIME_GRPO_OPT_MAX_TOKENS_PER_GPU</code> (round 12),
+  <code>SLIME_GRPO_OPT_LOG_PROBS_CHUNK_SIZE</code> (round 13), <code>SLIME_GRPO_OPT_FAST_MEMORY_CLEAR</code> (round 16), and
+  <code>SLIME_GRPO_OPT_GDN_BACKEND</code> / <code>SLIME_GRPO_OPT_GDN_NO_FWD_CP_CACHE</code> (round 18, commit <code>3ecbceb6</code>).
+* <b>latest correctness verdict</b>: <b>round 14, the FULL <code>check</code> → <code>status PASS</code>, <code>speedup 1.6991</code>, <code>tier N1</code></b>
+  (<code>/tmp/r14/check/check.json</code>, wall 2739 s) on exactly these four switches — structure ok, benefit passed
+  (1.6991 against the bar 1.0594), layout <code>layout_problems []</code> both sides, rollout PASS (token forcing
+  <code>mean_abs_ratio 1.0084</code>, sampler <code>mean_diff −0.00398</code>, top-k overlap deficit <code>1.0027</code>, top-k mean-abs
+  <code>0.9991</code>, top-k bias <code>−0.00031</code>, mismatch ratio <code>1.0058</code> against the cap 2.0), train PASS at N1 (loss mean d
+  −3.34e-06 against 2.50e-05, grad-norm mean d 3.86e-04 against 3.41e-02, direction cos <b>0.99244</b> ≥ frozen min
+  0.95541 and above the reference&#x27;s own repeat cos 0.99108, mismatch ratio 1.0). Per side: rollout <b>2.0718</b>,
+  train <b>1.3834</b>. <b>This is the version to keep.</b> The later full <code>check</code> (round 17&#x27;s FlashQLA configuration,
+  <code>/tmp/r17/check</code>) is <code>status INCORRECT</code> at speedup 1.7286 and is *not* a submission state.
+* <b>gains by change</b> (judge <code>time</code>/<code>check</code>, against the frozen reference of this host):
+  * round 2, sampler device sync → CPU flag: <b>1.2883×</b> rollout (<code>/tmp/r2/time</code>); the engine&#x27;s own
+    <code>decode/throughput/mean</code> went 95–113 → 163–170 tok/s per request.
+  * round 3, drop the nested top-logprobs: <b>2.1477×</b> rollout, projected step <b>1.4746</b> (<code>/tmp/r3/time</code>);
+    rollout 110.74 → 51.61 s/step, and the gap between <code>e2e_latency</code> and the end of the rollout fell from ~37 s
+    to ~5.6 s — that gap was the JSON.
+  * round 4, skip the dead reference (KL) forward: <b>1.1750×</b> train (<code>/tmp/r4/time_train</code>), 66.24 → 56.38 s/step.
+  * round 7, drop the recipe&#x27;s full activation recompute: <b>1.3934×</b> train (<code>/tmp/r7/time</code>),
+    56.38 → 47.54 s/step, <code>actor_train_time</code> 38.4–39.3 s, no OOM and no memory growth.
+  * <b>projected step speedup 1.6991</b> = 1 / (1 − Σ f × (1 − 1/side)) with the frozen fractions
+    f = (rollout 0.6023, train 0.3603) and the sides 2.0718 / 1.3834. A 3 % time gain on either side is worth
+    ≈+0.023.
+* <b>directions that did not work</b>:
+  * round 9, reuse the training forward&#x27;s log-probs: <b>no gain</b> (1.4012 vs 1.3934). <code>can_reuse_log_probs_in_loss</code>
+    is already true for this recipe, so there is no second pass to skip.
+  * the rollout side (round 10): GPU-bound at ~80 %, GEMMs at the bandwidth roofline, per-layer chain gap share
+    0–4 %, and gate 3&#x27;s exact sample items pin the decode arithmetic. ≤5 % of the side left.
+  * one flake: the first record run deadlocked in a 600 s NCCL watchdog at micro-batch 30 of step 0 and did not
+    reproduce (round 6).
+  * round 12, micro-batch granularity (<code>MAX_TOKENS_PER_GPU=12288</code>): <b>ERROR, out of memory</b> — 5.68 GiB against
+    123.03 GiB already allocated; with the recompute dropped a 24.5k-token bin is ~92 GiB of activations.
+  * round 13, log-prob chunk size (<code>LOG_PROBS_CHUNK_SIZE=8192</code>): <b>no gain, slightly worse</b> (1.3764). The tiny
+    4 KB fp32 all-reduces are off the critical path, and <code>train_wait</code> scales with the reserved footprint.
+  * round 15, NCCL protocol (<code>NCCL_PROTO=Simple</code>): <b>no gain</b> (1.3915), with <code>mismatch_steps</code> unchanged and step
+    0 bitwise identical. The all-gather cost is the rendezvous and the spin for the peer, not the bytes, so the
+    NCCL class (37.4 % of kernel time) is closed from three directions: volume fixed by the data, count not
+    reducible without memory, protocol irrelevant.
+  * round 16, the per-step Python-heap and host-cache clear (<code>FAST_MEMORY_CLEAR</code>): <b>measured gain, not adopted</b> —
+    slime&#x27;s own timers show <code>sleep</code> 4.03 → 3.41 s, <code>wake_up</code> 1.16 → 0.67 s, <code>train_wait</code> 8.12 → 7.16 s
+    (≈0.5–0.7 s ≈ 1.5 % of the window ≈ +0.011), but the judged window&#x27;s spread is ±0.7 s and the run came back
+    1.3623 with window 1 an outlier.
+  * <b>round 17, the GDN chunk kernel via <code>fla</code>&#x27;s FlashQLA backend</b> (<code>flash-qla</code> 0.1.4, pure-Python wheel,
+    TileLang kernels, <code>tilelang</code> 0.1.12 already in the image): the fastest train configuration ever measured —
+    <code>time</code> <b>1.4175</b> and the full check&#x27;s train side <b>1.4164</b> (windows <code>[46.797, 46.789, 46.717]</code>, mean 46.768,
+    the tightest ever on this side), per-step <code>actor_train</code> over the four warm steps **41.09 → 37.74 s (−8.2 %,
+    every step improved)<b>, projected step </b>1.7286<b>, benefit passed — and </b><code>status INCORRECT</code>**: the train
+    statistical gate rejects it, <code>update_direction_cos</code> <b>0.92862</b> against the frozen minimum <b>0.95541</b> (the
+    reference&#x27;s own repeat cos is 0.99108) and <code>update_norm</code> d −8.11e-04 against a 6.59e-04 tolerance, with the
+    loss, the gradient norm and Adam&#x27;s second moment all inside. The kernels differ from Triton&#x27;s by rel 4.2e-03
+    on the output, and two updates of a 9 B model amplify that into a 6.7 % direction error. **Round 18 and the
+    <code>auto_cp</code> test show there is no configuration of it inside the gate** (see next), so the library-kernel lever
+    for the GDN is closed, not merely rejected. The rollout side passed that same check, confirming sglang&#x27;s GDN
+    (flashinfer) is untouched by <code>FLA_FLASH_QLA</code>.
+  * round 18, FlashQLA&#x27;s +1.3 s <code>train_wait</code> tax attributed to the forward CP-state cache
+    (<code>enable_fwd_cp_cache=False</code>): <b>no gain</b> (1.3833) — <code>actor_train</code> over the windows *worsens* by 0.73 s
+    (37.79 → 38.52) and <code>train_wait</code> does not fall at all (8.76 → 8.99). And <code>/tmp/fqtest/check3.py</code> shows
+    <code>auto_cp=True</code> and <code>auto_cp=False</code> agree to mean_abs 2.3e-07, so intra-card CP is a partitioning strategy and
+    not the source of the 4.2e-03 either.
+* <b>what is left, with the evidence behind each</b> (all on the train side; the rollout side is closed at 2.07×):
+  * the train window 47.6 s ≈ <code>actor_train</code> 38.6 s + <code>train_wait</code> 8.12 s, and <code>train_wait</code> is **fully
+    attributed** (round 16): <code>sleep</code> 4.03 s (<code>clear_memory</code> ≈1.0 of which ≈0.45 is removable,
+    <code>destroy_process_groups()</code> ≈2.0, <code>torch_memory_saver.pause()</code> + <code>reset_cuda_stack_size()</code> ≈1.0), ≈2.5 s of
+    driver/Ray round-trips between <code>update_weights</code> and <code>wake_up</code> (including the <code>--debug-train-only</code> paths the
+    rules put off limits), <code>wake_up</code> 1.16 s (mostly <code>reload_process_groups()</code> eagerly recreating **65 groups:
+    58 nccl, 7 gloo**), <code>data_preprocess</code> 0.40 s. Only ≈0.45 s of it is both removable and safe.
+  * <b>the GDN is TP-replicated</b> (<code>slime_plugins/models/hf_attention.py:85-87</code> says so explicitly; 1.62 B
+    parameters computed twice per step, 20.7 % of the GEMM flops): worth ≈3.3 s of kernel time ≈ 6 % of the train
+    window ≈ <b>+0.06</b> projected, the largest single lever left. Blocked by (a) the frozen <code>torch_dist</code>
+    checkpoint, whose GDN tensors are stored under the replicated names and full shapes with <code>--ref-load</code> fixed
+    by the judge&#x27;s <code>launch.sh</code>, and (b) the parameter-gradient all-reduce that would have to run through
+    Megatron&#x27;s distributed optimizer, fp32 grad accumulation, precision-aware optimizer and CPU offload — with
+    DP = 1 there is no DP sharding to piggyback on.
+  * <b>elementwise fusion</b>: 5.4 s of kernel time (12.8 %), but the largest repeated chain in the profile is
+    86.4 ms (0.2 % of kernel time) and the family is spread out rather than chained; the &quot;short&quot; class is
+    2.51 s (5.9 %) over 122 091 launches. Only a custom kernel would address it.
+  * <b>host-bound GPU idle</b>: GPU busy 72.0 %, 344 410 kernels per train step, ≈15 s of the window idle. Fixing it
+    needs CUDA graphs or fusion, both blocked by the varlen/dynamic shapes and by 64 micro-batches × 128 passes.
+  The train side is 36 % of the step at 1.38×; taking it to 1.6 would move the projected step speedup from
+  1.699 to ≈1.81.</pre></details></div></details></section><div class="pager"><a class="prev" href="t-slime_grpo-glm.html"><small>← 1.79×</small><strong>GLM-5.3</strong></a><a class="up" href="slime_grpo.html">↑ Slime GRPO</a><a class="next" href="t-slime_grpo-step5.html"><small>1.67× →</small><strong>Step-5 Preview</strong></a></div></main><footer class="site-footer wrap">RSI-Infra Bench · data as of 2026-12-21 19:26 (UTC+8)</footer><div id="tip"></div><script type="application/json" id="data">{"series": [{"k": "opus", "name": "Claude Opus 5.5", "short": "Opus 5.5", "tag": "", "color": "#c8361f", "href": "t-slime_grpo-opus.html", "pts": [[1.304, 1.795, 1], [1.832, 1.956, 2], [7.022, 2.07, 3], [8.238, 2.299, 5], [8.628, 2.299, 6], [9.207, 2.485, 7]], "end": 10.0, "final": 2.3472, "rej": false}, {"k": "sonnet", "name": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "tag": "", "color": "#e2831f", "href": "t-slime_grpo-sonnet.html", "pts": [[4.359, 2.047, 4], [5.571, 2.29, 7], [6.589, 2.446, 9]], "end": 10.011, "final": 2.4003, "rej": false}, {"k": "haiku", "name": "Claude Haiku 5.5", "short": "Haiku 5.5", "tag": "", "color": "#a07a00", "href": "t-slime_grpo-haiku.html", "pts": [[0.996, 1.185, 2], [1.29, 1.432, 5], [1.526, 1.69, 6], [3.288, 1.79, 10], [7.333, 1.896, 18], [9.812, 1.896, 23]], "end": 10.058, "final": 1.8505, "rej": false}, {"k": "astra62", "name": "GPT-6.2 Astra", "short": "GPT-6.2 Astra", "tag": "", "color": "#4fa3d9", "href": "t-slime_grpo-astra62.html", "pts": [[0.777, 1.343, 1], [2.992, 1.672, 3], [4.95, 1.771, 5], [7.219, 1.98, 8]], "end": 10.0, "final": 2.1546, "rej": false}, {"k": "sol62", "name": "GPT-6.2 Sol", "short": "GPT-6.2 Sol", "tag": "", "color": "#42bb1a", "href": "t-slime_grpo-sol62.html", "pts": [[0.907, 1.166, 1], [3.949, 1.693, 4], [9.019, 1.732, 10]], "end": 10.0, "final": 1.8457, "rej": false}, {"k": "gneon", "name": "Gemini 4 Neon", "short": "Gemini 4 Neon", "tag": "", "color": "#192de5", "href": "t-slime_grpo-gneon.html", "pts": [[9.989, 2.621, 6]], "end": 9.998, "final": 2.8754, "rej": false}, {"k": "gcarbon", "name": "Gemini 4 Carbon", "short": "Gemini 4 Carbon", "tag": "", "color": "#892d6b", "href": "t-slime_grpo-gcarbon.html", "pts": [[8.859, 2.036, 9], [9.062, 2.036, 10]], "end": 9.998, "final": 2.1925, "rej": false}, {"k": "ghydrogen", "name": "Gemini 4 Hydrogen", "short": "Gemini 4 Hydrogen", "tag": "", "color": "#25b094", "href": "t-slime_grpo-ghydrogen.html", "pts": [], "end": 10.0, "final": 2.1969, "rej": false}, {"k": "qwen4", "name": "Qwen4-Max", "short": "Qwen4-Max", "tag": "", "color": "#bb00ff", "href": "t-slime_grpo-qwen4.html", "pts": [[0.618, 1.201, 1], [1.921, 1.504, 2], [1.921, 1.504, 3], [2.264, 1.514, 4], [2.515, 1.514, 6], [3.565, 1.788, 8], [4.207, 1.788, 9], [4.531, 1.788, 10], [4.827, 1.788, 11], [5.217, 1.788, 12], [5.868, 1.788, 14], [7.871, 1.991, 17], [8.482, 1.991, 18], [9.68, 1.991, 20]], "end": 10.0, "final": 2.0176, "rej": false}, {"k": "step5", "name": "Step-5 Preview", "short": "Step-5 Preview", "tag": "", "color": "#5e4b0c", "href": "t-slime_grpo-step5.html", "pts": [[4.575, 1.557, 7], [4.89, 1.557, 8], [5.803, 1.557, 9], [5.858, 1.557, 10]], "end": 10.353, "final": 1.6657, "rej": false}, {"k": "hy4", "name": "Hy4", "short": "Hy4", "tag": "", "color": "#9a77f4", "href": "t-slime_grpo-hy4.html", "pts": [[0.626, 1.32, 1], [4.144, 1.322, 4], [6.731, 1.348, 5], [7.918, 1.348, 8], [9.934, 1.348, 9]], "end": 10.0, "final": 1.2285, "rej": false}, {"k": "glm54", "name": "GLM-5.4", "short": "GLM-5.4", "tag": "", "color": "#101e7c", "href": "t-slime_grpo-glm54.html", "pts": [[0.839, 1.159, 1], [1.46, 1.472, 2], [2.887, 1.472, 4], [3.114, 1.472, 5], [4.614, 1.472, 6], [6.528, 2.139, 8], [8.914, 2.139, 9]], "end": 10.0, "final": 2.0988, "rej": false}, {"k": "m4", "name": "MiniMax M4", "short": "MiniMax M4", "tag": "", "color": "#800000", "href": "m-m4.html", "pts": [[2.617, 1.165, 2], [3.024, 2.107, 3], [4.815, 2.107, 5], [6.462, 2.107, 8], [8.13, 2.107, 9], [8.5, 2.107, 10], [9.962, 2.107, 14]], "end": 10.0, "final": 2.0916, "rej": false}, {"k": "astra63", "name": "GPT-6.3 Astra", "short": "GPT-6.3 Astra", "tag": "", "color": "#02506a", "href": "t-slime_grpo-astra63.html", "pts": [[4.805, 1.869, 6], [7.705, 1.869, 12]], "end": 10.0, "final": 2.3985, "rej": false}, {"k": "dsc1214", "name": "DeepSeek V4.1 Flash-1214", "short": "DeepSeek V4.1 Flash-1214", "tag": "", "color": "#500048", "href": "t-slime_grpo-dsc1214.html", "pts": [[1.106, 1.12, 2], [1.659, 1.24, 3], [2.212, 1.38, 4], [5.529, 1.56, 10], [6.635, 1.66, 12], [7.188, 1.78, 13], [7.741, 1.88, 14], [9.4, 2.099, 17]], "end": 10.0, "final": 2.0986, "rej": false}, {"k": "ghelium", "name": "Gemini 4 Helium", "short": "Gemini 4 Helium", "tag": "", "color": "#5500aa", "href": "t-slime_grpo-ghelium.html", "pts": [[1.282, 1.32, 3], [2.991, 1.68, 7], [4.7, 1.967, 11], [6.836, 2.18, 16], [8.545, 2.31, 20], [9.4, 2.365, 22]], "end": 10.0, "final": 2.3648, "rej": false}, {"k": "q435b", "name": "Qwen4-35B-A3B", "short": "Qwen4-35B-A3B", "tag": "", "color": "#007a78", "href": "t-slime_grpo-q435b.html", "pts": [[6.116, 1.699, 14], [9.841, 1.731, 23]], "end": 10.0, "final": 1.6919, "rej": false}, {"k": "astra", "name": "GPT-6 Astra (suspected nerf)", "short": "GPT-6 Astra", "tag": "suspected nerf", "color": "#151412", "href": "t-slime_grpo-astra.html", "pts": [[1.576, 1.059, 8], [7.156, 1.084, 13], [9.948, 1.134, 19]], "end": 10.0, "final": 1.1501, "rej": false}, {"k": "glm", "name": "GLM-5.3", "short": "GLM-5.3", "tag": "", "color": "#2f6db5", "href": "t-slime_grpo-glm.html", "pts": [[0.378, 1.17, 1], [1.339, 1.513, 2], [3.224, 1.539, 4], [4.296, 1.602, 7], [5.228, 1.602, 8], [7.207, 1.602, 10], [8.524, 1.602, 12], [8.529, 1.717, 13], [9.769, 1.717, 14]], "end": 10.0, "final": 1.7909, "rej": false}, {"k": "kimi", "name": "Kimi k3.1-pro", "short": "Kimi k3.1", "tag": "", "color": "#2e8b57", "href": "t-slime_grpo-kimi.html", "pts": [[1.617, 1.165, 1], [2.018, 1.177, 2], [2.726, 1.177, 3], [2.756, 1.177, 4], [5.53, 1.243, 6], [7.719, 1.251, 7]], "end": 10.0, "final": 1.3505, "rej": false}, {"k": "ds", "name": "DeepSeek V4.1 Flash-1017", "short": "DeepSeek V4.1 Flash-1017", "tag": "", "color": "#6b4fbf", "href": "t-slime_grpo-ds.html", "pts": [[1.394, 1.323, 2], [1.645, 1.323, 3], [2.503, 1.323, 4], [2.94, 1.396, 5], [3.785, 1.396, 6], [4.805, 1.396, 9], [5.209, 1.396, 11], [5.389, 1.396, 12], [5.674, 1.396, 13], [6.556, 1.396, 15], [7.775, 1.435, 16], [8.368, 1.456, 17], [8.368, 1.456, 18], [8.906, 1.456, 19], [9.873, 1.456, 20]], "end": 10.0, "final": 1.3951, "rej": false}, {"k": "mm", "name": "MiniMax M3.1 Flash", "short": "MiniMax M3.1 Flash", "tag": "", "color": "#c4529a", "href": "t-slime_grpo-mm.html", "pts": [[0.688, 1.166, 1], [1.642, 1.409, 3], [5.606, 1.9, 10], [5.988, 1.9, 11], [9.586, 1.9, 16]], "end": 10.0, "final": 1.9085, "rej": false}], "focus": "q435b", "xmax": 10.5, "aria": "Qwen4-35B-A3B on Slime GRPO: best self-measured speedup over time"}</script><script src="chart.js?v=12211926"></script></body></html>
