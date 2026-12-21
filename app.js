@@ -733,8 +733,45 @@ async function copyTextToClipboard(text) {
     show();
   }
 
+  const INITIATOR_HANDLES = new Set([
+    'ydove0324', 'henry-y', 'dodododddo', 'purshow', 'jrchennnn',
+    'gongshukai', 'enderfga', 'wenhaochai'
+  ]);
+
+  function syncContributors(casesList) {
+    const grid = document.querySelector('#about-us section[aria-label="Contributors"] .team-grid');
+    if (!grid || !Array.isArray(casesList)) return;
+    const known = new Set(INITIATOR_HANDLES);
+    grid.querySelectorAll('a[href*="github.com/"]').forEach(a => {
+      const m = (a.getAttribute('href') || '').match(/github\.com\/([^/?#]+)/i);
+      if (m) known.add(m[1].toLowerCase());
+    });
+    casesList.forEach(c => {
+      const handle = String(c.contributor || '').trim().replace(/^@/, '');
+      if (!handle || !/^[A-Za-z0-9-]+$/.test(handle)) return;
+      const key = handle.toLowerCase();
+      if (known.has(key)) return;
+      known.add(key);
+      const li = document.createElement('li');
+      li.className = 'team-person';
+      const a = document.createElement('a');
+      a.href = `https://github.com/${encodeURIComponent(handle)}`;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.append(document.createTextNode(`@${handle}`));
+      const arrow = document.createElement('span');
+      arrow.className = 'team-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = ' ↗';
+      a.append(arrow);
+      li.append(a);
+      grid.append(li);
+    });
+  }
+
   function applyCasesPayload(payload) {
     if (!payload || payload.schema !== 'rba-cases@1' || !Array.isArray(payload.cases) || !payload.cases.length) return;
+    syncContributors(payload.cases);
     const mappedDomains = (payload.domains || []).map(d => ({
       id: DOMAIN_ID_MAP[d.id] || d.id,
       name: d.name_en || d.id
