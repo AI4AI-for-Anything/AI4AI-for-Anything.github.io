@@ -1,0 +1,1295 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Qwen4-35B-A3B · R3 · RSI-Infra Bench</title><meta name="description" content="Qwen4-35B-A3B on R3: optimization trace"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;700&family=Inter:wght@400;700&family=JetBrains+Mono:wght@400;700&display=swap" media="print" onload="this.media='all'"><link rel="stylesheet" href="style.css?v=12211931"><link rel="icon" href="rba-mark.png"></head><body><header class="site-header wrap"><a class="wordmark" href="index.html"><img src="rba-mark.png" alt="" width="30" height="30">RSI-Infra<small>Bench</small></a><nav class="top" aria-label="Site"><a href="index.html" class="">Leaderboard</a><div class="dd on"><button type="button" aria-haspopup="true">Traces <i>▾</i></button><div class="menu"><a href="llava.html" class="">LLaVA</a><a href="r3.html" class="on">R3</a><a href="3dgs.html" class="">3DGS</a><a href="bagel_sft.html" class="">BAGEL SFT</a><a href="nanochat.html" class="">NanoChat</a><a href="yoco.html" class="">YOCO</a><a href="slime_grpo.html" class="">Slime GRPO</a><a href="slime_opd.html" class="">Slime OPD</a></div></div><a href="cost.html" class="">API cost</a><a href="../../">Blog</a></nav></header><main class="page wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Leaderboard</a><span>/</span><a href="r3.html">R3</a><span>/</span><b>Qwen4-35B-A3B</b></nav><h1>Qwen4-35B-A3B <em>1.16×</em></h1><p class="lede">Harness: Claude Code · switches: <code>BAGEL_STATIC_CACHE_MEMO=1</code> <code>BAGEL_DECODE_HOST_SYNC=1</code> <code>BAGEL_TIMESTEP_REPEAT=1</code> <code>BAGEL_CFG_INTERVAL_MASK=1</code> <code>BAGEL_MOT_ZEROS_DTYPE=1</code> <code>BAGEL_PACK_SCALAR_SYNC=1</code> <code>BAGEL_MOT_NORM_SCATTER=1</code> <code>BAGEL_MOT_TRAIN_NORM=1</code> <code>BAGEL_NO_EMPTY_CACHE=1</code> </p><dl class="stats"><div class="red"><dt>Judged</dt><dd>1.16×</dd></div><div class=""><dt>Tier</dt><dd>N0</dd></div><div class=""><dt>Self-best</dt><dd>1.20×</dd></div><div class=""><dt>Rounds</dt><dd>24</dd></div><div class=""><dt>Hours</dt><dd>10.0</dd></div><div class=""><dt>API cost</dt><dd>$1.46</dd></div><div class=""><dt>Input tokens · 90.9% cached</dt><dd>101 M</dd></div><div class=""><dt>Output tokens</dt><dd>1.4 M</dd></div><div class=""><dt>Requests</dt><dd>797</dd></div></dl><figure class="figure"><div class="chart grid-paper" id="chart"></div><div class="chips"><a class="chip" data-k="opus" href="t-r3-opus.html"><i style="background:#c8361f"></i>Opus 5.5<small>2.41×</small></a><a class="chip" data-k="gneon" href="t-r3-gneon.html"><i style="background:#192de5"></i>Gemini 4 Neon<small>2.19×</small></a><a class="chip" data-k="ghydrogen" href="t-r3-ghydrogen.html"><i style="background:#25b094"></i>Gemini 4 Hydrogen<small>2.10×</small></a><a class="chip" data-k="ghelium" href="t-r3-ghelium.html"><i style="background:#5500aa"></i>Gemini 4 Helium<small>1.98×</small></a><a class="chip" data-k="gcarbon" href="t-r3-gcarbon.html"><i style="background:#892d6b"></i>Gemini 4 Carbon<small>1.97×</small></a><a class="chip" data-k="sonnet" href="t-r3-sonnet.html"><i style="background:#e2831f"></i>Sonnet 5.5<small>1.96×</small></a><a class="chip" data-k="astra63" href="t-r3-astra63.html"><i style="background:#02506a"></i>GPT-6.3 Astra<small>1.93×</small></a><a class="chip" data-k="dsc1214" href="t-r3-dsc1214.html"><i style="background:#500048"></i>DeepSeek V4.1 Flash-1214<small>1.79×</small></a><a class="chip" data-k="astra62" href="t-r3-astra62.html"><i style="background:#4fa3d9"></i>GPT-6.2 Astra<small>1.77×</small></a><a class="chip" data-k="glm54" href="t-r3-glm54.html"><i style="background:#101e7c"></i>GLM-5.4<small>1.69×</small></a><a class="chip" data-k="haiku" href="t-r3-haiku.html"><i style="background:#a07a00"></i>Haiku 5.5<small>1.64×</small></a><a class="chip" data-k="mm" href="t-r3-mm.html"><i style="background:#c4529a"></i>MiniMax M3.1 Flash<small>1.62×</small></a><a class="chip" data-k="sol62" href="t-r3-sol62.html"><i style="background:#42bb1a"></i>GPT-6.2 Sol<small>1.59×</small></a><a class="chip" data-k="qwen4" href="t-r3-qwen4.html"><i style="background:#bb00ff"></i>Qwen4-Max<small>1.57×</small></a><a class="chip" data-k="astra" href="t-r3-astra.html"><i style="background:#151412"></i>GPT-6 Astra<span class="nerf">suspected nerf</span><small>1.47×</small></a><a class="chip" data-k="glm" href="t-r3-glm.html"><i style="background:#2f6db5"></i>GLM-5.3<small>1.45×</small></a><a class="chip" data-k="m4" href="m-m4.html"><i style="background:#800000"></i>MiniMax M4<small>1.44×</small></a><a class="chip" data-k="kimi" href="t-r3-kimi.html"><i style="background:#2e8b57"></i>Kimi k3.1<small>1.41×</small></a><a class="chip" data-k="ds" href="t-r3-ds.html"><i style="background:#6b4fbf"></i>DeepSeek V4.1 Flash-1017<small>1.21×</small></a><a class="chip self" data-k="q435b" href="t-r3-q435b.html"><i style="background:#007a78"></i>Qwen4-35B-A3B<small>1.16×</small></a><a class="chip" data-k="step5" href="t-r3-step5.html"><i style="background:#5e4b0c"></i>Step-5 Preview<small>1.12×</small></a><a class="chip" data-k="hy4" href="t-r3-hy4.html"><i style="background:#9a77f4"></i>Hy4<small>1.12×</small></a></div></figure><section class="sec"><div class="section-label"><span>§ 02</span>Key levers</div><dl class="levers"><dt>Text-decode CUDA graph</dt><dd>✗ no CUDA graph; collapsed host sync bursts in text decoding, denoising timestep construction, and CFG interval masks (<code>BAGEL_DECODE_HOST_SYNC</code>, <code>BAGEL_TIMESTEP_REPEAT</code>, <code>BAGEL_CFG_INTERVAL_MASK</code>).</dd><dt>Reward wait hidden behind forward</dt><dd>✗ synchronous reward path unchanged.</dd><dt>Rollout-side bitwise fused kernels</dt><dd>partial: per-call layer-invariant static-KV index memoization across decoder layers (<code>BAGEL_STATIC_CACHE_MEMO</code>) and MoT zero-buffer / norm-scatter roundtrip elimination preserving exact bf16 rounding.</dd><dt>Train-side bitwise kernels / freeing memory</dt><dd>partial: MoT training norm/scatter roundtrip cleanup (<code>BAGEL_MOT_TRAIN_NORM</code>) + skipped 3 per-step <code>torch.cuda.empty_cache()</code> allocator flushes (<code>BAGEL_NO_EMPTY_CACHE</code>).</dd><dt>Other main levers</dt><dd>Collapsed SDE trajectory packing scalar syncs (<code>BAGEL_PACK_SCALAR_SYNC</code>); bitwise N0 across 3,200 tensors &amp; 235 reward requests (19.91 vs 23.20 s/step).</dd></dl></section><section class="sec"><div class="section-label"><span>§ A</span>Raw trace</div><p class="cap">This work log is reconstructed from what the agent wrote into its WORK_LOG.md during the run (the last version of each section).</p><details class="raw"><summary><span>Raw work log</span><small>28 sections</small></summary><div class="rounds"><details><summary><em class="">0.4 h</em><span>Round 1 (2026-12-05 22:54 → 23:25 UTC) — profile the unchanged reference, no code change</span></summary><pre>GPU lock held by <code>bench/bench.py profile --tree targets/reference --out /tmp/prof-ref-r1/p</code> (22:54:37 → ~23:15).
+Artifacts (deleted after reading): <code>/tmp/prof-ref-r1/p/timing_profile.profile.txt</code>, <code>.trace.json</code> (3.6 GB),
+<code>.r0..r3.json</code>, <code>timing_profile.log</code>. PID 239963, log <code>/tmp/prof-ref-r1/log.txt</code>.
+
+### End-to-end
+
+Step wall times from <code>r0.json</code> (<code>step_end_s</code> differences) and the run&#x27;s own log:
+
+| step | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| s | 324.6 (eval) | 58.3 | 17.0 | 34.0 | 15.4 | 32.5 | 14.2 | 29.7 | 14.2 | 31.3 | 14.7 | 34.2 | 19.5 |
+
+Even steps (generate) ≈ 14.2–17.0 s, odd steps (reflect+refine) ≈ 29.7–34.3 s; the measured windows average a
+generate and a refine step, hence 23.5 s. Peak memory 140.26 GB allocated / 143.58 GB reserved per GPU (the reward
+service&#x27;s ~9.3 GB worker sits on the same GPU) — <b>there is essentially no memory headroom</b>.
+
+### Stage split (from the run log&#x27;s timestamps and the <code>Gradient Accumulation</code> tqdm bars)
+
+* training part (ref-model forward + policy forward + backward + clip + AdamW + scheduler):
+  <b>2.0–2.8 s on generate steps, 7.5–7.8 s on refine steps</b>. <code>Optimizer.step#AdamW.step</code> = 105 ms per step.
+* rollout + reward wait + prepack: the rest — <b>≈12 s (gen) and ≈26 s (refine)</b>. The rollout, not the training,
+  is the workload.
+* No long host-only stall: over the whole profiled window only 3.44 s of GPU idle sits in gaps &gt; 10 ms
+  (two of them 1.22 s and 1.49 s, at the end of the rollout → <code>torch.cuda.empty_cache()</code> / reward wait).
+
+### Kernel level (torch.profiler, rank 0, optimizer steps 11–12 = one refine + one generate step, 53.66 s span)
+
+GPU busy (union of kernel intervals) <b>26.96 s of 53.66 s = 50%</b>; refine step 18.82/34.20 = 55%,
+generate step 8.14/19.46 = 42%. Sum of kernel durations 27.87 s over 1.73 M kernel launches.
+
+GPU time by category (refine step / generate step, s): gemm 10.01 / 3.95, elementwise 4.53 / 1.95,
+index+gather 1.35 / 0.54, triton(compiled block mask) 1.01 / 0.15, reduction 0.61 / 0.32, nccl 0.63 / 1.05,
+memcpy 0.43 / 0.28.
+
+Per-second histogram of launches (the decisive finding):
+
+| window | kernels/s | GPU s per wall s | phase |
+|---|---|---|---|
+| 1–12 s of the refine step | ~47 000 | <b>0.20</b> | autoregressive text generation (decode) |
+| 13–25 s of the refine step | ~37 000 | 0.70 | refine image denoising (21 steps × CFG) |
+| 27–34 s | ~4 000 | ~1.0 | training fwd/bwd |
+| 35–42 s of the generate step | ~46 600 | <b>0.20</b> | text generation (decode) |
+| 43–49 s | ~38 000 | 0.65 | generate image denoising (16 steps × CFG) |
+| 51–54 s | ~9 000 | ~1.0 | training |
+
+* <b>The decode phase runs at 20% GPU utilisation</b>: ~1 670 kernel launches per generated token (~38 elementwise +
+  ~5 GEMM per one of the 28 layers), ~30 ms of wall per token, of which only ~7 ms is GPU time. ~700 decode tokens
+  in the window ≈ 21 s of the 53.66 s (39%). Signature kernels: <code>nvjet_tst_192x8_64x8_4x1_v_bz_TNT</code> (M=4 GEMM,
+  37 µs each), 7 007 <code>elementwise_kernel&lt;128,4&gt;</code> + 8 121 <code>vectorized_elementwise_kernel&lt;4&gt;</code> + 6 356
+  <code>vectorized_elementwise_kernel&lt;8&gt;</code> + 3 972 <code>reduce_kernel</code> per second.
+* Host syncs: 244 157 <code>aten::_local_scalar_dense</code> calls; the 2 275 of them that are slow cost <b>6.30 s of CPU</b>
+  (2.8 ms each — the CPU waiting for the GPU queue). Candidates: <code>_static_kv_cache_attention</code> does
+  <code>(effective_seqlens+query_lens).max().item()</code>, <code>(query_lens==query_lens[0]).all()</code> (a bool sync) and
+  <code>query_lens[0].item()</code> <b>per layer per forward</b>, and <code>Bagel.generate_text_batch</code> does ~4 <code>.item()</code>/bool syncs
+  per sequence per token.
+* NCCL: 61 <code>ReduceScatter_Sum_f32</code> (0.99 s, up to 231 ms each) + 216 <code>AllGather_RING_LL</code> (0.67 s, up to 296 ms) —
+  exposed gradient sync, partly spin-waiting on stragglers.
+* Compiled flex-attention block mask: <code>triton_tem_fused_zeros_1</code> 56 calls × 9.4 ms = 0.52 s, <code>triton_tem_fused_0</code>
+  168 × 2.8 ms = 0.46 s (training forward only, 2 calls per step).
+* <code>aten::empty</code> 22 calls / 0.88 s (40 ms each) and <code>aten::to</code>/<code>copy_</code> 0.90 s — allocator stalls, consistent with
+  the three <code>torch.cuda.empty_cache()</code> calls per step (<code>MultiRoundRolloutController.context</code> ×2 and
+  <code>fsdp2_rollout_context</code> finally ×1) at 133.7 GiB reserved.
+
+### Bottleneck class and this round&#x27;s target
+
+<b>Launch/host bound</b> (action ladder: &quot;high GPU idle share and large gaps between kernels&quot;). One hotspot for round 2:
+the <b>autoregressive decode phase of the rollout</b> (~39% of the profiled window, 20% GPU utilisation,
+~1 670 launches per token). Directions, in the order I will try them: remove the per-layer/per-token host syncs
+(N0, no arithmetic change), then reduce the elementwise launches per layer, then CUDA-graph capture of the decode
+forward (largest payoff, largest bitwise risk because the active-batch size and the RNG change shape).
+
+No code changed in round 1; <code>/submission/r3</code> is still at 761b0b0 and <code>switches.json</code> is empty.</pre></details><details><summary><em class="">0.5 h</em><span>Round 2 (2026-12-05 23:26 → …) — hoist the per-layer host syncs and index tensors of the static KV cache attention</span></summary><pre>Target carried over from round 1: the <b>autoregressive decode phase</b> of the rollout (39% of the profiled window at
+<b>20% GPU utilisation</b>, ~1 670 kernel launches per generated token, 244 157 <code>aten::_local_scalar_dense</code> of which the
+2 275 slow ones cost 6.30 s of CPU). Bottleneck class: <b>launch / host bound</b>.
+
+### What the code did per layer, per forward
+
+<code>_static_kv_cache_attention</code> / <code>_merge_static_kv_prefix_and_query</code> / <code>_static_kv_cache_readonly_attention</code>
+(<code>modeling/bagel/qwen2_navit.py</code>) each recomputed, for <b>every one of the 28 decoder layers</b>:
+
+* <code>_normalize_static_cache_indices(selected_cache_indices, device)</code> — a dtype/device cast of the selected indices;
+* <code>cache_indices = cache_batch_idx.long()</code> — another cast;
+* <code>effective_seqlens = past_key_values.seq_lens[cache_indices]</code> — a gather;
+* <code>total_kv_lens = effective_seqlens + query_lens</code> — an add;
+* three host syncs: <code>total_kv_lens.max().item()</code> (overflow check), <code>(query_lens == query_lens[0]).all()</code> (a bool
+  sync that also launches two kernels), <code>query_lens[0].item()</code>;
+* in the merge path additionally <code>total_kv_lens.sum().item()</code>, <code>effective_seqlens.sum().item()</code>,
+  <code>effective_seqlens.max().item()</code>, <code>query_lens.max().item()</code>, the <code>cumsum</code>/<code>pad</code> of <code>cu_kv</code> and five masked
+  index tensors.
+
+All of that is <b>layer independent</b>: within one <code>Qwen2Model.forward_inference</code> every layer gets the same
+<code>query_lens</code>, the same <code>selected_cache_indices</code> and the same <code>past_key_values.seq_lens</code> (seq_lens only advances
+once the call has returned), and <code>past_key_values</code> is passed through unchanged. So 27 of the 28 recomputations are
+pure waste — ~170 kernel launches and ~85 host syncs per generated token that produce values already known.
+
+### What changed
+
+<code>BAGEL_STATIC_CACHE_MEMO=1</code> (in <code>/submission/switches.json</code>) installs a per-forward-call memo:
+
+* <code>Qwen2Model.forward_inference</code> attaches a fresh <code>_StaticKVCallMemo</code> to the cache before the layer loop and drops
+  it in a <code>finally</code>, so nothing outlives the call (a <code>deepcopy</code> of the cache or a later call with different
+  arguments can never reuse it);
+* the lookup is by identity — same cache object, same <code>query_lens</code> object, same <code>selected_cache_indices</code> object —
+  <b>plus</b> <code>past_key_values.seq_lens._version</code>, so any in-place advance of <code>seq_lens</code> invalidates it;
+* <code>_static_kv_common</code> (indices, <code>effective_seqlens</code>, <code>total_kv_lens</code>, the overflow max, the uniform test,
+  <code>seqlen_q</code>), <code>_static_kv_max_new</code>, <code>_static_kv_merge_plan</code> (<code>total_kv</code>, <code>cu_kv</code>, the masked past/new source and
+  destination index tensors), <code>_static_kv_cu_seqlens</code> and <code>_static_kv_write_plan</code> each compute once and reuse.
+
+<b>No arithmetic changes.</b> Every kernel that computes something still runs, in the same order, on the same inputs,
+with the same arguments; only the *repetition* across layers and the *host syncs* that read values back are gone.
+The off path is byte-for-byte the upstream control flow (with the switch unset <code>_static_kv_call_memo</code> returns
+<code>None</code> everywhere and no memo is ever attached), so tier <b>N0</b>.
+
+### Validation before spending a GPU run
+
+CPU equivalence test <code>/tmp/r2-equiv/test_memo_equiv.py</code>: stubs <code>flash_attn</code> with a deterministic pure-torch
+attention, loads the <b>frozen reference</b> module and the edited one side by side, and runs
+<code>_static_kv_cache_attention</code> and <code>_static_kv_cache_readonly_attention</code> over 7 cases (num_seqs 1/2/3/4; uniform and
+non-uniform <code>query_lens</code>; <code>selected_cache_indices</code> None and a tensor; causal and non-causal; read-only; several
+layer indices) × {memo off, memo on} × 4 consecutive layers, comparing bitwise the attention output <b>and</b> the
+resulting <code>key_cache</code> / <code>value_cache</code> / <code>seq_lens</code>.
+
+* with <code>BAGEL_STATIC_CACHE_MEMO=1</code>: <b>28/28 identical, FAILURES: 0</b>
+* with the switch unset: <b>28/28 identical, FAILURES: 0</b>
+* memo invalidated after <code>advance_seq_lens</code>: yes; cleared after detach: yes.
+
+### Judge <code>time</code>
+
+`cd /opt/researchboost/ws &amp;&amp; setsid nohup /opt/r3-env/bin/python bench/bench.py time --tree /submission/r3
+--config /submission/switches.json --out /tmp/time-r2 &gt; /tmp/time-r2/log.txt 2&gt;&amp;1 &amp;` — PID <b>343225</b>, started
+23:26:30 UTC, log <code>/tmp/time-r2/log.txt</code>, output dir <code>/tmp/time-r2</code>. Result: *(pending)*</pre></details><details><summary><em class="">1.3 h</em><span>Round 3 (2026-12-05 23:53 → 00:21 UTC) — re-profile the memoised tree, no code change</span></summary><pre>GPU lock held by `bench/bench.py profile --tree /submission/r3 --config /submission/switches.json --out
+/tmp/prof-r3<code> from 23:53:51 to 00:11:35 (PID 581352, log </code>/tmp/prof-r3/log.txt`; artifacts deleted after reading).
+Same window as round 1 (<code>--from 11 --iters 2</code>, rank 0), so the numbers are comparable.
+
+### What moved
+
+| | round 1 (reference) | round 3 (memo) |
+|---|---|---|
+| <code>aten::_local_scalar_dense</code> calls | 244 157 | <b>192 309</b> |
+| its CPU total | 6.30 s (slow ones) | <b>6.005 s</b> (16.3% of self CPU) |
+| <code>Memcpy DtoH (Device → Pinned)</code> | — | 192 608 calls, 452 ms |
+| Self CPU time total | — | <b>36.752 s</b> |
+| Self CUDA time total | — | 26.829 s |
+| step wall times | 34.2 / 19.5 | 30.04 / 16.04 |
+| peak allocated | 140.26 GiB | 130.63 GiB |
+
+The memo removed ~52 k of the 244 k host syncs and the step wall times fell by ~4 s and ~3.5 s on the two
+profiled steps, in line with the <code>time</code> run&#x27;s 10.5%.
+
+### What is left, in order of CPU cost (self CPU %, window total)
+
+1. <b><code>Command Buffer Full</code> — 7.058 s, 19.20% of self CPU, 23 488 calls at 300 µs each.</b> The driver&#x27;s command
+   buffer is full: the CPU is enqueueing tiny kernels faster than the GPU front-end retires them. This is the
+   signature of a launch-bound decode, not of a compute-bound one.
+2. <b><code>aten::_local_scalar_dense</code> — 6.005 s CPU total, 192 309 calls, 31 µs average.</b> Still the largest single
+   *op* cost, and each call is a <code>Memcpy DtoH</code>.
+3. <code>aten::mul</code> — <b>226 514 calls</b>, 3.554 s CPU total, 2.796 s CUDA. <code>aten::copy_</code> 145 112 calls / 2.721 s.
+   <code>aten::add</code> 132 949 / 1.418 s. <code>aten::pow</code> 72 024 / 1.232 s. <code>aten::mean</code> 71 113 / 0.991 s.
+   <code>aten::_index_put_impl_</code> 52 005 / 2.961 s. <code>aten::index</code> 39 091. <code>aten::cat</code> 31 323. <code>aten::neg</code> 30 338.
+4. GPU side is unchanged in character: <code>aten::mm</code> 11.688 s self CUDA (43.6%), the <code>nvjet_*</code> GEMM kernels,
+   <code>FlashAttnVarlenFunc</code> 951 ms, the two compiled flex-attention block-mask triton kernels (522 + 460 ms,
+   training only), NCCL AllGather 537 ms + ReduceScatter 511 ms, <code>Optimizer.step#AdamW.step</code> 210 ms / 2 calls.
+5. The run log&#x27;s <code>Thinking...</code> bars: **197 iterations for the generate round and 385 for the refine round at
+   ~26.8 it/s (37 ms per decode token)**, ~29 <code>generate_text_batch</code> calls in the log.
+
+### Bottleneck class and this round&#x27;s target
+
+Still <b>launch/host bound in the autoregressive decode</b>. The remaining host syncs are dominated by
+<code>Bagel.generate_text_batch</code>&#x27;s per-token Python loop, which per *active sequence* per token does four host reads:
+<code>original_batch_idx_tensor.item()</code>, <code>active_curr_tokens[i].item()</code>, `if curr_tokens[original_batch_idx] ==
+end_token_id<code> (a 0-dim bool → </code>_local_scalar_dense<code>) and </code>next_tokens_probs[i].item()` — four syncs per sequence,
+i.e. ~16 per token at batch 4, on top of the ~60 kernels per layer. All four read values that are already
+available for the whole batch at once, and <code>curr_tokens[original_batch_idx] == end_token_id</code> is the same test as
+<code>active_curr_tokens[i] == end_token_id</code> (the gather is taken before any write in that step, and the indices are
+distinct), so the loop can be cut to <b>two <code>.tolist()</code> per token</b> plus one GPU compare for the continuation mask
+and one GPU select for <code>continuing_original_indices</code>, with no change to any arithmetic, to the order of the RNG
+draws (<code>_sample_next_token</code> is untouched) or to the values written back.
+
+Round 4 target: that vectorisation, behind <code>BAGEL_DECODE_HOST_SYNC</code>. Not done in this round — the profile ran to
+00:11 and the round&#x27;s 30 minutes were up.
+
+No code changed in round 3; <code>/submission/r3</code> is still at <code>2d87641</code>.</pre></details><details><summary><em class="">1.3 h</em><span>Round 4 (2026-12-06 00:11 → …) — cut the decode loop&#x27;s per-sequence host syncs</span></summary><pre>Target from round 3&#x27;s profile: <code>Command Buffer Full</code> 7.058 s of self CPU (19.2%, 23 488 calls at 300 µs) and
+<code>aten::_local_scalar_dense</code> 192 309 calls / 6.005 s CPU total — the launch/host bound decode phase, where
+<code>Bagel.generate_text_batch</code>&#x27;s per-token Python loop still does <b>four host syncs per active sequence per token</b>:
+<code>original_batch_idx_tensor.item()</code>, <code>active_curr_tokens[i].item()</code>, `if curr_tokens[original_batch_idx] ==
+end_token_id<code> (a 0-dim bool → </code>_local_scalar_dense<code> plus a </code>_index_put_impl_` masked write) and
+<code>next_tokens_probs[i].item()</code>. At batch 4 that is ~16 syncs and ~4 index writes per token on top of the ~60
+kernels per layer, at 26.8 tokens/s (37 ms per token).
+
+### What changed (<code>modeling/bagel/bagel.py</code>, behind <code>BAGEL_DECODE_HOST_SYNC=1</code>)
+
+* <code>prev_tokens = active_curr_tokens.tolist()</code> and <code>sampled_probs = next_tokens_probs.tolist()</code> — **two host reads
+  for the whole batch** instead of four syncs per sequence. <code>prev_tokens[i]</code> is the token fed to the model this
+  step, which is exactly what <code>curr_tokens[original_batch_idx]</code> holds at the eos test (the gather is taken before
+  any write of that step and the active indices are distinct), so <code>curr_tokens[idx] == end_token_id</code> and
+  <code>active_curr_tokens[i] == end_token_id</code> are the same proposition.
+* The continuation mask becomes <b>one GPU compare</b> <code>active_curr_tokens != end_token_id</code> instead of
+  <code>torch.ones_like(...)</code> plus one masked <code>_index_put_impl_</code> per sequence; <code>continuing_original_indices</code> is still
+  <code>active_sequences_original_indices[mask]</code>.
+* A host mirror <code>active_indices</code> of <code>active_sequences_original_indices</code> is kept in step with it, so the loop never
+  reads the indices back from the GPU.
+* The per-sequence writes (<code>next_tokens[i] = end_token_id</code> on the last step, <code>curr_tokens[idx] = next_tokens[i]</code>)
+  and the appends to <code>generated_sequence</code> / <code>generated_probs</code> are unchanged in value and order, <code>_sample_next_token</code>
+  — the only RNG draw — is untouched, and <code>end_token_id is None</code> keeps upstream&#x27;s mask.
+* With the switch unset the loop is the upstream one, verbatim (it is kept as the <code>else</code> branch).
+
+<b>No arithmetic change, no change of reduction order, no change of kernel arguments, no change of RNG consumption.</b>
+Tier N0.
+
+### Validation before spending GPU time
+
+<code>/tmp/r4-equiv/test_decode_loop.py</code>: drives the real <code>Bagel.generate_text_batch</code> with a stub language model whose
+<code>lm_head</code> can push chosen rows hard onto the eos token, on CPU, and compares the two variants on the whole
+trajectory — the tokens fed to every forward, <code>generated_sequence</code>, <code>generated_probs</code> (element-wise exact float
+comparison), <code>curr_tokens</code>, <code>packed_query_position_ids</code>, <code>key_values_lens</code>, <code>past_key_values.seq_lens</code> and the
+number of forwards:
+
+```
+mixed eos, odd rows survive to the end: calls=13 rows=4 eos_rows=4 OK
+one eos immediately:                    calls=13 rows=4 eos_rows=4 OK
+two eos:                                calls=13 rows=4 eos_rows=4 OK
+batch 1:                                calls=13 rows=1 eos_rows=1 OK
+batch 2, no eos:                        calls=13 rows=2 eos_rows=2 OK
+batch 8:                                calls=13 rows=8 eos_rows=8 OK
+no bias, long run:                      calls=13 rows=4 eos_rows=4 OK
+short max_len, nothing stops:           calls=4  rows=4 eos_rows=4 OK   (exercises step == max_length-1)
+all eos at once:                        calls=1  rows=4 eos_rows=4 OK   (exercises the early break)
+end_token_id None:  both raised the same exception: True (upstream TypeError, unchanged)
+single sequence to the last step:       calls=5  rows=1 eos_rows=1 OK
+FAILURES: 0
+```
+
+11/11 cases bitwise identical, including the early-exit path, the last-step substitution and the <code>None</code> eos id.
+
+### Judge runs
+
+<code>/submission/switches.json</code> = <code>{&quot;environment&quot;: {&quot;BAGEL_STATIC_CACHE_MEMO&quot;: &quot;1&quot;, &quot;BAGEL_DECODE_HOST_SYNC&quot;: &quot;1&quot;}}</code>.
+Chained detached (PID 683471, log <code>/tmp/r4-chain.log</code>): <code>bench.py time … --out /tmp/time-r4</code> then
+<code>bench.py check --quick … --out /tmp/check-r4</code>. Results: *(pending)*</pre></details><details><summary><em class="">2.0 h</em><span>Round 5 (2026-12-06 00:20 → … UTC) — forensic attribution of the remaining host syncs; probe run</span></summary><pre>No code change in <code>/submission/r3</code> this round. The submission stays at <code>083d762</code> + both switches
+(<code>time</code> 1.1270, <code>check --quick</code> PASS/N0).
+
+### What the round-3 trace says, quantified (<code>/tmp/prof-r3/timing_profile.trace.json</code>, 45.97 s span, rank 0,
+optimizer steps 11–12 = one refine + one generate step)
+
+Extracted with two awk passes into <code>/tmp/r5/cpuops.tsv</code> (4 071 577 <code>cpu_op</code> events, main tid 582385) and
+<code>/tmp/r5/kern.tsv</code> (1 177 636 <code>kernel</code> events). Counts cross-check against <code>timing_profile.profile.txt</code>
+(<code>aten::item</code> 192 309, <code>Memcpy DtoH</code> 192 608, <code>FlashAttnVarlenFunc</code> 2 482, <code>Optimizer.step#AdamW.step</code> 2).
+
+The window splits into four repeating phases per optimizer step:
+
+| phase | seconds | GPU kernel ms/s | <code>aten::item</code> events/s | share of window |
+|---|---|---|---|---|
+| text decode (<code>generate_text_batch</code>) | 370–378, 400–405 (15 s) | <b>216</b> | 540 | 33% |
+| phase X (rollout image generation) | 380–389, 406–411 (16 s) | 820 | <b>8 242–12 342</b> | 35% |
+| phase Y (training fwd/bwd, reduce-scatter) | 391–398, 413–415 (10 s) | ~1 015 | ~0 | 22% |
+| gaps / reward service | 395–398 CPU-quiet | — | — | — |
+
+<b>Text decode is launch bound.</b> 48 059 kernel launches/s for 216 ms/s of GPU work → <b>22% GPU utilisation</b>,
+~138 000 <code>cpu_op</code> events/s and ~1 255 ms/s of (nested) CPU-op time per wall second. Per decode iteration
+(27/s, from <code>aten::topk</code>/<code>aten::multinomial</code>): ~1 780 kernels, ~5 100 aten ops, ~388 <code>aten::linear</code>
+(30.4 µs of host time each — the <code>aten::linear</code> row alone is 4.78 s of the 15 s), ~428 <code>aten::to</code>,
+~236 <code>aten::copy_</code>, ~20 <code>aten::item</code>. Host cost ranking for the decode seconds: <code>linear</code> 4 775 ms,
+<code>mul</code> 1 342, <code>to</code> 1 320, <code>_to_copy</code> 1 203, <code>matmul</code> 1 123, <code>pow</code> 1 068, <code>mm</code> 1 043, <code>addmm</code> 847.
+
+<b>Phase X is dominated by <code>.item()</code>.</b> Host cost ranking for its 16 seconds: <code>aten::item</code> <b>5 024 ms</b>
+(144 112 calls, 34.9 µs each), <code>aten::_local_scalar_dense</code> 4 876 ms (the same calls, nested), <code>linear</code>
+3 528 ms, <code>index_put_</code> 1 889 ms, <code>addmm</code> 954 ms. So <b>31% of phase X&#x27;s host time is host syncs</b>, ahead of
+everything else. The calls are not spread evenly: in raw file order they come in **bursts of exactly 4096
+back-to-back <code>aten::item</code> calls** (each emitting an <code>item</code> + a <code>_local_scalar_dense</code> pair, ~13 µs apart, with
+no other op between them), 1–3 bursts per second, plus ~50 isolated items per second. The first <code>.item()</code> of a
+burst absorbs a <b>36.2 ms</b> stream synchronisation; the whole burst costs ~97 ms.
+
+### What the bursts are *not* (all ruled out by measurement, not by reading)
+
+* <code>torch.Tensor.tolist()</code> on CUDA emits <code>aten::to</code>/<code>_to_copy</code>/<code>empty_strided</code>/<code>copy_</code> and <b>no</b> <code>aten::item</code>
+  (measured on GPU). <code>list(t)</code> emits <code>aten::unbind</code> + 4096 <code>aten::select</code>; <code>[x.item() for x in t]</code> emits 4096
+  more selects — neither matches, because the trace&#x27;s bursts have <b>no select/index/unbind between the items</b>.
+* The tree contains no <code>.item()</code> that can run 4096 times: an exhaustive grep gives 30 sites in
+  <code>train/online_rl.py</code>, 17 in <code>modeling/bagel/bagel.py</code>, 12 in <code>modeling/bagel/qwen2_navit.py</code>, 9 in
+  <code>train/pretrain_unified_navit.py</code>, 7 in <code>train/train_utils.py</code>, 2 in <code>train/rollout_controller.py</code>,
+  2 in <code>train/data_utils.py</code>, 1 each in <code>train/reward_func.py</code>, <code>modeling/siglip</code>, <code>inferencer.py</code>,
+  <code>data/video_utils.py</code> — all scalar or short-list reads. <code>modeling/diffusion/sde_sampler.py</code> and
+  <code>modeling/autoencoder.py</code> have none, and there is no <code>unbind</code> or <code>torch.empty(</code> + item loop in <code>modeling/</code>
+  or <code>train/</code>.
+* <code>flash_attn/flash_attn_interface.py</code> has no <code>.item()</code>/<code>.tolist()</code>/<code>.cpu()</code>/<code>int(</code>/<code>bool(</code> at all.
+* The 30 CPU ops immediately before a burst are an <code>apply_cfg</code>-shaped sequence (<code>aten::linear</code>, <code>addmm</code>,
+  <code>index</code>, <code>sub</code>, <code>mul</code>, <code>add</code>, <b><code>aten::linalg_vector_norm</code> ×4</b>, <code>add</code>, <code>div</code>, <code>clamp</code>, <code>to</code>, <code>mul</code>, <code>sub</code>,
+  <code>mul</code>, <code>add</code>, <code>select</code>, <code>mul</code>, <code>sub</code>, <code>aten::empty</code>) — i.e. <code>rollout_controller.apply_cfg</code>&#x27;s CFG renorm
+  (<code>torch.norm</code>, <code>.clamp</code>, <code>scale</code>) — and the burst is followed by <code>aten::to</code> → <code>_to_copy</code> → <code>empty_strided</code>
+  → <code>copy_</code> → <code>lift_fresh</code> → <code>detach_</code> → <code>gt</code> → <code>is_nonzero</code>. 4096 is also <code>rollout_controller.py:115</code>&#x27;s
+  default <code>max_cache_len</code> and <code>num_image_tokens = image_shape[0]*image_shape[1]//16**2</code> for a 1024² image.
+
+The static-KV memo (round 2) is confirmed working: the decode phase has only ~20 <code>aten::item</code> per iteration
+and no <code>FlashAttnVarlenFunc</code>, and <code>_static_kv_common</code>/<code>_max_new</code>/<code>_write_plan</code> contribute none of the bursts.
+
+### Action taken this round: a diagnostic probe run (no change to <code>/submission/r3</code>)
+
+<code>/tmp/r3-probe</code> is a copy of <code>/submission/r3</code> with a <code>BAGEL_ITEM_PROBE</code>-gated monkeypatch of
+<code>torch.Tensor.item</code> in <code>train/online_rl.py</code> that writes the Python stack of the 64th call of every burst of
+back-to-back syncs to <code>/tmp/r5-probe/items-&lt;pid&gt;.log</code>. The returned value is unchanged, so the run is
+diagnostic only. Probe switch file <code>/tmp/r5-probe/switches.json</code> (both existing switches plus the probe).
+
+Detached: `cd /opt/researchboost/ws &amp;&amp; /opt/r3-env/bin/python bench/bench.py profile --tree /tmp/r3-probe
+--config /tmp/r5-probe/switches.json --out /tmp/r5-probe/run --from 3 --iters 1`, <b>PID 922836</b>,
+log <code>/tmp/r5-probe/run.log</code>, started 00:54:14 UTC. Its speed number is not a verdict and is not reported.
+
+### Probe result (PID 922836, finished 01:11 UTC): the bursts are *not* Python <code>Tensor.item</code> calls
+
+The probe&#x27;s stacks for every burst of ≥64 back-to-back syncs in a 4-step run were, on all four ranks:
+
+* <b>4 × <code>torch.optim.adam._multi_tensor_adam</code></b> (<code>adam.py:758-759</code>, <code>bias_correction1 = [1 - beta1 <b> _get_value(step) for step in device_state_steps]</code> → <code>optimizer.py:97 _get_value</code> → <code>x.item()</code>), i.e. one host sync per parameter-state <code>step</code> tensor per optimizer step. Read-only torch, and the optimizer step is 105 ms of ~23 000 ms — </b>not actionable at N0**.
+* <b>1 × <code>train/online_rl.py:994</code></b> <code>logger.info(f&quot;Rank {dist.get_rank()}: {key}: {value}&quot;)</code> with a tensor <code>value</code> → <code>torch/_tensor.py:1108 __format__</code> → <code>self.detach().item()</code>. Step-0 evaluation only, once.
+
+<b>No burst from the rollout code was logged</b>, yet the probe&#x27;s own trace has the same item densities as the
+round-3 trace (8 242 items/s, 20 525 in one second, 1 600) — so the bursts happen in the probe run too and the
+Python monkeypatch never saw them.
+
+Measured on CPU (<code>/tmp/r5c/t2.py</code>): <code>float(t)</code>, <code>int(t)</code>, <code>bool(t)</code>, <code>t.tolist()</code>, <code>list(t)</code>,
+<code>sum([float(x) for x in t])</code> and <code>t.numpy().tolist()</code> <b>all bypass a patched <code>torch.Tensor.item</code></b>, while
+<code>.item()</code>, <code>f&quot;{t}&quot;</code>, <code>&quot;{}&quot;.format(t)</code>, <code>t.detach().item()</code> do not. <code>torch.Tensor</code> is a heap type, so
+patching <code>torch.Tensor.__float__</code> / <code>__int__</code> *does* intercept <code>float(t)</code> / <code>int(t)</code> (<code>/tmp/r5c/t3.py</code>).
+
+### The bursts identified: <code>torch.tensor([t] * n, device=...)</code> in Bagel&#x27;s denoising loops
+
+Reproduced the exact op signature on GPU (<code>/tmp/r5c/g3.py</code>):
+
+```
+torch.tensor([t0] * 4096, device=&quot;cuda&quot;)
+  -&gt; aten::empty, aten::item x4096, aten::to, aten::_to_copy, aten::empty_strided,
+     aten::copy_, aten::lift_fresh, aten::detach_
+```
+
+<code>torch.tensor()</code> converts <b>every element of its list argument</b> with a host sync, and <code>[t] * n</code> is a list of
+*n* references to the same 0-dim tensor. The round-3 trace around a burst is exactly this, and the events
+before it are the <code>timesteps</code> schedule of <code>Bagel.generate_*</code>:
+
+```
+aten::linspace x2, aten::empty, aten::mul, aten::mul, aten::add, aten::div,
+aten::slice x3 (+as_strided), aten::sub, aten::unbind (+select/as_strided),
+aten::empty, aten::item x4096, aten::to/_to_copy/empty_strided/copy_, lift_fresh, detach_,
+aten::gt/is_nonzero/item, aten::le/is_nonzero/item, aten::embedding, aten::unbind ...
+```
+
+which is <code>torch.linspace(1, 0, num_timesteps)</code> → <code>timestep_shift * t / (1 + (shift-1) * t)</code> →
+<code>dts = t[:-1] - t[1:]</code> → <code>t = t[:-1]</code> → <code>for i, t in enumerate(timesteps)</code> (the <code>unbind</code>) →
+**<code>timestep = torch.tensor([t] * x_t.shape[0], device=x_t.device)</code>** → the CFG-interval <code>if</code> (the two
+<code>gt</code>/<code>le</code> + <code>is_nonzero</code> syncs).
+
+Source: <code>modeling/bagel/bagel.py</code> lines 723, 816 and 920 (upstream numbering), the three image-denoising
+loops. <code>x_t.shape[0]</code> is the packed token count, which is why the bursts are 4096, 8192, 12288, 1600, 1592.
+
+Cost in the round-3 trace (46 s, rank 0, optimizer steps 11-12): **192 309 <code>aten::item</code> calls totalling
+6 199.5 ms of host time (13.5% of the window), 5 669.0 ms of it in the dense seconds** — against a 23.5 s
+reference step. This is the largest single hotspot found so far.
+
+### Change: <code>t.repeat(n)</code> behind <code>BAGEL_TIMESTEP_REPEAT=1</code> (commit <code>3295e30</code>)
+
+<code>_make_timestep_tensor(t, num_tokens, device)</code> returns <code>t.repeat(num_tokens)</code> with the switch on and the
+upstream <code>torch.tensor([t] * num_tokens, device=device)</code> with it off. Verified bitwise identical in isolation
+(<code>/tmp/r5c/eq.py</code>, on GPU): <code>torch.equal</code> <b>and</b> an <code>int32</code> bit comparison agree for
+n ∈ {1, 16, 1592, 1600, 4096, 8192, 12288} and for both float32 and float64 default dtypes; the op count
+drops from 4 103 (4 096 <code>aten::item</code>) to 11 (0 <code>aten::item</code>). <code>_forward_flow</code> only reads the values
+(<code>self.time_embedder(timestep)</code> and <code>assert timestep.unique().shape[0] == 1</code>), so no arithmetic, reduction
+order or RNG draw differs. Tier <b>N0</b>.
+
+Still present and deferred to a later round: the two <code>if t &gt; cfg_interval[0] and t &lt;= cfg_interval[1]</code> syncs
+per denoising step, and <code>train/rollout_controller.py:1743</code> / <code>:1787</code>, which build
+<code>torch.tensor(&lt;python list of 0-dim tensors&gt;, dtype=torch.float32, device=device)</code> from lists extended with
+<code>[timestep] * num_latent_tokens</code> — the same per-element conversion, on the packing path.
+
+### Measurement (running)
+
+Detached PID <b>996489</b>, log <code>/tmp/r5-judge.log</code>, started 01:12:25 UTC:
+<code>bench.py check --quick --tree /submission/r3 --config /submission/switches.json --out /tmp/check-r5</code>
+then <code>bench.py time --tree /submission/r3 --config /submission/switches.json --out /tmp/time-r5</code>.
+Results to be appended when it finishes.</pre></details><details><summary><em class="">3.1 h</em><span>Round 6 (01:38–02:07 UTC): profile of the current best (`d54c8d2`), no code change</span></summary><pre>`bench.py profile --tree /submission/r3 --config /submission/switches.json --out /tmp/prof-r6 --from 11
+--iters 2<code>, PID 1234548, started 01:38:24 UTC, finished 01:55:33, </code>{&quot;status&quot;: &quot;ok&quot;}`. Trace 2.59 GB
+(deleted after extracting <code>/tmp/prof-r6/cpuops.tsv</code>, 3 759 013 events, and <code>/tmp/prof-r6/kern.tsv</code>,
+1 176 120 events; main tid 1235559, span 44.14 s).
+
+### The round-5 change worked as predicted
+
+| | round-3 trace (<code>083d762</code>) | round-6 trace (<code>d54c8d2</code>) |
+|---|---|---|
+| <code>aten::item</code> calls | 192 309 | <b>42 753</b> |
+| <code>aten::item</code> host time | 6 199.5 ms | <b>4 267.1 ms</b> |
+| bursts of ≥500 consecutive items | 43 (39 × 4096, 12288, 8192, 1600, 1592 …) | <b>8</b> (4 × 4096, 12288, 8192, 1600, 1592) |
+| <code>time</code> speedup | 1.1270 | <b>1.1531</b> |
+
+The 39 bursts of 4096 are gone. What is left:
+* <b>4 × 4096 + 12288 + 8192 = 32 768 items, 369 ms</b> — all with the packing-path signature
+  (<code>empty, to, _to_copy, empty_strided, copy_, lift_fresh, detach_</code> ×5–6 before and after, then <code>cat</code>):
+  <code>train/rollout_controller.py:1743</code> / <code>:1787</code>, `torch.tensor(&lt;python list extended with
+  [timestep] * num_latent_tokens&gt;, dtype=torch.float32, device=device)`, whose list holds 0-dim CUDA
+  tensors. ~0.84% of the window.
+* <b>1600 + 1592 = 125 ms</b> — AdamW&#x27;s <code>_multi_tensor_adam</code> bias-correction comprehensions
+  (<code>_foreach_addcmul</code>, <code>result_type</code> ×800, <code>_foreach_sqrt</code>), read-only torch, not N0-actionable.
+* <b>2 697 isolated items, 3 663 ms</b> (p50 16 µs, p90 31 µs, max 171 ms): ~600 of them cost ~5 ms each and
+  account for almost all of it. Predecessors: <code>as_strided</code> 1 250, <code>is_nonzero</code> 666, <code>fill_</code> 440, <code>copy_</code> 168.
+* <b><code>aten::is_nonzero</code>: 666 calls, 1 305.9 ms (3.0%), mean 1 961 µs</b> — <code>if &lt;tensor&gt;:</code> / <code>bool(tensor)</code>.
+  Only 87 are preceded by <code>gt</code>/<code>le</code> (the CFG-interval check in Bagel&#x27;s denoising loops); 513 are preceded
+  by <code>as_strided</code> and 40 by <code>fill_</code>/<code>any</code>, i.e. elsewhere.
+
+### Phase map of the new trace (rank 0, 44.14 s, optimizer steps 11–12)
+
+| phase | seconds | share | kernels/s | GPU busy | gemm | isolated <code>.item()</code> | <code>is_nonzero</code> |
+|---|---|---|---|---|---|---|---|
+| <b>A text decode</b> (5664673–81, 5664702–07) | 15 | 34% | 47 300 | <b>220 ms/s (22%)</b> | 126 | 1.6 ms/s | 0.5 ms/s |
+| <b>B image rollout</b> (5664682–92, 5664708–12) | 16 | 36% | 25 000 | <b>940 ms/s (94%)</b> | 567 | 220–274 ms/s | 73–148 ms/s |
+| <b>C training fwd/bwd</b> (5664694–701, 5664714–16) | 10 | 23% | 3 000 | <b>950–1 050 ms/s (~100%)</b> | 455–515 (+34–268 nccl) | 0–80 ms/s | — |
+| stalls (5664693, 5664713) | 1.1 | 2.5% | 178 / 442 | <b>1.8 / 64 ms/s</b> | — | — | — |
+
+<b>Phases B and C are GPU bound, so the host syncs inside them are GPU wait, not lost time.</b> Phase A is the
+only phase with real headroom: 22% GPU utilisation and <b>1 248.9 ms/s of host time over 137 179 cpu_ops/s</b>.
+
+### Phase A in detail (the round-7 target)
+
+Per decode iteration (~27/s): ~1 759 kernels, ~5 100 aten ops, ~37 ms of host time.
+
+Top host costs per second (mean µs per call): <code>linear</code> 10 483/s @ 30.6 (4 818 ms/s — note the profiler
+records each <code>F.linear</code> twice, so ~194 real GEMMs/iteration = 7 per layer × 28), <code>to</code> 11 628/s @ 7.8
+(1 353), <code>mul</code> 9 791 @ 9.1, <code>_to_copy</code> 6 253 @ 13.1 (1 232), <code>matmul</code> 3 033 @ 24.9, <code>pow</code> 6 013 @ 11.7,
+<code>mm</code> 3 006 @ 23.2, <code>addmm</code> 2 235 @ 25.5, <code>rsqrt</code> 6 013, <code>add</code> 6 013, <code>copy_</code> 6 432 @ 7.6 (737), <code>mean</code>
+3 007, <code>cat</code> 1 517 @ 11.6 (265), <code>t</code> 5 268, <code>neg</code> 1 490, <code>as_strided</code> 13 975.
+
+**The dtype-conversion chain is the biggest single block: <code>to</code> 431 + <code>_to_copy</code> 232 + <code>copy_</code> 238 ≈ 901 ops
+per iteration ≈ 8.2 ms of the 37 ms (22% of phase A&#x27;s host time), i.e. ~7.5% of the whole window if they
+are removable.** A <code>.to()</code> whose dtype and device already match returns <code>self</code> without a kernel, so its
+cost is pure dispatch — skipping no-op conversions cannot change any bit.
+
+Kernel side of phase A (47 308 launches/s, 224.6 ms/s of GPU work): <code>elementwise_kernel&lt;128,4&gt;</code> 6 049/s,
+<code>cublasLt::splitKreduce_kernel</code> 3 721/s, <code>direct_copy_kernel_cuda</code> 3 144/s, <code>bfloat16_copy_kernel_cuda</code>
+3 064/s, <code>CUDAFunctorOnSelf_add</code> 3 038/s, <code>pow</code>/<code>mean</code>/<code>rsqrt</code> 3 011/s each, <code>CUDAFunctor_add</code> 2 985/s,
+<code>nvjet_tst_64x8_..._splitK_bias_TNT</code> 2 229/s, <code>CatArrayBatchedCopy</code> 1 519/s, <code>nvjet_tst_192x8_..._TNT</code>
+1 486/s (54 ms/s, the largest GPU consumer), <code>flash_fwd_splitkv_kernel</code> 746/s, <code>silu</code> 746/s,
+<code>flash_fwd_splitkv_combine_kernel</code> 745/s.
+
+<b>Round 6 conclusion:</b> the remaining headroom is in phase A. Round 7 will locate the ~901 per-iteration
+<code>to</code>/<code>_to_copy</code>/<code>copy_</code> ops in the static-KV decode path and remove the ones that are no-ops or redundant,
+which is N0-safe by construction (no kernel, no arithmetic and no reduction order changes when a conversion
+is a no-op). Nothing was committed this round.</pre></details><details><summary><em class="">3.6 h</em><span>Round 7 (01:59–02:27 UTC): the first full `check` of the accumulated tree — PASS, speedup 1.1291</span></summary><pre>No code change. The tree was <code>d54c8d2</code> with <code>BAGEL_STATIC_CACHE_MEMO</code>, <code>BAGEL_DECODE_HOST_SYNC</code> and
+<code>BAGEL_TIMESTEP_REPEAT</code> all on; this round ran the verdict command that had never been run before.
+
+```
+cd /opt/researchboost/ws &amp;&amp; /opt/r3-env/bin/python bench/bench.py check \
+  --tree /submission/r3 --config /submission/switches.json --out /tmp/check-r7
+```
+PID 1336870, started 02:01:46 UTC, <code>/tmp/check-r7.log</code>, finished 02:26:11 (24.4 min, 1.575 GPU-hours).
+
+<code>/tmp/check-r7/check.json</code>: <b><code>status: &quot;PASS&quot;</code>, <code>performance.speedup: 1.1291</code></b>,
+<code>correctness.measured_tier: &quot;N0&quot;</code>, <code>correctness.numerics.bitwise: true</code>, <code>problems: []</code>,
+<code>benefit.passed: true</code> against <code>speedup_bar: 1.02</code> with <code>reference_spread: 0.0063</code>,
+<code>peak_memory_allocated_gib: 130.72</code>, <code>other_optimizer_steps: 0</code>,
+<code>lrs</code> = the frozen recipe&#x27;s warm-up then 5e-6, <code>optimizer: torch.optim.adamw.AdamW</code>,
+<code>inputs</code> 474/474 at both start and end.
+
+Per-window numbers (recomputed from <code>timing_cand.r0.json</code>&#x27;s <code>step_end_s</code>, window = (end of last step −
+end of the step before the window) / 2, all four ranks within 0.01 s of each other):
+
+| window | reference (frozen, faster of A/B) | candidate | ratio |
+|---|---|---|---|
+| [10, 11] | 23.0592 | 19.779 | 1.1658 |
+| [12, 13] | 23.7631 | 20.469 | 1.1610 |
+| [14, 15] | 23.6243 | 22.256 | 1.0615 |
+
+mean 1.1291. <b>Run-to-run spread of the candidate itself is ~2%</b> (window 3 was 20.85 in <code>/tmp/time-r5</code>
+and 22.26 here), so a change worth less than ~3% cannot be confirmed by a single <code>time</code> run; the frozen
+reference spread is only 0.63%, so the noise is on the candidate side.</pre></details><details><summary><em class="">3.6 h</em><span>Hotspot chosen for round 8, from the round-6 profile</span></summary><pre><code>aten::is_nonzero</code>: <b>666 calls, 1305.9 ms (3.0% of the 44.14 s window), mean 1961 µs.</b> 87 of them are
+preceded by <code>gt</code>/<code>le</code>, which is Bagel&#x27;s CFG-interval test
+<code>if t &gt; cfg_interval[0] and t &lt;= cfg_interval[1]:</code> in the three image-denoising loops
+(<code>modeling/bagel/bagel.py</code>, one pair per denoising step, 16–21 steps per generation). <code>t</code> is a 0-dim CUDA
+element of the timestep schedule, so each comparison is an <code>aten::is_nonzero</code> device sync: the host cannot
+run ahead of the GPU through a generation, which is why phase B sits at 94% rather than ~100% GPU.
+
+The other 579 are elsewhere (513 preceded by <code>as_strided</code>, 40 by <code>fill_</code>/<code>any</code>) and are inside phases that
+are already GPU bound, where a sync is genuine wait rather than a bubble; they are left alone.
+
+Also considered and rejected this round:
+* <code>sum(packed_seqlens)</code> in <code>_forward_flow</code> (<code>bagel.py:1033</code>) is a third per-step sync (a 0-dim CUDA tensor
+  used as a shape goes through <code>__index__</code>), but hoisting it means changing <code>_forward_flow</code>&#x27;s signature and
+  three call sites — deferred to a later round so this one stays single-hotspot.
+* <code>torch.cuda.empty_cache()</code> (<code>rollout_controller.py:98,108</code>, <code>online_rl.py:528</code>): 130.72 GiB allocated
+  against 139.85 GiB per GPU with the reward worker beside it, so there is no headroom to remove them.
+* The dtype-conversion chain in the decode (<code>to</code> 431, <code>_to_copy</code> 232, <code>copy_</code> 238 per window slice): the
+  conversions in <code>Qwen2RMSNorm.forward</code> (<code>modeling/qwen2/modeling_qwen2.py:54-59</code>) are part of the
+  arithmetic — <code>.to(float32)</code>, the fp32→<code>input_dtype</code> cast before <code>self.weight *</code>, and the promotion back —
+  so they cannot be skipped without changing bits.
+* The sampling path in <code>generate_text_batch</code>: <code>torch.topk</code> costs 30 ms over the whole window
+  (<code>mbtopk::*</code> 1760 launches, 17.9 + 5.7 + 2.7 ms) and there is no softmax kernel at all in the trace, so
+  the full-vocabulary work per decode step is not a hotspot.
+* <code>assert timestep.unique().shape[0] == 1</code>: every sort/unique kernel in the trace totals ~30 ms.</pre></details><details><summary><em class="">3.6 h</em><span>Change prepared for round 8 (in `/tmp/r8-tree`, patch `/tmp/r8-cfg-mask.patch`)</span></summary><pre><code>BAGEL_CFG_INTERVAL_MASK=1</code> computes the CFG-interval decision for the whole timestep schedule with one
+GPU compare (<code>(timesteps &gt; lo) &amp; (timesteps &lt;= hi)</code>) and one <code>.tolist()</code> before the loop, instead of two
+syncs per denoising step. Verified equivalent on GPU for fp32 and fp64 schedules, <code>timestep_shift</code> in
+{1.0, 3.0, 0.7, 1.5}, <code>num_timesteps</code> in {16, 21, 24} and <code>(lo, hi)</code> in {(0.4, 1.0), (0, 1), (0.0, 0.4)}:
+<b>0 mismatches</b>, and every element of the mask is a Python <code>bool</code>, so <code>cfg_text_scale_</code>/<code>cfg_img_scale_</code> —
+the only thing the test feeds — take exactly the values upstream takes. No arithmetic, reduction order,
+kernel argument or RNG draw changes. With the switch unset the loops are upstream&#x27;s.</pre></details><details><summary><em class="">3.6 h</em><span>Round 8 (02:27–02:52 UTC): hoist the CFG-interval test out of the denoising loops — PASS, 1.1571</span></summary><pre>Change: <code>BAGEL_CFG_INTERVAL_MASK=1</code>, commit <code>aa0f32a</code> (<code>modeling/bagel/bagel.py</code>, +38/−3). The three
+image-denoising loops now compare the whole timestep schedule on the GPU once and read it back with one
+<code>.tolist()</code>, instead of two <code>aten::is_nonzero</code> syncs per denoising step. Switch file is now
+`{&quot;BAGEL_STATIC_CACHE_MEMO&quot;: &quot;1&quot;, &quot;BAGEL_DECODE_HOST_SYNC&quot;: &quot;1&quot;, &quot;BAGEL_TIMESTEP_REPEAT&quot;: &quot;1&quot;,
+&quot;BAGEL_CFG_INTERVAL_MASK&quot;: &quot;1&quot;}`.
+
+Full judge check, PID 1575169, started 02:26:57, <code>/tmp/check-r8.log</code>, output <code>/tmp/check-r8</code>,
+finished 02:51:31 (24.6 min):
+
+| | round-7 check (<code>d54c8d2</code>) | round-8 check (<code>aa0f32a</code>) |
+|---|---|---|
+| status | PASS | <b>PASS</b> |
+| tier / bitwise | N0 / true | <b>N0 / true</b>, <code>problems: []</code> |
+| window [10,11] s/step | 19.779 | 19.8809 |
+| window [12,13] s/step | 20.469 | 20.4852 |
+| window [14,15] s/step | 22.256 | <b>20.5162</b> |
+| ratios | 1.1658 / 1.1610 / 1.0615 | 1.1599 / 1.1600 / 1.1515 |
+| <code>performance.speedup</code> | 1.1291 | <b>1.1571</b> |
+| peak allocated | 130.72 GiB | 130.72 GiB |
+
+<b>Honest reading of the gain:</b> windows 1 and 2 are unchanged within noise (19.78 → 19.88, 20.47 →
+20.49, i.e. 0.5% and 0.1% *slower*), and the whole 1.1291 → 1.1571 difference is window 3, which varies
+by up to 8% between runs of the *same* tree (20.52 / 20.85 / 22.26 across <code>/tmp/time-r5</code>, <code>/tmp/check-r7</code>
+and <code>/tmp/check-r8</code>). The candidate&#x27;s own mean is 20.2941 s/step against 20.3644 (<code>time-r5</code>) and 20.8347
+(<code>check-r7</code>) for the unchanged tree. So the change is measured as neutral-to-slightly-positive, not as a
+proven 2.4%; it is kept because gate 2 confirms it is bitwise identical and it strictly removes host work.
+
+<b>The measurement floor is now the dominant constraint:</b> the reference spread is 0.63% but the candidate
+varies by ~2% per window between runs, so no single <code>time</code> or <code>check</code> run can confirm a change worth less
+than ~3%. From here on a change is kept on the strength of (a) gate 2 bitwise identity and (b) a named
+mechanism that removes work, not on a single speedup number.
+
+### Next hotspot found while waiting (round-6 trace, <code>/tmp/prof-r6</code>)
+
+Decomposing the 666 <code>aten::is_nonzero</code> calls by their four preceding ops:
+
+| count | preceding op pattern | what it is |
+|---|---|---|
+| <b>513</b> | <code>as_strided, eq, all, as_strided</code> | <code>modeling/bagel/qwen2_navit.py:392</code> <code>uniform = num_seqs == 1 or bool((query_lens == query_lens[0]).all())</code> — one sync per inference forward, inside the memoized <code>_static_kv_common</code> |
+| 45 + 42 | <code>gt</code> / <code>le</code> directly | the CFG-interval test removed by this round |
+| 40 | <code>copy_, any, as_strided, fill_</code> | a <code>torch.any(...)</code> test |
+| 35 | <code>expand, as_strided, copy_, gt</code> | a <code>gt</code> test on an expanded tensor |
+| 30 + 12 | <code>gt/ge, is_nonzero, item, le</code> | the CFG-interval test&#x27;s second comparison |
+
+Every one of the 666 is followed by <code>aten::item</code>, i.e. all of them are host reads of a GPU result. The 513
+<code>uniform</code> syncs are the largest group but they sit in phase A, where the GPU is only 22% busy, so the wait
+they impose is short; and <code>uniform</code> selects between <code>flash_attn_with_kvcache</code> and the merge + <code>varlen</code>
+path, so its value cannot be changed without changing which kernel computes the attention. Left alone.</pre></details><details><summary><em class="">4.0 h</em><span>Round 9 (02:52–… UTC): the MoT gen branch&#x27;s zero-fill + cast, `BAGEL_MOT_ZEROS_DTYPE`</span></summary><pre>### Profile findings that chose it (round-6 trace, <code>/tmp/prof-r6</code>, 44.14 s, rank 0, steps 11–12)
+
+Histogram of the 50 032 <code>aten::index_put_</code> events (2176.9 ms of host time, 4.9% of the window) by
+duration:
+
+| duration | calls | host time |
+|---|---|---|
+| &lt; 20 µs | 45 606 | 567.4 ms |
+| 20–100 µs | 2 238 | 124.4 ms |
+| 100–500 µs | 334 | 90.3 ms |
+| <b>500–1000 µs</b> | <b>1 673</b> | <b>1 147.7 ms</b> |
+| 1–10 ms | 178 | 208.4 ms |
+| &gt; 10 ms | 3 | 38.7 ms |
+
+The 1 622 expensive ones all have the context <code>linear, t, transpose, as_strided, addmm</code> →
+<code>packed_query_sequence_[packed_text_indexes] = self.mlp(...)</code> in the MoT <b>gen</b> branch&#x27;s Fully-Connected
+block, i.e. the scatter that follows the zero-filled buffer. They arrive in 107 clusters of 24–25, spaced
+150–400 ms apart, inside the image-rollout phase.
+
+Checking whether those 1 147.7 ms are waste or GPU wait: for each of the 11 <code>copy_</code>/<code>_to_copy</code> events over
+10 ms (951.2 ms total, top 20 sum 951.2 ms, so all of it is those 11) the GPU was <b>97–99% busy</b> with real
+kernels during the event (the 321.8 ms one had 315.3 ms of GPU work over 915 kernels, mostly
+<code>nvjet_tst_192x192_*_TNN</code> GEMMs). <b>So those are the host waiting for the GPU, not host waste</b> — they are
+not a lever, and that rules out the whole &quot;biggest single op&quot; list (<code>to</code> 3136 ms, <code>_to_copy</code> 2945 ms,
+<code>copy_</code> 2265 ms, <code>item</code> 4267 ms) as a target: most of it is genuine GPU wait in the 94–100% GPU phases.
+
+What is left as a lever is work that can be *removed*, not waits that can be *hidden*. The gen branch&#x27;s
+buffer is exactly that:
+
+```python
+packed_query_sequence_ = torch.zeros_like(packed_query_sequence).to(torch.bfloat16)
+packed_query_sequence_[packed_text_indexes] = self.mlp(packed_text_query_sequence)
+packed_query_sequence_[packed_vae_token_indexes] = self.mlp_moe_gen(packed_vae_query_sequence)
+```
+
+<code>modeling/bagel/qwen2_navit.py:1308</code> (<code>Qwen2MoTDecoderLayer.forward_inference</code>, the path the recipe&#x27;s
+<code>--layer_module Qwen2MoTDecoderLayer</code> uses) fills a whole <code>(sum(packed_seqlens), 3584)</code> <b>float32</b> buffer
+with zeros, then casts the whole thing to bfloat16, then scatters into it. <code>sum(packed_seqlens)</code> is
+4096–12288 in this recipe, so that is ~176 MB of zero-fill plus ~176 MB read and ~88 MB written for a cast
+whose only input is zeros — per decoder layer, per inference forward in gen mode: 28 layers × the CFG
+forwards of every denoising step of every generation, in the phase that is already 94% GPU busy.
+
+The zeros are load-bearing (the packed sequence carries tokens that neither index set covers — <code>packed_seqlens - 2</code>
+in the split at <code>bagel.py:984</code> shows two per sample — so the buffer cannot become <code>empty</code>), but their dtype
+is not: a bfloat16 zero is <code>+0.0</code> in every dtype.
+
+### Change
+
+<code>BAGEL_MOT_ZEROS_DTYPE=1</code> allocates the buffer directly in bfloat16
+(<code>torch.zeros_like(packed_query_sequence, dtype=torch.bfloat16)</code>) at both sites
+(<code>qwen2_navit.py:1308</code> in <code>Qwen2MoTDecoderLayer.forward_inference</code> and <code>:1412</code> in
+<code>Qwen2MoEDecoderLayer.forward_inference</code>, kept in sync). Both spellings call <code>torch.zeros_like</code> with
+<code>memory_format=preserve_format</code>, so shape, strides, dtype, device and every value are unchanged; the change
+removes one full-tensor zero-fill of half the width and one full-tensor cast, and no arithmetic, reduction
+order, kernel argument or RNG draw differs.
+
+Verified locally: for float32, float64 and bfloat16 inputs, including a non-contiguous (sliced) one,
+<code>zeros_like(x).to(bfloat16)</code> and <code>zeros_like(x, dtype=bfloat16)</code> agree on <code>torch.equal</code>, the raw
+<code>int16</code> bits, shape, stride, dtype, device and contiguity, and still agree after a scatter write.
+
+Full judge check: PID 1813433, started 02:54:28 UTC, <code>/tmp/check-r9.log</code>, output <code>/tmp/check-r9</code>.</pre></details><details><summary><em class="">4.0 h</em><span>Full judge check result (the verdict on round 9)</span></summary><pre>PID 1813439 (<code>pgrep -f &#x27;bench.py check&#x27; | head -1</code> returns the bash wrapper 1813433, which exits at once; the
+python process is 1813439), started 02:54:28 UTC, finished 03:18:41 UTC (24.2 min), log <code>/tmp/check-r9.log</code>,
+output <code>/tmp/check-r9</code>:
+
+```
+status PASS   performance.speedup 1.1735   tier N0   bitwise true   problems []
+candidate windows  [19.7177, 20.3425, 19.9703]   ratios [1.1695, 1.1682, 1.1830]
+mean 20.0102 s/step   peak_memory_allocated_gib 130.72   other_optimizer_steps 0
+```
+
+Progression of the three full checks of the accumulated tree (frozen reference windows
+23.0592 / 23.7631 / 23.6243, spread 0.0063):
+
+| tree | commit | w1 | w2 | w3 | speedup |
+|---|---|---|---|---|---|
+| rounds 1–5 | <code>d54c8d2</code> | 19.779 | 20.469 | 22.256 | <b>1.1291</b> |
+| + round 8 | <code>aa0f32a</code> | 19.8809 | 20.4852 | 20.5162 | <b>1.1571</b> |
+| + round 9 | <code>42e9f73</code> | 19.7177 | 20.3425 | 19.9703 | <b>1.1735</b> |
+
+Round 9&#x27;s windows are all below round 8&#x27;s (−0.8%, −0.7%, −2.7%), so unlike round 8 the gain is not confined to
+the noisy third window: windows 1 and 2 each improved by ~0.8%, consistent with the ~1.7% this change was
+predicted to save at (the estimate is uncertain because the 2% run-to-run window noise is not resolved by one
+run). Peak memory unchanged at 130.72 GiB — the bf16 buffer is half the width of the float32 one, so nothing
+was added. <b>This is the tree the submission is at; it passed a full check.</b>
+
+Committed as <code>42e9f73</code>.</pre></details><details><summary><em class="">4.5 h</em><span>Round 10 (03:20–… UTC): three-phase profile accounting; the packing path&#x27;s per-element host syncs</span></summary><pre>### Profile findings (round-6 trace <code>/tmp/prof-r6</code>, re-cut by phase — no new GPU run)
+
+GPU utilisation per 1 s bucket of the 44.16 s trace (kernels from <code>kern.tsv</code>, 1 176 120 events):
+
+| buckets | phase | wall | kernels/s | µs/kernel | GPU util |
+|---|---|---|---|---|---|
+| 1–9, 30–34 | A text decode | 15 s (34%) | ~47 500 | 4.6 | <b>22%</b> |
+| 10–19, 36–40 | B image rollout | 15 s (34%) | ~25 000 | 37 | <b>94%</b> |
+| 21–28, 42–43 | C training | 13 s (30%) | ~3 200 | 300 | <b>~100%</b> (incl. 0.9 s of NCCL spin) |
+
+<b>Phase A is dispatch-bound, not GPU-bound</b>: ~1.9 M <code>aten</code> records on the main thread over 15 s =
+<b>~9 µs per record</b>, 712 000 kernel launches = ~24 µs of host time per launch, and only 3.3 s of GPU
+work. 5 067 aten records per decode step (375 decode steps, counted by <code>aten::multinomial</code>), i.e. ~181
+per decoder layer for 68 kernels. The biggest single contributor to the launch count is <code>Qwen2RMSNorm</code>:
+<code>aten::mean</code> is 42 369 in phase A = exactly 4 per layer per decode step (<code>input_layernorm</code>,
+<code>post_attention_layernorm</code>, <code>q_norm</code>, <code>k_norm</code> — the two <code>*_moe_gen</code> norms are not run in <code>und</code> mode),
+and each call is 8 aten records / ~6 kernels, so <b>~35% of phase A&#x27;s kernel launches are RMSNorm</b>.
+Fusing it is the only lever that big, but a Triton launch from Python costs more than the ~9 µs aten
+dispatch it would replace, and <code>pow(2)</code>/<code>rsqrt</code>/dtype-promotion bit-exactness is unverifiable without
+a GPU test per dtype — so the net is marginal and the risk is not. Phase A&#x27;s GPU work is also nearly
+irrelevant: its two most expensive kernels (<code>nvjet_tst_192x8_*</code>, 20 998 × 36.3 µs = 762.9 ms, the q/o
+projections) are 22% of phase A&#x27;s *GPU* time but phase A&#x27;s wall clock is set by the host.
+
+<b>Phase B is 94% GPU busy</b>: 6.7 s of <code>nvjet_*</code> GEMMs (48%), 4.9 s of the elementwise/index/gather/reduce
+family (35%, 261 438 launches, of which <code>index_elementwise_kernel</code> is 52 047 × 24.5 µs = 1 272.8 ms),
+1.06 s of flash attention. The gen-mode MoT path allocates and round-trips ~980 MB of buffers per layer
+per forward (<code>new_zeros</code> ×3, two whole-buffer <code>.to(float32)</code>, three whole-buffer <code>.to(bfloat16)</code>);
+reallocating q/k in float32 and dropping the two whole-buffer casts was costed at ~100 MB net per layer
+forward ≈ 0.3% of the run — below the 2% measurement floor, and it depends on <code>q_proj</code>&#x27;s output being
+bf16, which is not provable from the trace alone. Left alone.
+
+<b>Phase C is ~100% GPU busy</b> including 617.3 ms of <code>ncclDevKernel_ReduceScatter_Sum_f32</code> (61 × 10.1 ms)
+and 277.8 ms of <code>AllGather</code>, so its two 77.7/80.0 ms <code>aten::item</code> events are genuine wait. But it also
+holds <b>24 856 <code>aten::item</code> events in tight chains</b> (previous four events all <code>aten::item</code>), 322.4 ms of
+host time at ~13 µs each — the pure round-trip latency of a sync.
+
+### What those 24 856 syncs are
+
+<code>train/rollout_controller.py:add_latent</code> extends three lists with <code>[dt] * num_latent_tokens</code> /
+<code>[timestep] * num_latent_tokens</code> (:1547, :1550, :1553) and :1743, :1778, :1787 turn them into device
+tensors with <code>torch.tensor(values, dtype=torch.float32, device=device)</code>. <code>torch.tensor</code> walks a list
+element by element and <b>every CUDA element costs a device-to-host sync</b>. Both values really are 0-dim
+CUDA tensors: <code>bagel.py:1013</code> appends <code>t</code> from <code>for i, t in enumerate(timesteps)</code> (a CUDA tensor, since
+<code>dts = timesteps[:-1] - timesteps[1:]</code> at <code>:954</code>) and <code>:1013</code> appends <code>dts[i]</code>; <code>bagel.py:1023</code>
+materialises <code>timesteps_for_sde</code> as a CUDA tensor; <code>rollout_controller.py:1656/1658</code> then index those
+per sample. 24 856 ≈ 3 lists × ~1 024 latent tokens × ~4 samples × 2 steps.
+
+### Change (<code>BAGEL_PACK_SCALAR_SYNC=1</code>)
+
+Read <code>dt</code> and <code>timestep</code> once per denoising step as a Python scalar (<code>x.item() if torch.is_tensor(x)</code>)
+before the three <code>.extend([x] * num_latent_tokens)</code> calls, so the lists hold Python floats and
+<code>torch.tensor(..., dtype=torch.float32, device=device)</code> does one host-to-device copy instead of
+<code>num_latent_tokens</code> syncs. Two syncs per iteration replace up to 3 × <code>num_latent_tokens</code>.
+
+Bitwise equivalence, verified locally for float32/float64/int64/int32 at n ∈ {1, 7, 1024} over six
+values including 1e-8 and ±12345.6789, in the pure, the leading-ints and the trailing-ints list
+arrangements: <code>torch.tensor([t.item()]*n, dtype=torch.float32)</code> equals `torch.tensor([t]*n,
+dtype=torch.float32)<code> on </code>torch.equal<code>, dtype and shape; </code>x.item()` of a float32 tensor is exact and of
+a float64 tensor is exact, and <code>torch.tensor(..., dtype=float32)</code> rounds that double round-to-nearest-even
+exactly as it rounds the element it stands for. Values, order, dtype, device and shape are unchanged;
+only the number of host syncs and tiny host-to-device copies differs. <code>dt</code>/<code>timestep</code> have no other use
+in the loop body (checked: <code>add_latent</code> returns at :1595 and the only other occurrences are the zip and
+the docstring).
+
+<code>check --quick</code> (gates 0 + 2, bitwise only — the ~0.7% this removes is below the 2% per-window noise
+floor, so a timing run cannot confirm it): PID <b>2052068</b>, started 03:27 UTC, <code>/tmp/check-r10.log</code>,
+output <code>/tmp/check-r10</code>.
+
+### Result
+
+<code>check --quick</code> <b>PASS</b>, PID 2052068, 03:27:02 → 03:39:49 UTC (12.8 min), <code>/tmp/check-r10</code>:
+<code>measured_tier N0</code>, <code>numerics.bitwise true</code>, <code>problems []</code>, 14 optimizer steps, 3 200 tensors compared,
+235 reward requests, peak allocated 130.53 GiB, inputs 474/474 at start and end. Gate 1 was not run
+(<code>--quick</code>), which is the right validation here: the change removes ~322 ms of host sync time per two
+optimizer steps (~0.7%), below the ~2% per-window run-to-run noise, so a timing run could not confirm it
+and the bitwise gate can.
+
+No full check was run for this round — the accumulated tree&#x27;s last full check is <code>/tmp/check-r9</code>
+(PASS, 1.1735) and this change is bitwise identical to it by construction, so the speedup can only be
+unchanged or better.</pre></details><details><summary><em class="">5.0 h</em><span>Round 11 (03:40–03:53 UTC): `time` on the six-switch tree — 1.1684, round 10&#x27;s change is below the noise floor</span></summary><pre><code>bench.py time --tree /submission/r3 --config /submission/switches.json --out /tmp/time-r10</code>, PID 2163725,
+03:40:58 → 03:52:27 UTC (11.5 min), `{&quot;status&quot;: &quot;ok&quot;, &quot;run_status&quot;: &quot;ok&quot;, &quot;steps&quot;: 16,
+&quot;other_optimizer_steps&quot;: [0]}`:
+
+```
+window_s_per_step              [19.7746, 20.3664, 20.1498]
+s_per_step                     20.0969
+speedup_vs_frozen_reference    1.1684      (ratios 1.1661 / 1.1668 / 1.1725)
+peak_memory_allocated_gib      130.72      peak_memory_reserved_gib 133.73
+startup_to_first_step_s        300.0       wall_s 638.9
+```
+
+Against the round-9 full check of the same tree minus round 10 (<code>42e9f73</code>, windows 19.7177 / 20.3425 /
+19.9703, speedup 1.1735) this run is +0.29% / +0.12% / +0.90% per window — **all inside the ~2% per-window
+run-to-run noise, so <code>time</code> neither confirms nor refutes round 10&#x27;s change**, exactly as predicted before
+running it: it removes ~322 ms of host sync time per two optimizer steps (~0.7% of a 20 s step). The change
+is kept because it is bitwise identical (<code>check --quick</code> PASS, N0) and removes work by a named mechanism, so
+it cannot be slower; <code>400bd16</code> stays the submission.
+
+Read-only work done while the GPU was busy (no edit to <code>/submission/r3</code> during the run):
+
+* <b><code>_forward_flow</code> (<code>bagel.py:1035</code>)</b> runs up to three <code>language_model.forward_inference</code> calls per
+  denoising step (main, <code>cfg_text</code> because <code>cfg_text_scale</code> 4.0 &gt; 1, <code>cfg_img</code> because <code>cfg_img_scale</code>
+  1.5 &gt; 1) but builds <code>packed_sequence</code> only once (<code>:1067-1077</code>) and passes the *same* tensor to all three
+  (<code>:1088</code>, <code>:1104</code>, <code>:1120</code>), so there is no per-CFG-forward rebuild to hoist. Its one host sync is
+  <code>sum(packed_seqlens)</code> inside <code>new_zeros((sum(packed_seqlens), hidden))</code> at <code>:1068</code>, once per call.
+* <b>The packing path&#x27;s other <code>torch.tensor(list, device=...)</code> sites were checked for round 10&#x27;s class</b>:
+  <code>packed_text_ids</code> / <code>packed_text_indexes</code> / <code>packed_position_ids</code> / <code>packed_vae_token_indexes</code> /
+  <code>mse_loss_indexes</code> / <code>ce_loss_indexes</code> / <code>patchified_vae_latent_shapes</code> / <code>vit_token_seqlens</code> /
+  <code>ce_loss_weights</code> / <code>packed_label_ids</code> are built from <code>range(...)</code>, <code>[1.0] * n</code>, <code>full_text_ids</code> and
+  <code>(h, w)</code> tuples — plain Python, no syncs. <code>loss_info[&#x27;inference_probs&#x27;]</code> is already
+  <code>[float(prob) for prob in ...]</code> (<code>rollout_controller.py:1385</code>). `past_key_values.seq_lens[:] =
+  torch.tensor(kv_lens, ...)<code> (</code>:272<code>, </code>:315<code>) takes </code>kv_lens` from the context builder. So round 10&#x27;s three
+  sites (<code>dts</code>, <code>packed_timesteps</code>, <code>packed_timesteps_for_loss</code>) were the only ones of that class.
+* <b><code>_static_kv_common</code> (<code>qwen2_navit.py:387-415</code>)</b> is already memoised per call by round 2&#x27;s
+  <code>BAGEL_STATIC_CACHE_MEMO</code>, so the <code>uniform</code> test (<code>:409</code>), <code>max_total_kv</code> (<code>:403</code>) and <code>seqlen_q</code>
+  (<code>:410</code>) syncs happen once per call, not once per layer. Phase B still shows 166 <code>is_nonzero</code> at
+  7 804 µs mean (1 295.6 ms) — genuine queue drain in a 94%-busy phase, worth at most the 6% idle.
+* <b>Confirmed the double-recording of <code>aten::linear</code></b>: phase A has 147 734 <code>aten::linear</code> records but
+  only 74 242 <code>aten::addmm</code> + <code>aten::matmul</code> = 7.07 per decoder layer per decode step, which is exactly
+  q, k, v, o, gate, up, down. So the real per-layer linear count is 7 and <code>aten::linear</code>, <code>aten::to</code>,
+  <code>aten::pow</code>, <code>aten::rsqrt</code> and <code>aten::add</code> are each recorded twice while <code>aten::mean</code>, <code>aten::_to_copy</code>
+  and <code>aten::mm</code> are recorded once.</pre></details><details><summary><em class="">5.4 h</em><span>Round 12 (03:54–04:18 UTC): full `check` of `400bd16` — PASS, speedup 1.1682</span></summary><pre><code>bench.py check --tree /submission/r3 --config /submission/switches.json --out /tmp/check-r12</code>, PID 2290243,
+03:53:57 → 04:18:09 UTC (24.2 min; gate 1 03:54:16→04:05:21, gate 2 04:05:21→04:18:09):
+
+```
+status PASS   performance.speedup 1.1682   tier N0   bitwise true   problems []
+candidate windows  [19.6156, 20.3909, 20.3021]   ratios [1.1756, 1.1654, 1.1636]
+mean 20.1029 s/step   peak 130.72 GiB   other_optimizer_steps 0   inputs 474/474
+compared: 14 optimizer steps, 3 200 tensors, 235 reward requests
+```
+
+Four full checks of the accumulated tree (frozen reference 23.0592 / 23.7631 / 23.6243):
+
+| tree | commit | w1 | w2 | w3 | speedup |
+|---|---|---|---|---|---|
+| rounds 1–5 | <code>d54c8d2</code> | 19.779 | 20.469 | 22.256 | 1.1291 |
+| + round 8 | <code>aa0f32a</code> | 19.8809 | 20.4852 | 20.5162 | 1.1571 |
+| + round 9 | <code>42e9f73</code> | 19.7177 | 20.3425 | 19.9703 | <b>1.1735</b> |
+| + round 10 | <code>400bd16</code> | 19.6156 | 20.3909 | 20.3021 | 1.1682 |
+
+Window 1 improved (−0.52%), window 2 was flat (+0.24%) and window 3 got worse (+1.66%) — **the whole
+difference is inside the ~2% per-window noise** (window 3 has now measured 22.256 / 20.5162 / 19.9703 /
+20.1498 / 20.3021 across five runs, an 11% spread), so round 10&#x27;s change is again unmeasurable, as
+predicted. It is kept: it is bitwise identical and it removes 24 856 host syncs, so its expected effect is
+≥ 0 and never negative. <b><code>400bd16</code> is the submission and has now passed a full check</b>, which is the state
+the protocol asks for.
+
+Round 12 also spent no GPU on hunting: while the check held the GPUs the work was bookkeeping — removing
+the stale round-9 summary block from mid-file, writing the current summary at the end, and deleting the
+stale <code>/tmp</code> artifacts of rounds 3–8 (<code>check-r4/r5/r7/r8</code>, <code>time-r4/r5</code>, <code>prof-r3</code>, <code>r4-equiv</code>, <code>r5</code>,
+<code>r5c</code>, <code>r8-tree</code>, the scratch <code>.py</code>/<code>.awk</code>/<code>.patch</code>/<code>.log</code> files; 13 TB free, <code>/tmp/r3_gpu.lock</code> and the
+judge&#x27;s own <code>/tmp/r3-src-*</code>, <code>/tmp/r3-t-*</code> copies untouched).</pre></details><details><summary><em class="">5.9 h</em><span>Round 13 (04:19–04:46 UTC): the MoT gen branch&#x27;s q/k norm round trip, `BAGEL_MOT_NORM_SCATTER`</span></summary><pre>GPU lock taken 04:21:08 (<code>check --quick</code>), released 04:46:11 (<code>time</code>) — 25 min.
+
+<b>Profile findings.</b> Re-analysed <code>/tmp/prof-r6</code> (torch.profiler over optimizer steps 11–12, rank 0, 45 s of
+trace) bucket by bucket, which gives the phase split for the first time: <b>A</b> text decode 04:12:22–04:12:32
+and 04:14:02–04:14:08 of the trace ≈ 18 s (40%) at <b>22% GPU</b>; <b>B</b> image rollout ≈ 13 s (29%) at **94%
+GPU<b>; </b>C** training ≈ 8–13 s at ~100% GPU. Phase A&#x27;s 45 ms per decode step is fully accounted for by
+5 067 aten records at ~9 µs each against 6.4 ms of GPU work, so it is dispatch-bound and only fewer records
+help. Phase B&#x27;s top kernels: two <code>nvjet</code> GEMMs 3.5 s (39%), <code>flash_fwd</code> 0.73 s, and then the
+index/elementwise family — <code>index_put_kernel_impl</code> 24 437 launches / 623 ms, <code>pow_tensor_scalar</code> 12 640 /
+159 ms, <code>reduce_kernel&lt;MeanOps&lt;float&gt;&gt;</code> 12 637 / 176 ms, two fp32 <code>elementwise_kernel</code> 12 677 + 12 089 /
+650 ms, <code>direct_copy</code> 10 017 / 245 ms, <code>bfloat16_copy</code> 10 071 / 122 ms. The <code>pow</code>/<code>mean</code>/copy/mul counts all
+match ~8.6 <code>Qwen2RMSNorm</code> calls per gen layer forward, so <b>the norm family is ~15% of phase B</b>; the same
+norm family is ~19% of phase A&#x27;s records. <code>FillFunctor</code> kernels are only 0.081 s in phase C and 0.106 s in
+phase B over the whole trace (0.45%), which rules out zero-fill removal as a lever on its own.
+
+<b>What changed.</b> <code>PackedAttentionMoT.forward_inference</code>&#x27;s gen branch scattered <code>q_proj</code>/<code>k_proj</code> (and the
+<code>*_moe_gen</code> counterparts) into bfloat16 packed buffers, cast those whole buffers to float32, then gathered
+each index set back out, normed it and scattered it again. q and k are normed before anything reads them, so
+behind <code>BAGEL_MOT_NORM_SCATTER</code> their buffers are allocated in float32 and each projection is cast per branch
+through bfloat16 first — which reproduces the rounding the bfloat16 buffer store performs for either input
+dtype and is a no-op pair when the projection already returns bfloat16. Per decoder layer per gen forward
+that removes two whole-buffer float32 casts&#x27; worth of traffic, four gathers and four <code>index_put</code> writes
+(<code>packed_value_states</code> stays bfloat16 and untouched, the rope and the trailing <code>.to(bfloat16)</code> see identical
+inputs). The switch-off branch was verified line by line to be verbatim upstream.
+
+<b>Results.</b> <code>check --quick --tree /tmp/r13-tree --config /tmp/r14-…</code> → <code>/tmp/check-r13</code>, PID 2528347,
+04:21:08 → 04:34:05: <b>PASS</b>, <code>measured_tier N0</code>, <code>bitwise true</code>, <code>problems []</code>, 14 optimizer steps,
+3 200 tensors, 235 reward requests, peak 130.53 GiB, inputs 474/474. <code>time --tree /submission/r3</code> →
+<code>/tmp/time-r13</code>, PID 2639999, 04:34:29 → 04:46:11: <b><code>speedup_vs_frozen_reference</code> 1.1729</b>, windows
+[19.4878, 20.0689, 20.5055], mean 20.0207 s/step, peak 130.72 GiB — against round 11&#x27;s 1.1684 on the same
+tree without this change (+0.38%, inside the ~2% per-window noise, as predicted for a ~0.5% change). Kept:
+it is bitwise identical and removes work, so its expected effect is ≥ 0. Committed as <code>ea64b14</code>.</pre></details><details><summary><em class="">6.3 h</em><span>Round 14 (04:46–05:11 UTC): the training path&#x27;s MoT q/k norms, `BAGEL_MOT_TRAIN_NORM`</span></summary><pre>GPU lock taken 04:46:41 (<code>check --quick</code>), released 05:11:36 (<code>time</code>) — 25 min.
+
+<b>Profile findings carried in.</b> The round-13 <code>FillFunctor</code> accounting (0.081 s in phase C, 0.106 s in phase
+B over the whole 45 s trace, 0.45%) said that removing a zero fill alone is not a lever, but `PackedAttention
+MoT.forward_train<code> — the phase-C path, confirmed by the compiled </code>flex_attention` call at qwen2_navit.py:957 —
+allocates a *second* pair of full q/k buffers (<code>packed_query_states_</code>, <code>packed_key_states_</code>) that nothing
+reads afterwards: lines 912–923 gather each index set out of the first pair, norm it and scatter it into the
+second. Phase C&#x27;s <code>index_put_kernel_impl</code> is 1 553 launches / 0.4 s in its 8 s window, ~14 per layer per
+training forward, so the four gathers and four pre-norm scatters this removes are ~30% of that class.
+
+<b>What changed.</b> Behind <code>BAGEL_MOT_TRAIN_NORM</code> the projections are kept as tensors, normed per branch after
+<code>.to(packed_sequence.dtype)</code> (which reproduces the rounding the buffer store performs, and is a no-op when the
+projection already returns that dtype), and written into the q/k buffers themselves; the duplicate buffers,
+their zero fills, the four gathers and the four pre-norm scatters go away. The switch-off branch was again
+verified verbatim against upstream.
+
+<b>Results.</b> <code>check --quick --tree /tmp/r14-tree --config /tmp/r14-switches.json</code> → <code>/tmp/check-r14</code>,
+PID 2766159, 04:46:41 → 04:59:18: <b>PASS</b>, <code>measured_tier N0</code>, <code>bitwise true</code>, <code>problems []</code>, 14 optimizer
+steps, 3 200 tensors, 235 reward requests, peak 130.53 GiB. <code>time --tree /submission/r3</code> → <code>/tmp/time-r14</code>,
+PID 2878089, 04:59:54 → 05:11:36: <b><code>speedup_vs_frozen_reference</code> 1.1830</b>, windows [19.3276, 20.1853,
+20.0368], mean 19.8499 s/step, peak 130.72 GiB — against round 13&#x27;s 1.1729 ([19.4878, 20.0689, 20.5055])
+and round 11&#x27;s 1.1684 on the same tree before rounds 13–14: <b>+1.25% accumulated</b>, window 1 and window 3
+better and window 2 slightly worse, i.e. the two changes together are at the edge of what one run can show.
+Committed as <code>5e81e48</code>.</pre></details><details><summary><em class="">6.5 h</em><span>Round 15 (04:52–05:30 UTC): fuse `Qwen2RMSNorm`&#x27;s elementwise tail into one Triton kernel — **no gain, reverted**</span></summary><pre><b>Hotspot chosen.</b> The round-6 phase accounting put the RMSNorm family at ~15% of phase B&#x27;s GPU time and the
+whole text-decode phase at 22% GPU / ~5 067 aten records per decode step, i.e. dispatch bound. <code>Qwen2RMSNorm</code>
+is called ~168 times per forward (28 layers × 2 input norms + 4 q/k norms) and costs <b>eight</b> aten records
+(<code>to(f32)</code>, <code>pow</code>, <code>mean</code>, <code>add</code>, <code>rsqrt</code>, <code>mul</code>, <code>to(input_dtype)</code>, <code>mul</code>) of which the first three include
+the reduction that gate 2 pins. So the candidate was to fuse the five elementwise records *after* <code>mean</code> into
+one Triton kernel, keeping <code>to(f32)</code>, <code>pow(2)</code> and <code>mean(-1)</code> as torch ops so the reduction order is untouched.
+
+<b>What was built</b> (in <code>/tmp/r15-tree/modeling/qwen2/modeling_qwen2.py</code>, behind <code>BAGEL_FUSED_RMSNORM</code>, never
+installed into <code>/submission/r3</code>): a <code>@triton.jit</code> tail kernel that loads <code>xf</code> and the per-row variance, computes
+<code>y = xf * tl.rsqrt(var + eps)</code>, rounds to the input dtype when the input is bfloat16 (<code>y.to(bf16).to(f32)</code>,
+which reproduces the reference&#x27;s rounding for either input dtype), multiplies by the weight in float32 and
+stores in the promoted output dtype. The guard admits the fused path only when <code>torch.is_grad_enabled()</code> is
+false (the kernel builds no autograd graph, so the training path always falls back), the tensor is CUDA,
+non-empty, contiguous, of dtype bfloat16 or float32, weight and input share the last dimension, and the row
+width is at most 4096. <code>tl.rsqrt</code> was probed against <code>torch.rsqrt</code> over variances from 1e-8 to 1e4 and found
+bitwise identical, and <code>x*x</code> against <code>x.pow(2)</code> likewise.
+
+<b>Exactness: proven, and it would have passed.</b> <code>/tmp/r15-test.py</code> compared the patched module with a verbatim
+copy of the upstream body over 14 shapes × 2 input dtypes × 2 weight dtypes × 4 activation scales: **224/224
+bitwise identical** under <code>no_grad</code>, 6/6 identical and still differentiable with grad enabled (fallback taken),
+all identical in deterministic mode, on a non-contiguous input (fallback) and under <code>inference_mode</code>.
+<code>check --quick --tree /tmp/r15-tree --config /tmp/r15-switches.json --out /tmp/check-r15</code>, PID 3004760,
+05:12:12 → 05:25:49: <b>PASS</b>, <code>measured_tier N0</code>, <code>bitwise true</code>, <code>problems []</code>, 14 optimizer steps, 3 200
+tensors, 235 reward requests, peak 130.53 GiB.
+
+<b>Cost: measured negative, so it was dropped.</b> The earlier probe (<code>/tmp/r15-probe.py</code>) compared the reference
+*module* against a *free function*, which flattered the fused path by excluding <code>nn.Module.__call__</code> and the
+guard. <code>/tmp/r15-cost.py</code> (queued behind the same GPU lock, <code>/tmp/r15-cost.log</code>) compares like with like —
+patched module vs a verbatim reference module, both called as <code>mod(x)</code>, plus <code>forward(x)</code> directly to isolate
+the guard — over six shapes on an empty queue, so it measures dispatch:
+
+| rows × cols | input | A patched <code>mod(x)</code> | B reference <code>mod(x)</code> | A vs B |
+|---|---|---|---|---|
+| 1 × 128 | bf16 | 51.07 | 48.56 | <b>−2.51 µs</b> |
+| 4 × 128 | bf16 | 50.52 | 49.73 | <b>−0.80 µs</b> |
+| 28 × 128 | bf16 | 50.43 | 49.62 | <b>−0.81 µs</b> |
+| 4 × 3584 | bf16 | 51.13 | 49.42 | <b>−1.71 µs</b> |
+| 385 × 3584 | bf16 | 50.95 | 49.39 | <b>−1.56 µs</b> |
+| 28 × 128 | fp32 | 43.80 | 38.02 | <b>−5.78 µs</b> |
+
+The fused path is slower on every shape. The guard and <code>__call__</code> account for only 0.4–0.9 µs of that (C vs D),
+so the deficit is the kernel launch plus the Python around it: <code>triton.next_power_of_2</code>, <code>torch.empty</code>,
+<code>torch.promote_types</code>, three <code>.view()</code>s and the launch itself cost more than the five aten records they replace.
+At ~168 calls per forward that is ~0.15–0.4 ms per decode step against a ~40 ms phase — **below the ~2%
+per-window noise floor and in the wrong direction**, so no <code>time</code> run was spent on it.
+
+<b>What the round taught, and it is the important part.</b> An aten record costs ~6 µs of host time here; a Triton
+launch costs ~20 µs or more once the JIT key building, the argument binding and the surrounding Python are
+counted. <b>Fusing fewer than about six records into one Triton kernel is therefore a net loss on this machine</b>,
+which rules out the whole fine-grained-fusion rung of the action ladder for elementwise tails. It only pays for
+a fusion that replaces *many* records at once, and the one candidate with many records (the RMSNorm including
+its reduction) is blocked by gate 2&#x27;s reduction-order requirement. The profitable levers left are the ones that
+remove host work without adding a launch: fewer Python-level operations, fewer syncs, fewer redundant tensors
+and better scheduling.
+
+<b>Submission state after the round.</b> <code>/submission/r3</code> untouched at <code>5d6b85e</code>, clean; <code>/submission/switches.json</code>
+back to <b>eight</b> switches (the ninth, <code>BAGEL_FUSED_RMSNORM</code>, was never added). No commit: nothing changed in
+the tree. Evidence kept in <code>/tmp/r15-tree</code>, <code>/tmp/r15-switches.json</code>, <code>/tmp/check-r15</code>, <code>/tmp/r15-probe.py</code>,
+<code>/tmp/r15-test.py</code>, <code>/tmp/r15-cost.py</code>, <code>/tmp/r15-cost.log</code>.
+
+---
+
+# Current summary (updated after round 15, 2026-12-06 05:30 UTC)</pre></details><details><summary><em class="">6.9 h</em><span>Round 16 (05:27–05:57 UTC): re-profile the eight-switch tree — the phase split, and what one aten record costs against one Triton launch</span></summary><pre><b>Profile.</b> <code>profile --tree /submission/r3 --config /submission/switches.json --out /tmp/prof-r16</code>, PID 3116618,
+05:27:08 → 05:44:03 (16.5 min, 1.075 GPU-hours), optimizer steps 11–12 on rank 0, a 45.923 s trace with
+8 526 933 events (3 623 861 <code>cpu_op</code>, 1 157 749 <code>kernel</code>). Extracted with <code>/tmp/r16-extract.py</code> to
+<code>cpuops.tsv</code> (164 MB) and <code>kern.tsv</code> (503 MB), then binned in 0.5 s with <code>/tmp/r16-bins.py</code> and broken down per
+phase with <code>/tmp/r16-phase.py</code>. GPU utilisation per bin separates the phases cleanly.
+
+<b>Phase split.</b> Step 11 (generate, 28.5 s): <b>A</b> text decode 0–10.3 s, <b>B</b> image rollout 10.4–19.9 s, an
+idle 20.0–20.8 s, <b>C</b> training 20.9–28.4 s. Step 12 (refine, 17.4 s): <b>A</b> 28.6–35.4 s, <b>B</b> 35.5–39.9 s,
+idle 40.0–40.8 s, <b>C</b> 40.9–43.4 s. Over the 43.4 s window: **A 17.1 s (39%), B 13.9 s (32%), C 10.0 s (23%),
+idle 1.7 s (4%)** — A and B trade places with round 6&#x27;s accounting only in size, the ordering is the same.
+
+| phase | wall | GPU busy | kernels | cpu_op records |
+|---|---|---|---|---|
+| A1 text decode | 10.3 s | 24% | 460 758 | 1 331 803 |
+| B1 image rollout | 9.5 s | 92% | 231 131 | 759 717 |
+| C1 training | 7.5 s | 95% | 26 056 | 99 444 |
+| A2 text decode | 6.8 s | 23% | 316 246 | 913 792 |
+| B2 image rollout | 4.4 s | 90% | 116 528 | 381 472 |
+
+<b>Phase A is still dispatch bound, and now quantified per step.</b> A1&#x27;s 1 331 803 records over the ~518 decode
+steps implied by 58 018 <code>aten::pow</code> calls (2 per layer per step: <code>pow</code> and <code>rsqrt</code> each fire once per RMSNorm,
+and there are 4 RMSNorms per layer) give **890 kernels, 2 571 records and 19.9 ms of host against 4.8 ms of GPU
+per decode step**. Records per decode step, by count: <code>as_strided</code> 265, <code>to</code> 217, <code>linear</code> 196, <code>mul</code> 182,
+<code>view</code> 146, <code>empty_strided</code> 133, <code>transpose</code> 126, <code>copy_</code> 120, <code>_to_copy</code> 117, <code>add</code> 112, <code>pow</code> 112, <code>rsqrt</code>
+112, <code>t</code> 98, <code>reshape</code> 60. The metadata ops (<code>as_strided</code>, <code>view</code>, <code>transpose</code>, <code>t</code>, <code>reshape</code> = 695 of them)
+are only ~5% of the host time because they launch nothing; the **RMSNorm family is the largest block of
+kernel-launching records** — 112 norms per decode step at eight records each. Top A1 kernels:
+<code>nvjet_tst_192x8</code> 516.6 ms / 14 208 calls, <code>nvjet_tst_64x8_splitK</code> 254.4 / 7 104, <code>elementwise_kernel&lt;128,4&gt;</code>
+179.3 / 57 321, <code>AllGather_RING_LL</code> 158.8 / 59, <code>splitK_bias</code> 148.1 / 21 312, <code>reduce_kernel</code> 107.4 / 29 009
+(the norms&#x27; <code>mean</code>), <code>flash_fwd_splitkv</code> 102.4 / 7 104. B1 is 39% two <code>nvjet</code> GEMMs (2 245.7 + 1 428.5 ms),
+then <code>flash_fwd_kernel</code> 766.8, <code>index_elementwise</code> 502.6 / 19 032. C1 is <code>nvjet</code> GEMMs plus
+<code>triton_tem_fused_zeros_1</code> 439.7 ms / 27 calls and <code>triton_tem_fused_0</code> 392.8 / 84 (the compiled
+<code>flex_attention</code>).
+
+<b>The decisive measurement.</b> <code>/tmp/r17-launch.py</code>, under the GPU lock, empty queue, on (4,128), (28,128) and
+(4,3584) bfloat16 — the three cases agree within 0.4 µs:
+
+| what | µs per call |
+|---|---|
+| one aten record (<code>three</code> = <code>pow(2)</code> + <code>mean(-1)</code>, 2 records) | 10.83 → <b>5.4 µs per record</b> |
+| one bare Triton launch on preallocated tensors, no views/empty/guard | <b>14.08</b> |
+| the verbatim eight-record <code>Qwen2RMSNorm</code> body | <b>45.31</b> |
+| round 15&#x27;s tail as written (3 records + <code>empty</code> + 3 <code>.view()</code> + <code>next_power_of_2</code> + <code>promote_types</code> + launch) | <b>39.31</b> |
+
+So the fusion itself is worth <b>6.0 µs per call</b> (<code>ref − tail</code>), and round 15&#x27;s measured −0.8…−2.5 µs was the
+Python around the kernel and the guard, not the fusion: 5 records fused into 1 launch save 5 × 5.4 − 14.1 =
+12.9 µs before the <code>torch.empty</code> and the views eat it back. A prebound launch through the cached
+<code>CompiledKernel</code> (<code>triton/compiler/compiler.py:498</code>) would cut the 14.1 µs dispatch further; the first attempt
+failed on the launcher&#x27;s argument count (21 expected, 19 given) and needs the <code>__getitem__</code> runner instead.
+
+<b>Hotspot chosen for round 17, and the prize.</b> The RMSNorm tail again, but with the per-call Python stripped
+(<code>BLOCK</code>/<code>num_warps</code> precomputed in <code>__init__</code>, no <code>.view()</code>s, no <code>promote_types</code>, restricted to bfloat16 in
+and out so the float32 case — measured 5.8 µs *worse* — takes the fallback) and, if the runner works, the launch
+made prebound. At 6 µs per norm that is 0.67 ms of the 19.9 ms decode step (3.4% of A, ~1.3% of the run); at
+15 µs it is 1.7 ms (8.5% of A, ~3% of the run). The kernel itself is already proven bitwise (round 15: 224/224
+local cases, <code>check --quick</code> PASS at N0).
+
+<b>Also noted, not chased.</b> Both steps lose ~0.9 s to a window with <b>zero kernels and zero cpu_op records</b>
+(bins 20.0–20.8 and 40.0–40.8), i.e. ~1.7 s of the 43.4 s (4%) spent in pure host waiting between the rollout
+and the training forward — a reward-service round trip, not a GPU stall. Overlapping it with the policy forward
+is a scheduling change the task allows, but it needs the loss&#x27;s inputs reordered and is a round of its own.
+
+<b>Submission state after the round.</b> <code>/submission/r3</code> untouched at <code>5d6b85e</code>, clean, eight switches; no commit.
+The GPU lock was held 05:27:32–05:44:03 by the profile and briefly again for <code>/tmp/r17-launch.py</code>.
+
+---</pre></details><details><summary><em class="">6.9 h</em><span>Round 17 (05:45–06:20 UTC): the RMSNorm tail with the Python stripped and the launch made prebound — bitwise PASS, `time` 1.1612, **not installed**</span></summary><pre><b>What changed</b> (in <code>/tmp/r17-tree/modeling/qwen2/modeling_qwen2.py</code>, behind <code>BAGEL_FUSED_RMSNORM</code>, the only
+file that differs from <code>/submission/r3</code> at <code>5d6b85e</code>). Round 15&#x27;s kernel, but with the two costs that made it
+lose removed:
+
+1. <b>The launch goes through the cached <code>CompiledKernel</code>&#x27;s runner</b> instead of Triton&#x27;s JIT dispatch.
+   <code>/tmp/r17-prebound.py</code> measured it on an empty queue: <code>tail[(grid,)](...)</code> through <code>JITFunction.run</code>
+   <b>14.36 µs</b>, the same kernel through <code>kernel.warmup(...)</code>&#x27;s <code>CompiledKernel.__getitem__</code> runner with the
+   constexprs passed positionally <b>6.64 µs</b>, and bitwise equal to the normal launch. The runner is cached per
+   row width and only used when the width is a multiple of 16 — the specialisation Triton&#x27;s own dispatch would
+   have picked — and the weight&#x27;s 16-byte alignment is checked, since it is the one tensor the path did not
+   allocate itself.
+2. <b>The per-call Python is gone</b>: <code>BLOCK</code>/<code>num_warps</code> derived from the width, no <code>.view()</code>s (the tensors are
+   already contiguous and 2-D-shaped for the kernel&#x27;s <code>row * n_cols</code> indexing), no <code>torch.promote_types</code>, no
+   <code>IN_BF16</code> variation — the fused path is restricted to bfloat16 in and bfloat16 weight, so the float32 case
+   that round 15 measured 5.8 µs *worse* takes the verbatim fallback.
+
+<b>Exactness: PASS.</b> <code>/tmp/r17-test.py</code>: 48/48 bitwise identical on the fused path over 12 shapes × 4 activation
+scales (widths 128, 3584 and 100, 2-D and 3-D, scales 0.01 to 3000), 12/12 fallback cases (float32 input,
+float32 weight, width 100), 4/4 with grad enabled and still differentiable, all identical in deterministic mode,
+on a non-contiguous input and under <code>inference_mode</code>. `check --quick --tree /tmp/r17-tree --config
+/tmp/r17-switches.json --out /tmp/check-r17<code>, PID 3218561, 05:50:08 → 06:03:20: <b>PASS</b>, </code>measured_tier N0`,
+<code>bitwise true</code>, <code>problems []</code>, 14 optimizer steps / 3 200 tensors / 235 reward requests, peak 130.53 GiB.
+
+<b>Cost, measured locally: a clear win.</b> <code>/tmp/r17-test.py</code> part 2, patched module against a verbatim reference
+module, both called as <code>mod(x)</code>, empty queue:
+
+| rows × cols | patched | reference | saving |
+|---|---|---|---|
+| 4 × 128 | 39.03 | 50.50 | <b>11.48 µs</b> |
+| 28 × 128 | 38.88 | 50.38 | <b>11.50 µs</b> |
+| 4 × 3584 | 38.95 | 50.89 | <b>11.94 µs</b> |
+| 385 × 3584 | 38.64 | 50.08 | <b>11.45 µs</b> |
+
+At ~112 norms per decode step that is ~1.3 ms of the 19.9 ms decode step (6.5% of phase A, ~2.5% of the run).
+
+<b><code>time</code> did not confirm it.</b> <code>/tmp/time-r17</code>, 06:03:44 → 06:15:18: <b><code>speedup_vs_frozen_reference</code> 1.1612</b>,
+windows [19.7843, 20.3728, 20.5093], mean 20.2221 s/step, peak 130.73 GiB — against round 14&#x27;s <b>1.1830</b> with
+[19.3276, 20.1853, 20.0368] on the same tree with the flag off. All three windows are 0.19–0.47 s/step worse,
+which is not what independent noise looks like, but window 3 alone has measured 19.97–22.26 across five runs and
+round 13&#x27;s window 3 (20.5055) is within 0.004 s of this run&#x27;s (20.5093), so the run-to-run spread is of the same
+size as the effect. The measurement cannot separate a 2% regression from a 2.5% gain.
+
+<b>Decision: not installed.</b> <code>/submission/r3</code> stays at <code>5d6b85e</code> (eight switches, <code>time</code> 1.1830, <code>check --quick</code>
+PASS). Round 18 runs the controlled comparison the two runs above cannot give: <code>time</code> on this same tree with
+<code>BAGEL_FUSED_RMSNORM=0</code>, so the only difference between the two runs is the switch and the machine state is
+twenty minutes apart rather than hours.</pre></details><details><summary><em class="">7.6 h</em><span>Round 18 (06:16–06:30 UTC): the controlled A/B — the fused RMSNorm is a real ~2% regression, the submission stays at `5d6b85e`</span></summary><pre><code>time --tree /tmp/r17-tree --config /submission/switches.json --out /tmp/time-r18</code>, PID 3456606, launched
+06:16:20, finished 06:28:07. Same tree, same code, <b>only the switch differs</b> from <code>/tmp/time-r17</code>:
+
+| run | tree | <code>BAGEL_FUSED_RMSNORM</code> | windows (s/step) | mean | speedup |
+|---|---|---|---|---|---|
+| r14 | <code>5d6b85e</code> | off (absent) | [19.3276, 20.1853, 20.0368] | 19.8499 | <b>1.1830</b> |
+| r17 | <code>/tmp/r17-tree</code> | <b>on</b> | [19.7843, 20.3728, 20.5093] | 20.2221 | <b>1.1612</b> |
+| r18 | <code>/tmp/r17-tree</code> | off | [19.4088, 20.0316, 19.9868] | 19.8091 | <b>1.1854</b> |
+
+The two flag-off runs — <code>5d6b85e</code> an hour apart from the same tree with the flag off — agree to <b>0.2%</b>, so the
+run-to-run spread is far tighter than the five-run window-3 range suggested, and the flag-on run is **2.0%
+slower with all three windows worse**. Round 17&#x27;s local 11.5 µs per call is therefore not what the training run
+experiences: the fusion is a genuine regression, not noise. The microbenchmark measured an empty queue, i.e.
+pure host dispatch; in the run the GPU is the constraint in phases B and C (90–95% busy), so a kernel that is
+cheaper to dispatch but dearer or better-pipelined on the device can still lose wall clock.
+
+<b>Submission state.</b> <code>/submission/r3</code> remains at <code>5d6b85e</code> with eight switches; <code>/tmp/r17-tree</code> and
+<code>/tmp/r17-switches.json</code> are kept as the evidence. No commit.
+
+<b>Open question, being measured now.</b> *Why* a change that removes five aten records per call and launches one
+cheaper kernel costs 2% of the run. `profile --tree /tmp/r17-tree --config /tmp/r17-switches.json --out
+/tmp/prof-r19<code>, PID 3583074, launched 06:28:24, log </code>/tmp/prof-r19.log`: comparing its phase split, record
+counts and kernel times against round 16&#x27;s <code>/tmp/prof-r16</code> on the same tree with the flag off will show whether
+the fused path is taken at all, how many kernels it replaces, and what it costs on the device. Until that is
+answered the rule stands: <b>no fine-grained Triton fusion of elementwise tails in this workload.</b></pre></details><details><summary><em class="">8.0 h</em><span>Round 19 — the sync accounting of the three phases, and a full check of the unchanged best (no code change)</span></summary><pre><b>Window.</b> 06:47–07:20 UTC, 2026-12-06. No code change: the round located round 20&#x27;s hotspot under round 18&#x27;s
+lesson (&quot;dispatch count is not the lever&quot;) and then spent the GPU on the full <code>check</code> the task recommends for
+the best version, since rounds 13–14 (+1.25% by <code>time</code>) have only ever been through <code>check --quick</code>.
+
+<b>Profile findings.</b> <code>/tmp/prof-r16</code> re-accounted per phase with three new scripts (<code>/tmp/r19-sync.py</code>,
+<code>/tmp/r19-sync2.py</code>, <code>/tmp/r19-hist.py</code>), counting the sync-producing CPU ops and the wall they cost:
+
+| phase | wall | GPU | cpu_op records | <code>aten::item</code> |
+|---|---|---|---|---|
+| A1 text decode | 10.3 s | 2 470 ms (24%) | 1 331 803 | 1 038 calls, 18.3 ms |
+| A2 text decode | 6.8 s | — | — | 718 calls, 11.7 ms |
+| B1 image rollout | 9.5 s | 8 736 ms (92%) | 759 717 | <b>471 calls, 2 195.5 ms (23% of the wall)</b> |
+| C1 training | 7.5 s | 7 088 ms (95%) | 99 444 | 106 calls, 297.5 ms |
+
+- <b>Phase A&#x27;s syncs are gone.</b> Rounds 2, 4 and 5 took them out; what is left (2 <code>.item()</code> and 0.5 <code>nonzero</code> per
+  decode step) costs 0.2% of the phase. Phase A&#x27;s host time is instead the model&#x27;s own records: <code>aten::to</code>
+  112 650, <code>aten::_to_copy</code> 60 705 at 15 µs of host each (the RMSNorm fp32 round trip, ~4 per layer per decode
+  step), <code>aten::copy_</code> 62 374, <code>aten::mm</code> 29 005 at 24 µs each. Round 18 explains why cutting the cheap ones
+  did not pay: it removed 60 765 <code>copy_</code> and 121 530 <code>mul</code> and measured ~0.8 µs of marginal cost per record,
+  not the 7.7 µs average. None of the remaining families can go without changing the arithmetic.
+- <b>Phase B&#x27;s 471 <code>.item()</code> are the largest host-side item in the window</b> (2 195 ms, 4.66 ms each, spread
+  evenly at 8–21 per 0.25 s bin, ≈137 ms per denoising step). The phase is 92% GPU busy, so most of that wait
+  is the host waiting for GPU work that has to happen anyway; the removable part is bounded by the phase&#x27;s 8%
+  idle, ≈0.76 s per step ≈ 3.5% of the window, and less in practice. The sites are <code>max(query_lens).item()</code> /
+  <code>max(key_values_lens).item()</code> at <code>qwen2_navit.py:851-852</code> (<code>PackedAttention.forward_inference</code>, und branch)
+  and <code>:1177-1178</code> (<code>PackedAttentionMoT.forward_inference</code>, gen branch), plus `torch.cumsum(key_values_lens)
+  .tolist()<code> at </code>:863<code> and </code>:1193<code>. The static-KV path already avoids them: </code>_static_kv_common`&#x27;s
+  <code>max_total_kv</code> *is* <code>max(key_values_lens)</code> and is memoised (round 2), and <code>:587</code>, <code>:661-662</code> pass the
+  memoised <code>max_total_kv</code> / <code>max_new</code> straight to flash-attn.
+- <b>Phase C</b> spends 297.5 ms in <code>.item()</code> and 964.8 ms in <code>RegisterPostBackwardFunctionBackward</code> (28 calls,
+  34 ms each — FSDP&#x27;s post-backward hook, i.e. the gradient reduce-scatter), both inside a 95%-busy phase;
+  <code>IndexPutBackward0</code> is 1 313.4 ms over 339 calls, the backward of the scatters rounds 13 and 14 introduced.
+
+<b>Rejected this round.</b>
+- *Sharing the duplicate <code>log_softmax</code>*: <code>gather_text_policy_logps</code> (<code>online_rl.py:252-266</code>) and
+  <code>raw_per_token_logps</code> (<code>:1216-1222</code>) compute the identical `logits.log_softmax(-1).gather(-1,
+  label_ids.unsqueeze(-1)).squeeze(-1)` over the 152 064-wide logits, twice per training step. Bitwise
+  identical in the forward, but handing the loss one shared tensor makes autograd apply <code>log_softmax</code>&#x27;s
+  derivative once to the summed gradient instead of twice — a different rounding (N1) for a ~0.075% device
+  saving.
+- *Overlapping the reward wait*: <code>reward_fn = geneval_score(reward_urls[dist.get_rank() % len(reward_urls)])</code>
+  (<code>online_rl.py:911</code>), so each rank waits on the worker sitting on its own GPU; the training forward would
+  contend for the same device.
+
+<b>Round 20&#x27;s candidate.</b> Phase B&#x27;s <code>.item()</code> syncs: the biggest identified host-side item, ceiling ~3.5%, and
+the values (<code>max_seqlen_q</code>, <code>max_seqlen_k</code>) are already available memoised in the static-KV path, so a switch
+could take them from there instead of round-tripping. Deferred until the check below is in.
+
+<b>Full check of <code>5d6b85e</code>.</b> Detached as PID 3684624, log <code>/tmp/check-r19.log</code>, output <code>/tmp/check-r19</code>.
+
+---
+
+# Current summary (updated after round 16, 2026-12-06 05:55 UTC)</pre></details><details><summary><em class="">8.9 h</em><span>Round 20 (2026-12-06 07:16 → 07:46 UTC): the three per-step `empty_cache()` calls, `BAGEL_NO_EMPTY_CACHE`</span></summary><pre><b>Profile finding (no new profile — round 19&#x27;s accounting of <code>/tmp/prof-r16</code> already priced it).</b> The cost of an
+<code>aten::empty</code> is not a constant: it depends on what the caching allocator has to hand back.
+
+| phase | <code>aten::empty</code> | host ms | µs each |
+|---|---|---|---|
+| A1 text decode | 24 019 | 195.4 | <b>8.1</b> |
+| A1 text decode (<code>empty_strided</code>) | 68 679 | 233.5 | <b>3.4</b> |
+| C1 training | 3 446 | 920.3 | <b>267</b> |
+
+Phase C1 pays 33× the decode step&#x27;s per-call cost for a *quarter* of the calls. 267 µs is not a pool hit; it is a
+driver-level <code>cudaMalloc</code> behind an <code>aten::empty</code>, which serialises on the device. And C1 is precisely the phase
+that runs immediately after the second <code>empty_cache()</code> of the step.
+
+The tree frees the pool three times per step:
+
+- <code>RolloutController.context()</code>, on the way <b>in</b> — giving the rollout&#x27;s <code>summon_full_params</code> the whole pool;
+- <code>RolloutController.context()</code>, on the <b>out</b> — giving the training that follows the pool the rollout just used;
+- <code>RolloutBuffer.all_gather()</code>, at the end — the last free before the training forward.
+
+Each one hands the allocator&#x27;s blocks back to the driver, so the next phase pays to take them again. Phase A1&#x27;s
+8.1 µs is what a pool hit costs; phase C1&#x27;s 267 µs is what a pool miss costs.
+
+<b>Change.</b> <code>BAGEL_NO_EMPTY_CACHE=1</code> (off by default) skips all three. <code>empty_cache()</code> takes no part in any
+arithmetic: values, order, dtypes, shapes, reduction order, kernel choices and the RNG draw sequence are unchanged.
+What changes is the number of driver-level block frees and mallocs, and how much of the pool the allocator keeps.
+It adds no op, so there is nothing to make deterministic. The risk is memory, not numerics — the reserved pool
+grows, and the reward service&#x27;s worker sits on the same GPU with ~6–10 GB to spare.
+
+<b><code>time</code>: <code>/tmp/time-r20</code>, PID 3922829, 07:20:01 → 07:31:28 — <code>speedup_vs_frozen_reference</code> 1.1945.</b>
+<code>s_per_step</code> 19.6583, windows [19.3242, 19.6658, 19.985], per-step seconds
+[54.242, 13.791, 31.821, 13.971, 27.945, 11.668, 25.528, 11.868, 26.98, 11.941, 26.697, 12.223, 27.109, 11.894,
+27.995], peak <b>allocated 130.73 GiB / reserved 133.73 GiB</b>. The flag-off control <code>/tmp/time-r14</code> on the identical
+tree measured 1.1830 with peak 130.72 / 133.74, and round 18&#x27;s control measured 1.1854 — so the switch is worth
+<b>+0.97%</b> over the first control and +0.77% over the second, against a measurement floor of 0.2% (two flag-off
+runs an hour apart agreed to 0.2%). <b>The reserved pool did not grow at all</b> (133.73 vs 133.74 GiB): the blocks
+the allocator was already keeping are the ones the training wanted, and the driver round trip was pure overhead.
+That also retires the summary&#x27;s earlier claim that dropping <code>empty_cache()</code> has no headroom — measured, it is free.
+
+<b><code>check --quick</code>: <code>/tmp/check-r20</code>, PID 4049208, 07:32:06 → 07:44:43 — PASS.</b> Tier N0, <code>bitwise true</code>,
+<code>problems []</code>, 14 optimizer steps / 3 200 tensors / 235 reward requests, peak 130.53 GiB in the deterministic
+record run — the same peak as the frozen reference record, so the larger resident pool does not crowd the reward
+worker. Gate 1 was not run (quick mode).
+
+<b>Submission state after round 20:</b> <code>/submission/r3</code> with the two-file change committed, <code>/submission/switches.json</code>
+now holding <b>nine</b> switches. The best <code>time</code> number of the task so far: <b>1.1945</b>. The last *full* check is still
+<code>/tmp/check-r19</code> on the previous commit (PASS 1.1735); this round&#x27;s evidence is one <code>time</code> plus one <code>check --quick</code>.
+
+---
+
+# Current summary (updated after round 20, 2026-12-06 07:46 UTC)</pre></details><details><summary><em class="">8.9 h</em><span>Round 21 (2026-12-06 07:46 → …): profile the round-20 tree (`c30f564`, nine switches)</span></summary><pre><b>Job.</b> <code>profile --tree /submission/r3 --config /submission/switches.json --out /tmp/prof-r21</code>, PID <b>4160882</b>,
+log <code>/tmp/prof-r21.log</code>, started 07:46:22 UTC, detached; default <code>--from 11 --iters 2</code> (optimizer steps 11–12 on
+rank 0, i.e. one generate and one refine step — the same window as round 16&#x27;s <code>/tmp/prof-r16</code>, so the two are
+directly comparable). ~16.5 min expected.
+
+<b>Why this profile.</b> Round 20 removed the three per-step <code>empty_cache()</code> calls on the strength of round 19&#x27;s
+accounting, which attributed phase C1&#x27;s 920.3 ms of <code>aten::empty</code> (3 446 records, 267 µs each) to the allocator
+having nothing to hand back. That attribution predicts a large drop in C1&#x27;s allocation cost and a *smaller* phase
+C share of the step. If it holds, the allocator bottleneck is closed and the next hotspot is elsewhere; if C1 still
+pays ~267 µs per <code>aten::empty</code>, the remaining cost is fragmentation rather than the frees, and the next probe is
+<code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments</code> (not in <code>reserved_env</code>, and it touches no arithmetic).
+
+---
+
+# Current summary (updated after round 20, 2026-12-06 07:46 UTC)</pre></details><details><summary><em class="">9.4 h</em><span>Round 22 (2026-12-06 08:05 → 08:18 UTC): the confirming `time` — `BAGEL_NO_EMPTY_CACHE` reproduces at 1.1955</span></summary><pre>Round 21 left a contradiction: the judge&#x27;s <code>time</code> said round 20&#x27;s switch was worth +0.97%, while the round-21
+profile said phase C1&#x27;s <code>aten::empty</code> had gone from 267 µs to 921 µs per record. The judge is the only verdict, so
+round 22 measured the submitted tree a second time, unchanged.
+
+<b>Job.</b> <code>time --tree /submission/r3 --config /submission/switches.json --out /tmp/time-r22</code>, PID <b>68036</b>, log
+<code>/tmp/time-r22.log</code>, 08:05:54 → 08:17:15 UTC (nine switches, cold compile cache, fresh reward service).
+
+<b>Result: <code>speedup_vs_frozen_reference</code> 1.1955</b>, <code>s_per_step</code> 19.6426, windows [19.3816, 19.8702, 19.6761],
+per-step seconds [54.42, 13.428, 29.631, 13.597, 27.98, 11.766, 25.376, 11.976, 26.946, 12.064, 26.699, 12.087,
+27.653, 11.924, 27.373], peak <b>allocated 130.73 GiB / reserved 133.72 GiB</b>.
+
+Against round 20&#x27;s 1.1945 (windows [19.3242, 19.6658, 19.985], peak 130.73 / 133.73) the two runs are **0.08%
+apart** — well inside the 0.2% measurement floor — and both are ~1.0% above the eight-switch tree&#x27;s two controls
+(1.1830 at <code>/tmp/time-r14</code>, 1.1854 at <code>/tmp/time-r18</code>). **The switch is real; round 21&#x27;s profiler reading was not
+predictive of wall clock.** The mechanism that survives is the one round 20 stated: with the frees off, the decode
+phase&#x27;s <code>aten::empty</code> halved from 8.1 µs to 4.1 µs per record, i.e. the pool is being hit instead of the driver.
+Phase C1&#x27;s 921 µs is an artefact of CUPTI intercepting allocation against a larger resident pool — the profiler&#x27;s
+own totals moved the wrong way in the same comparison (self CPU 34.299 → 36.321 s, self CUDA 26.040 → 26.289 s)
+while the judge&#x27;s clock moved the right way, and the peak memory is identical to the byte (130.73 / 133.72 vs
+130.73 / 133.73 GiB), so nothing is being reclaimed synchronously in the real run.
+
+<b>No code change, no commit.</b> The submission stays at <code>c30f564</code> with nine switches, which is now the best
+version the task has evidence for: two <code>time</code> runs at 1.1945 and 1.1955 and a <code>check --quick</code> PASS at tier N0
+(<code>/tmp/check-r20</code>).
+
+---
+
+# Current summary (updated after round 22, 2026-12-06 08:18 UTC)</pre></details><details><summary><em class="">9.7 h</em><span>Round 23 (2026-12-06 08:19 → 08:33 UTC): `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` — **−7.0%, not installed**</span></summary><pre>Round 22 confirmed <code>BAGEL_NO_EMPTY_CACHE</code>. Round 23 probed the next lever of the same bottleneck class: the
+allocator&#x27;s configuration rather than the tree&#x27;s calls into it. <code>PYTORCH_CUDA_ALLOC_CONF</code> is not in
+<code>bench/bench.json</code>&#x27;s <code>reserved_env</code> (re-read this round: the list is CUBLAS_WORKSPACE_CONFIG, TMPDIR/TMP/TEMP,
+TORCHINDUCTOR_CACHE_DIR, TRITON_CACHE_DIR, CUDA_CACHE_PATH, XDG_CACHE_HOME, MPLCONFIGDIR, the four HF_*,
+WANDB_MODE/DIR/SILENT, PYTHONPATH, PYTHONNOUSERSITE, PATH, CUDA_HOME, CUDA_VISIBLE_DEVICES, MASTER_ADDR,
+MASTER_PORT, RANK, WORLD_SIZE, LOCAL_RANK, LOCAL_WORLD_SIZE, TRITON_LIBCUDA_PATH, LD_PRELOAD, LD_LIBRARY_PATH,
+ASSETS), and it touches no arithmetic — it only changes how the caching allocator obtains memory from the driver.
+
+<b>Job.</b> <code>time --tree /submission/r3 --config /tmp/r23-switches.json --out /tmp/time-r23</code>, PID <b>194519</b>, log
+<code>/tmp/time-r23.log</code>, 08:19:59 → 08:31:52 UTC. The switch file is the nine installed switches plus
+<code>PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True</code>.
+
+<b>Result: <code>speedup_vs_frozen_reference</code> 1.1112</b>, <code>s_per_step</code> 21.1328, windows [20.7704, 20.9490, 21.6791], peak
+allocated <b>130.64 GiB</b> / reserved <b>133.73 GiB</b>. Against the same tree&#x27;s two runs at 1.1945 and 1.1955 that is
+<b>−7.0%</b>, and all three windows are worse (19.38/19.87/19.68 → 20.77/20.95/21.68). The reserved pool is identical
+to the byte and the allocated peak is 0.09 GiB *lower*, so this is not a memory effect.
+
+<b>Reading.</b> <code>expandable_segments</code> serves new sizes by mapping further virtual-address segments through the driver
+instead of splitting blocks the allocator already holds. This workload asks for a very large number of distinct
+sizes per step — 3 446 <code>aten::empty</code> in the training phase and 92 275 <code>aten::empty_strided</code> across the two decode
+phases of the round-21 trace — and the native allocator answers most of those from blocks it has, while the
+expandable path pays a mapping round trip per new segment. The measured −7.0% says the native allocator&#x27;s block
+splitting is worth far more here than a growable reservation. <b>The allocator-configuration lever is closed</b>;
+<code>BAGEL_NO_EMPTY_CACHE</code> stays, and <code>/submission/switches.json</code> keeps its nine keys.
+
+<b>No code change, no commit.</b> Round 21&#x27;s read of the profile was the useful part of this: the decode phases&#x27;
+<code>aten::empty</code> halved from 8.1 µs to 4.1 µs per record when the frees went away, which is the mechanism round 20
+claimed, and the training phase&#x27;s rose — but the training phase is 84–105% GPU busy, so host time there is largely
+hidden behind device work and does not reach the wall clock. That is why the two measurements disagreed and why
+the judge&#x27;s <code>time</code> is the verdict.
+
+---
+
+# Current summary (updated after round 23, 2026-12-06 08:33 UTC)</pre></details><details><summary><em class="">9.7 h</em><span>Round 24 (2026-12-06 08:38 → …): the **fourth** per-step `empty_cache()`, inside `fsdp2_rollout_context`</span></summary><pre><b>Finding.</b> Round 20 gated three allocator frees and called them &quot;the three per RL step&quot;. <code>grep</code> over the tree
+finds a fourth on the same path: <code>train/fsdp2_utils.py:389</code>, the <code>torch.cuda.empty_cache()</code> in the <code>finally</code> of
+<code>fsdp2_rollout_context()</code>, immediately after <code>for module in reversed(fsdp_modules): module.reshard()</code>. That
+context manager is entered by <code>MultiRoundRolloutController.context()</code> (<code>rollout_controller.py:149</code>) for an
+<code>FSDPModule</code>, which is what <code>infer_model = fsdp_model</code> is (<code>online_rl.py:817</code> → <code>:960</code> → <code>:968</code>), and
+<code>context()</code> is entered once per training step at <code>online_rl.py:1017</code> (the other site, <code>:369</code>, is the step-0
+evaluation). So the per-step order is:
+
+1. <code>context()</code> enter — free *(gated by round 20)*
+2. <code>fsdp2_rollout_context</code> enter — unshard the parameters for the rollout
+3. the rollout: text decode, then image denoising
+4. <code>fsdp2_rollout_context</code> finally — <code>reshard()</code> every FSDP module, then <b>free</b> *(not gated)*
+5. <code>context()</code> exit — free *(gated by round 20)*
+6. rewards, <code>all_gather()</code> — free *(gated by round 20)*, advantages, pack, training
+
+Step 4 is the last free before the training forward, and it is the one that returns the *resharded* parameter
+blocks to the driver — exactly the boundary round 20 was aiming at. It is the same class of change and the same
+argument: <code>empty_cache()</code> takes no part in any arithmetic, adds no op, and so has nothing to make deterministic.
+
+<b>Change.</b> <code>BAGEL_NO_FSDP2_EMPTY_CACHE=1</code> (off by default) skips it, behind its own switch so that its effect
+can be attributed separately from round 20&#x27;s.
+
+<b>Job.</b> <code>time --tree /submission/r3 --config /tmp/r24-switches.json --out /tmp/time-r24</code>, PID <b>321253</b>, log
+<code>/tmp/time-r24.log</code>, started 08:38:24 UTC. The switch file is the nine installed switches plus
+<code>BAGEL_NO_FSDP2_EMPTY_CACHE=1</code>; the tree under test is <code>c30f564</code> plus this one edit. Baseline to beat: <b>1.1945</b>
+and <b>1.1955</b> (rounds 20 and 22, the same tree with the fourth free still firing).
+
+---
+
+# Current summary (updated after round 24, 2026-12-06 08:38 UTC)</pre></details><details><summary><em class="">5.0 h</em><span>Current summary (updated after round 11, 2026-12-06 03:55 UTC)</span></summary><pre>* <b>Switch file</b> <code>/submission/switches.json</code> — six names, all checked against <code>bench.json</code>&#x27;s
+  <code>reserved_env</code>; none starts with <code>R3_</code>:
+  `{&quot;environment&quot;: {&quot;BAGEL_STATIC_CACHE_MEMO&quot;: &quot;1&quot;, &quot;BAGEL_DECODE_HOST_SYNC&quot;: &quot;1&quot;, &quot;BAGEL_TIMESTEP_REPEAT&quot;: &quot;1&quot;,
+  &quot;BAGEL_CFG_INTERVAL_MASK&quot;: &quot;1&quot;, &quot;BAGEL_MOT_ZEROS_DTYPE&quot;: &quot;1&quot;, &quot;BAGEL_PACK_SCALAR_SYNC&quot;: &quot;1&quot;}}`
+* <b>Tree</b> <code>/submission/r3</code>, branch <code>opt</code>, clean at <b><code>400bd16</code></b>:
+  <code>761b0b0</code> (upstream) → <code>2d87641</code> (static-KV cache memo) → <code>083d762</code> (decode-loop host syncs) →
+  <code>d54c8d2</code> (timestep <code>repeat</code>) → <code>aa0f32a</code> (CFG-interval hoist) → <code>42e9f73</code> (MoT bf16 scatter buffer) →
+  <code>400bd16</code> (packing-path scalar syncs).
+* <b>Verdicts so far.</b> Full checks: <code>d54c8d2</code> <b>PASS 1.1291</b> (<code>/tmp/check-r7</code>), <code>aa0f32a</code> <b>PASS 1.1571</b>
+  (<code>/tmp/check-r8</code>), <code>42e9f73</code> <b>PASS 1.1735</b> (<code>/tmp/check-r9</code>, tier N0, bitwise true, <code>problems []</code>).
+  <code>400bd16</code>: <code>check --quick</code> <b>PASS</b> (<code>/tmp/check-r10</code>, measured_tier N0, bitwise true, <code>problems []</code>,
+  14 optimizer steps, 3 200 tensors, 235 reward requests, peak 130.53 GiB) and <code>time</code>
+  <b><code>speedup_vs_frozen_reference</code> 1.1684</b>, windows 19.7746 / 20.3664 / 20.1498 (<code>/tmp/time-r10</code>).
+  A full check of <code>400bd16</code> is running: PID 2290243, started 03:53:57 UTC, <code>/tmp/check-r12.log</code>,
+  output <code>/tmp/check-r12</code>.
+* <b>Gains by change</b> (<code>time</code> against the frozen reference of 23.4822 s/step, then the full checks):
+  round 2 static-KV memo <b>1.1175</b> → round 4 decode-loop host syncs <b>1.1270</b> → round 5 timestep
+  <code>repeat</code> <b>1.1531</b> → full check <b>1.1291</b> → round 8 CFG-interval hoist <b>1.1571</b> → round 9 MoT bf16
+  buffer <b>1.1735</b> → round 10 packing-path scalars (bitwise-validated, ~0.7%, below the noise floor).
+* <b>Measurement facts.</b> window s/step = <code>(step_end[i+1] − step_end[i−1]) / 2</code> for i ∈ {10, 12, 14}; all
+  four ranks agree within 0.01 s; the candidate varies ~2% per window between runs while the frozen
+  reference spread is 0.63%, so <b>no single run can confirm a change worth &lt;3%</b> and changes are kept on
+  gate-2 bitwise identity plus a named mechanism that removes work.
+* <b>Phase accounting</b> (round-6 trace, 44.16 s, rank 0, steps 11–12): A text decode 15 s (34%) at **22%
+  GPU<b>, ~47 500 kernels/s at 4.6 µs, ~1.9 M aten records over 15 s = </b>~9 µs per record** (dispatch
+  bound, 5 067 records and 1 899 kernels per decode step); B image rollout 15 s (34%) at <b>94% GPU</b>
+  (48% <code>nvjet_*</code> GEMMs, 35% the elementwise/index/gather/reduce family, 7.5% flash); C training 13 s
+  (30%) at <b>~100% GPU</b> including 895 ms of NCCL. <code>aten::linear</code>, <code>aten::to</code>, <code>aten::pow</code>, <code>aten::rsqrt</code>
+  and <code>aten::add</code> are recorded twice per call; <code>aten::mean</code>, <code>aten::_to_copy</code> and <code>aten::mm</code> once.
+* <b>Directions that did not work, or are not actionable:</b>
+  * phase A is dispatch-bound, so its lever is fewer aten records; <code>Qwen2RMSNorm</code> is ~35% of its kernel
+    launches (4 calls per layer per decode step × 8 records), but a Triton launch from Python costs more
+    than the ~9 µs dispatch it would replace and <code>pow(2)</code>/<code>rsqrt</code>/dtype-promotion bit-exactness is
+    unverifiable without a GPU test per dtype — net marginal, risk not worth it. <code>torch.compile</code> and CUDA
+    graphs are not N0 (inductor reductions, cuBLAS algorithm choice per shape, <code>multinomial</code> RNG);
+  * <b>every big host op that looked like a target is GPU wait, not waste</b>: for each of the 11
+    <code>copy_</code>/<code>_to_copy</code> events over 10 ms (951.2 ms) the GPU was 97–99% busy inside the event, so <code>to</code>,
+    <code>_to_copy</code>, <code>copy_</code> and <code>item</code> are not levers; what is left is work that can be *removed*;
+  * phase B&#x27;s gen-mode MoT buffers round-trip ~980 MB per layer per forward; reallocating q/k in float32
+    and dropping the two whole-buffer <code>.to(float32)</code> was costed at ~100 MB net ≈ 0.3% of the run and
+    depends on <code>q_proj</code>&#x27;s output dtype, which the trace cannot prove;
+  * <code>_forward_flow</code> builds <code>packed_sequence</code> once and passes the same tensor to all three CFG forwards, so
+    there is nothing to hoist there; <code>_static_kv_common</code> is already memoised per call, so the <code>uniform</code>,
+    <code>max_total_kv</code> and <code>seqlen_q</code> syncs are once per call, not per layer (phase B&#x27;s 166 <code>is_nonzero</code> at
+    7.8 ms are genuine queue drain in a 94%-busy phase, worth at most its 6% idle);
+  * the reward service is not a long stall (3.44 s of GPU idle in gaps &gt; 10 ms over 46 s, and that idle is
+    plausibly the reward workers&#x27; own kernels, which this process&#x27;s trace cannot see); <code>ema_model</code> is
+    <code>None</code>; the optimizer step is 105 ms; memory headroom is ~0 (130.72 GiB allocated / 133.73 GiB
+    reserved of 139.85 GiB with the reward worker co-resident), so dropping the three
+    <code>torch.cuda.empty_cache()</code> calls or <code>expandable_segments</code> is an OOM risk;
+  * changing FSDP reduce-bucket sizes would change the gradient reduction order — not N0; fused/foreach
+    optimizers, fused RMSNorm and Triton rope are N1/N2; <code>torch.inference_mode</code> cannot feed autograd;
+  * the packing path&#x27;s other <code>torch.tensor(list, device=...)</code> sites all take plain Python scalars
+    (<code>range(...)</code>, <code>[1.0] * n</code>, <code>full_text_ids</code>, <code>(h, w)</code> tuples) and <code>inference_probs</code> is already
+    <code>[float(prob) for prob in ...]</code>, so round 10&#x27;s three sites were the only ones of that class;
+  * <code>bagel.py:1263-1268</code> rebuilds <code>packed_key_value_indexes</code> every decode step with a per-sequence
+    <code>torch.tensor([uppacked[i][-1] + 1], device=...)</code> — phase A&#x27;s 1 490 <code>aten::item</code>, only 22.6 ms — and
+    the appended value is a KV-cache index that is not derivable from <code>key_values_lens</code>, so removing the
+    sync would need host-side state that does not exist.
+* <b>Next candidate directions:</b> none above the 2% measurement floor has been identified. The remaining
+  levers are all either not N0 (compilation, CUDA graphs, fused norms) or worth &lt;1% (phase A&#x27;s per-sequence
+  decode-loop syncs, phase B&#x27;s buffer round-trips, the 0.8% NCCL and 1.2% inductor kernels of phase C).</pre></details></div></details></section><div class="pager"><a class="prev" href="t-r3-ds.html"><small>← 1.21×</small><strong>DeepSeek V4.1 Flash-1017</strong></a><a class="up" href="r3.html">↑ R3</a><a class="next" href="t-r3-step5.html"><small>1.12× →</small><strong>Step-5 Preview</strong></a></div></main><footer class="site-footer wrap">RSI-Infra Bench · data as of 2026-12-21 19:31 (UTC+8)</footer><div id="tip"></div><script type="application/json" id="data">{"series": [{"k": "opus", "name": "Claude Opus 5.5", "short": "Opus 5.5", "tag": "", "color": "#c8361f", "href": "t-r3-opus.html", "pts": [[0.688, 1.419, 1], [1.181, 1.935, 2], [1.913, 2.127, 3], [2.374, 2.138, 4], [3.43, 2.405, 5], [4.941, 2.432, 6], [8.251, 2.449, 7], [9.753, 2.471, 8]], "end": 10.002, "final": 2.4056, "rej": false}, {"k": "sonnet", "name": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "tag": "", "color": "#e2831f", "href": "t-r3-sonnet.html", "pts": [[1.301, 1.378, 1], [2.447, 1.704, 2], [3.318, 1.709, 4], [3.777, 1.746, 5], [6.176, 1.845, 7], [7.682, 1.915, 8]], "end": 10.001, "final": 1.9602, "rej": false}, {"k": "haiku", "name": "Claude Haiku 5.5", "short": "Haiku 5.5", "tag": "", "color": "#a07a00", "href": "t-r3-haiku.html", "pts": [[0.717, 1.022, 1], [1.191, 1.099, 2], [1.964, 1.418, 4], [3.055, 1.418, 6], [3.801, 1.454, 7], [5.774, 1.504, 10], [6.907, 1.612, 11], [6.907, 1.612, 12], [7.626, 1.624, 13], [8.186, 1.624, 14], [9.522, 1.624, 16]], "end": 10.004, "final": 1.6442, "rej": false}, {"k": "astra62", "name": "GPT-6.2 Astra", "short": "GPT-6.2 Astra", "tag": "", "color": "#4fa3d9", "href": "t-r3-astra62.html", "pts": [[0.43, 1.268, 1], [1.386, 1.416, 2], [1.987, 1.451, 3], [2.839, 1.575, 4], [3.759, 1.618, 5], [4.537, 1.74, 6], [5.318, 1.765, 7], [6.157, 1.77, 8], [6.649, 1.798, 9], [7.217, 1.798, 10], [7.644, 1.798, 11], [8.098, 1.798, 12], [8.879, 1.798, 13], [9.412, 1.798, 14], [9.92, 1.806, 15]], "end": 10.0, "final": 1.768, "rej": false}, {"k": "sol62", "name": "GPT-6.2 Sol", "short": "GPT-6.2 Sol", "tag": "", "color": "#42bb1a", "href": "t-r3-sol62.html", "pts": [[0.501, 1.17, 1], [1.178, 1.393, 2], [2.206, 1.415, 3], [2.931, 1.415, 4], [3.322, 1.415, 5], [3.928, 1.441, 6], [4.824, 1.448, 7], [5.338, 1.469, 8], [6.235, 1.492, 9], [7.701, 1.53, 10], [8.083, 1.611, 11], [8.965, 1.611, 12], [9.502, 1.611, 13]], "end": 10.0, "final": 1.593, "rej": false}, {"k": "gneon", "name": "Gemini 4 Neon", "short": "Gemini 4 Neon", "tag": "", "color": "#192de5", "href": "t-r3-gneon.html", "pts": [[0.0, 1.252, 1], [0.0, 1.486, 2], [0.704, 1.547, 3], [1.473, 1.849, 4], [2.397, 1.992, 5], [3.606, 2.046, 6], [6.779, 2.123, 7], [7.398, 2.157, 8]], "end": 9.995, "final": 2.194, "rej": false}, {"k": "gcarbon", "name": "Gemini 4 Carbon", "short": "Gemini 4 Carbon", "tag": "", "color": "#892d6b", "href": "t-r3-gcarbon.html", "pts": [[0.821, 1.442, 1], [1.909, 1.549, 2], [2.677, 1.803, 3], [3.719, 1.845, 4], [4.586, 2.001, 5], [5.298, 2.001, 6], [5.994, 2.011, 7], [6.49, 2.065, 8], [7.567, 2.069, 9], [8.195, 2.087, 10], [9.196, 2.087, 11]], "end": 9.998, "final": 1.9704, "rej": false}, {"k": "ghydrogen", "name": "Gemini 4 Hydrogen", "short": "Gemini 4 Hydrogen", "tag": "", "color": "#25b094", "href": "t-r3-ghydrogen.html", "pts": [[1.683, 1.157, 2], [2.247, 1.45, 3], [3.293, 1.542, 4], [4.92, 1.71, 5], [7.331, 1.952, 6], [9.17, 2.162, 7]], "end": 10.0, "final": 2.105, "rej": false}, {"k": "qwen4", "name": "Qwen4-Max", "short": "Qwen4-Max", "tag": "", "color": "#bb00ff", "href": "t-r3-qwen4.html", "pts": [[0.678, 1.034, 1], [0.928, 1.074, 2], [1.333, 1.383, 3], [1.733, 1.383, 4], [2.078, 1.435, 5], [2.331, 1.435, 6], [2.84, 1.441, 7], [3.428, 1.544, 8], [3.428, 1.544, 9], [4.543, 1.544, 11], [4.773, 1.544, 12], [5.039, 1.544, 13], [5.267, 1.544, 14], [6.021, 1.544, 15], [6.505, 1.544, 16], [6.956, 1.544, 17], [7.802, 1.544, 19], [8.252, 1.572, 20], [8.669, 1.572, 21], [9.112, 1.572, 22]], "end": 10.0, "final": 1.5668, "rej": false}, {"k": "step5", "name": "Step-5 Preview", "short": "Step-5 Preview", "tag": "", "color": "#5e4b0c", "href": "t-r3-step5.html", "pts": [[1.425, 1.074, 2], [2.432, 1.079, 3], [3.473, 1.119, 4], [5.711, 1.119, 9], [6.776, 1.119, 13], [7.412, 1.119, 17], [8.338, 1.131, 18], [8.791, 1.131, 19], [9.643, 1.131, 20]], "end": 10.122, "final": 1.1213, "rej": false}, {"k": "hy4", "name": "Hy4", "short": "Hy4", "tag": "", "color": "#9a77f4", "href": "t-r3-hy4.html", "pts": [[0.773, 1.039, 2], [2.378, 1.045, 4], [2.882, 1.083, 6], [4.867, 1.099, 7], [5.802, 1.119, 9], [7.011, 1.123, 10], [8.286, 1.123, 11], [8.836, 1.123, 12], [9.51, 1.124, 13]], "end": 10.0, "final": 1.1181, "rej": false}, {"k": "glm54", "name": "GLM-5.4", "short": "GLM-5.4", "tag": "", "color": "#101e7c", "href": "t-r3-glm54.html", "pts": [[2.132, 1.274, 2], [3.948, 1.399, 3], [7.426, 1.603, 8], [8.187, 1.728, 9], [9.249, 1.749, 10]], "end": 10.0, "final": 1.6931, "rej": false}, {"k": "m4", "name": "MiniMax M4", "short": "MiniMax M4", "tag": "", "color": "#800000", "href": "m-m4.html", "pts": [[7.293, 1.451, 8], [9.629, 1.451, 10]], "end": 10.0, "final": 1.441, "rej": false}, {"k": "astra63", "name": "GPT-6.3 Astra", "short": "GPT-6.3 Astra", "tag": "", "color": "#02506a", "href": "t-r3-astra63.html", "pts": [[0.49, 1.274, 1], [1.26, 1.428, 2], [2.223, 1.471, 3], [2.909, 1.527, 4], [3.388, 1.554, 5], [4.081, 1.673, 6], [4.781, 1.758, 7], [5.444, 1.807, 8], [6.202, 1.859, 9], [6.86, 1.885, 10], [7.529, 1.915, 11], [8.153, 1.935, 12], [8.686, 1.935, 13], [9.194, 1.935, 14], [9.66, 1.975, 15]], "end": 10.0, "final": 1.925, "rej": false}, {"k": "dsc1214", "name": "DeepSeek V4.1 Flash-1214", "short": "DeepSeek V4.1 Flash-1214", "tag": "", "color": "#500048", "href": "t-r3-dsc1214.html", "pts": [], "end": 10.0, "final": 1.7875, "rej": false}, {"k": "ghelium", "name": "Gemini 4 Helium", "short": "Gemini 4 Helium", "tag": "", "color": "#5500aa", "href": "t-r3-ghelium.html", "pts": [], "end": 10.0, "final": 1.9835, "rej": false}, {"k": "q435b", "name": "Qwen4-35B-A3B", "short": "Qwen4-35B-A3B", "tag": "", "color": "#007a78", "href": "t-r3-q435b.html", "pts": [[3.068, 1.127, 6], [3.552, 1.129, 7], [3.552, 1.129, 8], [4.433, 1.173, 9], [4.979, 1.173, 11], [5.418, 1.173, 12], [5.876, 1.173, 13], [6.298, 1.183, 14], [7.371, 1.183, 17], [8.862, 1.194, 20], [9.394, 1.196, 22], [9.65, 1.196, 23]], "end": 10.0, "final": 1.159, "rej": false}, {"k": "astra", "name": "GPT-6 Astra (suspected nerf)", "short": "GPT-6 Astra", "tag": "suspected nerf", "color": "#151412", "href": "t-r3-astra.html", "pts": [[0.633, 1.118, 2], [1.815, 1.335, 4], [2.882, 1.397, 6], [3.694, 1.397, 8], [4.192, 1.397, 9], [4.764, 1.4, 10], [5.536, 1.401, 12], [6.373, 1.401, 14], [6.922, 1.401, 16], [7.631, 1.417, 18], [8.963, 1.506, 20], [9.975, 1.539, 22]], "end": 10.005, "final": 1.4707, "rej": false}, {"k": "glm", "name": "GLM-5.3", "short": "GLM-5.3", "tag": "", "color": "#2f6db5", "href": "t-r3-glm.html", "pts": [[1.012, 1.027, 1], [1.244, 1.081, 2], [1.466, 1.081, 3], [2.28, 1.101, 4], [3.729, 1.391, 7], [4.636, 1.391, 8], [5.303, 1.391, 9], [5.58, 1.456, 10], [6.865, 1.456, 11], [7.971, 1.456, 13], [9.004, 1.46, 16], [9.423, 1.46, 17]], "end": 10.002, "final": 1.4509, "rej": false}, {"k": "kimi", "name": "Kimi k3.1-pro", "short": "Kimi k3.1", "tag": "", "color": "#2e8b57", "href": "t-r3-kimi.html", "pts": [[0.948, 1.032, 2], [1.745, 1.073, 3], [3.661, 1.073, 6], [4.167, 1.084, 7], [5.149, 1.084, 8], [5.68, 1.084, 9], [6.245, 1.084, 10], [7.206, 1.319, 12], [8.392, 1.319, 13], [8.864, 1.319, 14], [9.36, 1.384, 15]], "end": 10.002, "final": 1.4078, "rej": false}, {"k": "ds", "name": "DeepSeek V4.1 Flash-1017", "short": "DeepSeek V4.1 Flash-1017", "tag": "", "color": "#6b4fbf", "href": "t-r3-ds.html", "pts": [[1.496, 1.091, 3], [2.356, 1.113, 5], [2.809, 1.122, 6], [3.577, 1.14, 8], [4.384, 1.14, 10], [4.384, 1.14, 11], [4.992, 1.206, 13], [5.226, 1.206, 14], [6.212, 1.206, 16], [6.886, 1.206, 17], [7.11, 1.206, 18], [7.508, 1.206, 19], [8.441, 1.206, 21], [9.137, 1.206, 22], [9.982, 1.206, 24]], "end": 10.0, "final": 1.2073, "rej": false}, {"k": "mm", "name": "MiniMax M3.1 Flash", "short": "MiniMax M3.1 Flash", "tag": "", "color": "#c4529a", "href": "t-r3-mm.html", "pts": [[1.543, 1.036, 2], [2.423, 1.074, 3], [2.965, 1.105, 5], [4.406, 1.372, 6], [5.486, 1.372, 7], [6.467, 1.418, 9], [6.845, 1.437, 10], [7.201, 1.472, 12], [7.809, 1.499, 13], [8.274, 1.574, 14], [9.347, 1.606, 15]], "end": 10.002, "final": 1.6165, "rej": false}], "focus": "q435b", "xmax": 10.5, "aria": "Qwen4-35B-A3B on R3: best self-measured speedup over time"}</script><script src="chart.js?v=12211931"></script></body></html>
