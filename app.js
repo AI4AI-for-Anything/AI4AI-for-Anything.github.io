@@ -228,6 +228,23 @@ const projectData = [
     "tier": "n1"
   },
   {
+    "short": "LLaVA-OV-2.5",
+    "name": "LLaVA-OneVision-2.5",
+    "domain": "mllm",
+    "speed": "2.61",
+    "low": 2.53,
+    "label": "2.53–2.61",
+    "url": "https://github.com/EvolvingLMMs-Lab/LLaVA-OneVision-2.5#training-acceleration",
+    "workload": "4B Dense (131k) & 35B-A3B MoE (102k) SFT · merged upstream",
+    "scope": "8× B200: 4B 2.61× bench / 2.37× 1k-iter E2E; 35B-A3B 2.53× bench / 2.55× 1k-iter E2E",
+    "status": "Statistical equivalence · 1,000-iter E2E parity",
+    "note": "Merged upstream in LLaVA-OneVision-2.5#217. MFU 2.94% → 6.96% (4B) and 5.58% → 14.26% (35B-A3B); peak allocated HBM drops 48.2 → 45.8 GiB and 146.1 → 141.2 GiB. Opt-in OV_2_5_OPT_* / OV_2_5_PRESET switches.",
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n1",
+    "upstream": true
+  },
+  {
     "name": "Faster-BAGEL",
     "short": "BAGEL",
     "domain": "mllm",
@@ -282,6 +299,23 @@ const projectData = [
     "community": true,
     "chip": "nvidia",
     "tier": "n2"
+  },
+  {
+    "short": "SolarWM-H3",
+    "name": "SolarWM-H3",
+    "domain": "video",
+    "speed": "2.12",
+    "low": 1.85,
+    "label": "1.85–2.12",
+    "url": "https://github.com/Junchao-cs/SolarWM",
+    "workload": "MiniMax-H3 33B world model · Stage0.5 / Stage1 / Stage2 · merged upstream",
+    "scope": "8× Hopper: 1.85× Stage0.5 FM · 2.12× Stage1 TF-AnyFlow · 1.88× Stage2 SGF",
+    "status": "Statistical equivalence · 3σ across 6 seeds + 38 CUDA tests",
+    "note": "Merged upstream in SolarWM#25. Alternating ref → cand → ref timing (spread ≤0.05%). Peak allocated VRAM: 78.0 → 101.0 GiB (Stage0.5), 97.8 → 92.2 GiB (Stage1), 116.5 → 112.8 GiB (Stage2). Stage2 deliberately retains FA2 for student replay/score paths.",
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n1",
+    "upstream": true
   },
   {
     "name": "Faster-SelfForcing",
