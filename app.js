@@ -236,7 +236,7 @@ const projectData = [
     "label": "2.53–2.61",
     "url": "https://github.com/EvolvingLMMs-Lab/LLaVA-OneVision-2.5#training-acceleration",
     "workload": "4B Dense (131k) & 35B-A3B MoE (102k) SFT · merged upstream",
-    "scope": "8× B200: 4B 2.61× bench / 2.37× 1k-iter E2E; 35B-A3B 2.53× bench / 2.55× 1k-iter E2E",
+    "scope": "8 Blackwell GPUs: 4B Dense 2.61× · 35B-A3B MoE 2.53×",
     "status": "Statistical equivalence · 1,000-iter E2E parity",
     "note": "Merged upstream in LLaVA-OneVision-2.5#217. MFU 2.94% → 6.96% (4B) and 5.58% → 14.26% (35B-A3B); peak allocated HBM drops 48.2 → 45.8 GiB and 146.1 → 141.2 GiB. Opt-in OV_2_5_OPT_* / OV_2_5_PRESET switches.",
     "community": true,
