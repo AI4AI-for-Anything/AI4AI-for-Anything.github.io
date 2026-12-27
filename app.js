@@ -124,6 +124,23 @@ const projectData = [
     "tier": "other"
   },
   {
+    "short": "MovieRoll",
+    "name": "MovieRoll",
+    "domain": "video",
+    "speed": "3.25",
+    "low": 2.55,
+    "label": "2.55–3.25",
+    "url": "https://github.com/Tencent-Hunyuan/MovieRoll#int8-8gb",
+    "workload": "MovieRoll-Distilled 1-min (1,441f, 864×480 @ 24fps) inference · merged upstream",
+    "scope": "1× RTX 5090: 3.25× (553.9 → 170.2 s, 32gb) · 2.55× (217.4 s, 7.13 GiB untiled 8gb)",
+    "status": "Tier N2 · INT8 AdaLN-128 + SpargeAttn + FP8 streaming VAE",
+    "note": "Merged upstream in Tencent-Hunyuan/MovieRoll@993e5d3 by @yunyangge. Combines fused Triton/NVRTC kernels, two-slot async block offload, offline INT8 W8A8 + AdaLN-128, SpargeAttn stable sparse policy, and untiled fused FP8 streaming VAE. Lossless BF16 fast path also ships out of the box.",
+    "community": true,
+    "chip": "nvidia",
+    "tier": "n2",
+    "upstream": true
+  },
+  {
     "name": "Faster-RF-DETR-Seg",
     "short": "RF-DETR-Seg",
     "domain": "vision",
