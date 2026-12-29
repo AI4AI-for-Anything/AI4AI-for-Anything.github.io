@@ -1,3 +1,25 @@
+// Reuse the blog's cached count while GitHub responds.
+async function loadStars() {
+  const badge = document.querySelector('[data-star-count]');
+  if (!badge) return;
+  const repo = 'DAGroup-PKU/ResearchBoost-Agent';
+  const key = 'researchboost-stars:' + repo;
+  const render = count => { badge.textContent = '★ ' + count.toLocaleString('en-US'); };
+  try {
+    const cached = JSON.parse(localStorage.getItem(key));
+    if (Number.isSafeInteger(cached?.count)) render(cached.count);
+  } catch {} // Storage is optional.
+  try {
+    const response = await fetch('https://api.github.com/repos/' + repo, {credentials: 'omit'});
+    if (!response.ok) return;
+    const {stargazers_count: count} = await response.json();
+    if (!Number.isSafeInteger(count)) return;
+    render(count);
+    localStorage.setItem(key, JSON.stringify({count, at: Date.now()}));
+  } catch {} // The repository link works without a live count.
+}
+loadStars();
+
 // A narrow hover target keeps the article centred, even while the contents are open.
 function mountContents() {
   const rail = document.getElementById('reader-nav');

@@ -2145,6 +2145,13 @@ main,footer.site-footer{margin:0}
 .word{margin-right:auto;gap:6px;font-size:21px;letter-spacing:-.8px;font-weight:750}
 .word img{width:32px;height:32px;object-fit:contain;margin-right:3px}
 .word span{font-weight:400}
+.mast-actions{display:flex;align-items:center;gap:20px}
+.all-posts{color:var(--muted);white-space:nowrap}
+.gh-pill{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 9px 0 10px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:12.5px;font-weight:600;white-space:nowrap;transition:background .2s}
+.mast .gh-pill:is(:hover,:focus-visible){background:var(--accent);color:#fff}
+.gh-pill svg{width:15px;height:15px;fill:currentColor}
+.gh-pill .star-count{padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;font:600 11px/1 ui-monospace,monospace}
+.repo-short{display:none}
 .languages{border-left:1px solid #bcb9b0;padding-left:20px;gap:4px}
 .languages button{padding:4px;color:var(--muted)}
 .languages [aria-pressed=true]{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
@@ -2188,7 +2195,13 @@ main .section-heading{display:block;max-width:780px;margin:0 auto 30px}
 .scene-strip{order:2}
 footer.site-footer{margin:70px 0 0;border-top:1px solid var(--line)}
 @media(max-width:760px){
-.mast nav{height:60px;gap:10px}.mast nav>a:not(.word){display:none}.word{font-size:18px}.word img{width:26px}
+.mast nav{height:60px;gap:10px}.word{font-size:18px}.word img{width:26px}
+.mast-actions{gap:10px}
+.mast-actions .languages{padding-left:8px}
+.repo-name{display:none}
+.repo-short{display:inline}
+@media(max-width:560px){.all-posts,.word span{display:none}}
+@media(max-width:370px){.gh-pill .star-count{display:none}}
 .cover{padding:42px 16px 30px}.byline{font-size:13px}
 #groups{gap:19px}#groups span{display:none}.pager{gap:7px}.switcher{margin-bottom:10px}
 .film-info{flex-wrap:wrap;gap:6px}.film-info h3{font-size:17px}#film-spec{font-size:11px}
@@ -2840,7 +2853,6 @@ footer.site-footer p{font-size:13.5px}
 .tbench>.tb-switch button{flex:auto}
 @container(max-width:420px){.tbench>.tb-switch button{font-size:clamp(10px,3.2cqw,13px);padding-inline:2px}}
 
-.mast nav .languages{margin-left:auto}
 .teaser figcaption{padding:21px 0}
 .teaser figcaption>a{font-size:clamp(14px,1.64cqw,20px);gap:.75cqw}
 .gpu-line{display:flex;align-items:center;gap:1.8cqw;white-space:nowrap}
