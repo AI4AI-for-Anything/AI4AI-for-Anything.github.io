@@ -1,0 +1,60 @@
+{
+  "hardware": "8x NVIDIA B300 (SM103, BF16)",
+  "spec": "1280x720 · 250 frames · 25 fps (10.00 s) · 44.1 kHz Stereo · 16 Euler steps · shift 7/3 · seed 42",
+  "summary": {
+    "vllmOmni8GpuE2eS": 116.97,
+    "protect8GpuE2eS": 65.9625,
+    "protect8GpuDenoiseS": 56.9449,
+    "protect8GpuCondS": 7.9168,
+    "protect8GpuDecodeS": 1.1042,
+    "publicRefSpeedup": 1.7733,
+    "psnr": 31.1837,
+    "ssim": 0.94485,
+    "lpips": 0.06304,
+    "audioSnr": 18.8623,
+    "sparseCalls": 104,
+    "sparseMeanDensity": 0.24,
+    "s8SkipSteps": 8,
+    "moeCallsDense": 576,
+    "moeCallsProtect": 288
+  },
+  "trials8Gpu": [
+    { "trial": 1, "conditioning": 8.5996, "denoise": 56.9303, "decodeHost": 1.1031, "total": 66.6265, "peakGib": 203.22, "deterministic": true },
+    { "trial": 2, "conditioning": 7.9168, "denoise": 56.9449, "decodeHost": 1.1057, "total": 65.9625, "peakGib": 203.22, "deterministic": true },
+    { "trial": 3, "conditioning": 7.7592, "denoise": 57.0231, "decodeHost": 1.1042, "total": 65.8744, "peakGib": 203.22, "deterministic": true }
+  ],
+  "clips": {
+    "KZK_002": {
+      "ours": "kzk10/KZK_002_protect_10s.mp4",
+      "poster": "kzk10/KZK_002_poster.jpg",
+      "commPath": "stack9",
+      "timedSample": false
+    },
+    "KZK_001": {
+      "ours": "kzk10/KZK_001_protect_10s.mp4",
+      "poster": "kzk10/KZK_001_poster.jpg",
+      "commPath": "stack9",
+      "timedSample": false
+    },
+    "KZK_049": {
+      "ours": "kzk10/KZK_049_protect_10s.mp4",
+      "poster": "kzk10/KZK_049_poster.jpg",
+      "commPath": "stack9",
+      "timedSample": false
+    },
+    "forest": {
+      "ours": "kzk10/forest_protect_10s.mp4",
+      "poster": "kzk10/forest_poster.jpg",
+      "commPath": "Long-Seq Neon",
+      "timedSample": true,
+      "e2eS": 65.9625,
+      "denoiseS": 56.9449,
+      "condS": 7.9168,
+      "decodeS": 1.1042,
+      "psnr": 31.1837,
+      "ssim": 0.94485,
+      "lpips": 0.06304,
+      "audioSnr": 18.8623
+    }
+  }
+}
