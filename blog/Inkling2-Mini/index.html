@@ -165,6 +165,29 @@ a { color: inherit; text-decoration: none; }
 }
 .ps-note { font-size: 14.5px !important; color: var(--muted) !important; margin-top: -6px !important; }
 
+/* CTA Action Bar (exact transfer-law style) */
+.ar-cta { display: flex; margin: 22px 0 0; }
+.ar-cta .cta { width: 100%; }
+.cta {
+  display: flex; align-items: center; gap: 13px; min-width: 0; min-height: 62px;
+  padding: 12px 17px; border: 1px solid var(--hair); border-radius: 12px;
+  background: var(--white); color: var(--ink);
+  transition: border-color .2s, background .2s, transform .2s cubic-bezier(.2,.75,.1,1);
+}
+.cta:hover { border-color: var(--red); transform: translateY(-1px); }
+.cta-gh { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.cta-gh:hover { background: var(--red); border-color: var(--red); color: #fff; }
+.cta svg { width: 20px; height: 20px; flex: none; fill: currentColor; }
+.cta-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cta-t b { font: 600 14px/1.25 var(--display); letter-spacing: -0.01em; }
+.cta-t small { font: 400 11.5px/1.2 var(--mono); opacity: 0.78; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cta-star {
+  margin-left: auto; display: inline-flex; align-items: center; height: 24px; padding: 0 9px;
+  border-radius: 999px; background: rgba(255,255,255,0.14); color: #fff;
+  font: 600 11.5px/1 var(--mono); white-space: nowrap;
+}
+.cta-go { margin-left: 8px; font: 500 16px/1 var(--mono); opacity: 0.72; font-style: normal; }
+
 /* Sticky TOC */
 .ar-toc h3 {
   margin: 0 0 12px; font: 400 11px/1 var(--mono); letter-spacing: 0.08em;
@@ -339,7 +362,7 @@ a { color: inherit; text-decoration: none; }
       <a class="gh-pill" href="https://github.com/DAGroup-PKU/ResearchBoost-Agent" target="_blank" rel="noopener">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
         <span>ResearchBoost-Agent</span>
-        <span class="star-count" data-star-count>★</span>
+        <span class="star-count" data-star-repo="DAGroup-PKU/ResearchBoost-Agent">★</span>
       </a>
       <div class="lang-sw" role="group" aria-label="Language">
         <button type="button" data-l="zh">中文</button>
@@ -363,6 +386,14 @@ a { color: inherit; text-decoration: none; }
       <p>这篇 Blog 记录了 Neon 在 4×B200 上优化 Thinking Machines Lab <code>Inkling-2-Mini</code> 多模态微调（SFT）的完整过程。在官方权重与 <code>LLaVA-OneVision-1.5</code> 采样数据（下称 OV data）上、严格保持收敛 Loss 对齐的前提下，4 卡有效吞吐从 <code>1,293 tok/s</code>（补齐序列打包后为 <code>14,662 tok/s</code>，单步 <code>71.31 秒</code>）最终提升到了 <code>71,984 tok/s</code>（单步 <code>14.53 秒</code>，较打包基线快 <code>4.91×</code>，较官方 <code>PR #4914</code> 全开调优版本快 <code>2.36×</code>）。</p>
       <p>下面，我们一步步来拆解针对每一处非标架构的 Infra 优化方法与实测收益。</p>
       <p class="ps-note">PS: 下文的“我们” 多指 RBA + 硅基大模型Neon + 碳基小模型监控人 我们三个真厉害 doge</p>
+    </div>
+    <div class="ar-cta">
+      <a class="cta cta-gh" href="https://github.com/AI4AI-for-Anything/Faster-Inkling2-Mini" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="cta-t"><b>开源代码、自定义内核与 4×B200 复现配方</b><small>AI4AI-for-Anything/Faster-Inkling2-Mini</small></span>
+        <span class="cta-star" data-star-repo="AI4AI-for-Anything/Faster-Inkling2-Mini">★</span>
+        <i class="cta-go">↗</i>
+      </a>
     </div>
   </header>
 
@@ -1307,6 +1338,14 @@ out = sigmoid(z)</pre>
       <p>This blog documents the full process of Neon optimizing Thinking Machines Lab’s <code>Inkling-2-Mini</code> multimodal fine-tuning (SFT) on 4×B200. Using the official weights and sampled <code>LLaVA-OneVision-1.5</code> data (hereafter OV data), while strictly preserving converged loss alignment, 4-GPU effective throughput climbed from <code>1,293 tok/s</code> (<code>14,662 tok/s</code> and <code>71.31 s/step</code> once sequence packing is added) to <code>71,984 tok/s</code> (<code>14.53 s/step</code>—<code>4.91×</code> faster than the packed baseline, and <code>2.36×</code> faster than the official fully tuned <code>PR #4914</code> version).</p>
       <p>Below, we break down step by step the infra optimizations and measured gains for each non-standard architectural piece.</p>
       <p class="ps-note">PS: Throughout this post, “we” mostly refers to RBA + the silicon-based LLM Neon + the carbon-based small-model supervisor—the three of us are pretty awesome [doge].</p>
+    </div>
+    <div class="ar-cta">
+      <a class="cta cta-gh" href="https://github.com/AI4AI-for-Anything/Faster-Inkling2-Mini" target="_blank" rel="noopener">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span class="cta-t"><b>Open-Source Code, Custom Kernels &amp; 4×B200 Reproduction Recipes</b><small>AI4AI-for-Anything/Faster-Inkling2-Mini</small></span>
+        <span class="cta-star" data-star-repo="AI4AI-for-Anything/Faster-Inkling2-Mini">★</span>
+        <i class="cta-go">↗</i>
+      </a>
     </div>
   </header>
 
@@ -2313,27 +2352,34 @@ document.querySelectorAll('.ar-toc a').forEach(a => {
 window.addEventListener('scroll', syncTocActive, { passive: true });
 syncTocActive();
 
-(async function loadStars() {
-  const els = document.querySelectorAll('[data-star-count]');
-  const key = 'researchboost-stars:DAGroup-PKU/ResearchBoost-Agent';
-  const render = n => els.forEach(el => { el.textContent = '★ ' + Number(n).toLocaleString('en-US'); });
-  try {
-    const cached = JSON.parse(localStorage.getItem(key) || 'null');
-    if (cached && typeof cached.count === 'number') render(cached.count);
-  } catch {}
-  try {
-    const res = await fetch('https://api.github.com/repos/DAGroup-PKU/ResearchBoost-Agent', {
-      headers: { Accept: 'application/vnd.github+json' },
-      credentials: 'omit'
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (typeof data.stargazers_count === 'number') {
-        render(data.stargazers_count);
-        try { localStorage.setItem(key, JSON.stringify({ count: data.stargazers_count, ts: Date.now() })); } catch {}
+(function loadAllStars() {
+  const groups = new Map();
+  document.querySelectorAll('[data-star-repo]').forEach(el => {
+    const repo = el.getAttribute('data-star-repo');
+    if (!groups.has(repo)) groups.set(repo, []);
+    groups.get(repo).push(el);
+  });
+  groups.forEach(async (els, repo) => {
+    const key = 'researchboost-stars:' + repo;
+    const render = n => els.forEach(el => { el.textContent = '★ ' + Number(n).toLocaleString('en-US'); });
+    try {
+      const cached = JSON.parse(localStorage.getItem(key) || 'null');
+      if (cached && typeof cached.count === 'number') render(cached.count);
+    } catch {}
+    try {
+      const res = await fetch('https://api.github.com/repos/' + repo, {
+        headers: { Accept: 'application/vnd.github+json' },
+        credentials: 'omit'
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (typeof data.stargazers_count === 'number') {
+          render(data.stargazers_count);
+          try { localStorage.setItem(key, JSON.stringify({ count: data.stargazers_count, ts: Date.now() })); } catch {}
+        }
       }
-    }
-  } catch {}
+    } catch {}
+  });
 })();
 </script>
 </body>
