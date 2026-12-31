@@ -246,11 +246,11 @@ renderBars();
 <p class="copy"><span class="L-zh">我们先设计 Eval Gate，用来衡量生成结果偏离原始稠密基线的程度；随后 Agent 根据每轮评测反馈持续迭代，先一步步完成底层 Infra 的系统级无损优化，再进一步搜索并设计更优的 Sparse Attention 方案。完整工作流参见 <a href="https://ydove0324.github.io/hx_resume/blog/researchboost/" target="_blank" rel="noopener">ResearchBoost Blog ↗</a>。</span><span class="L-en">We start by designing an Eval Gate to measure how far candidate outputs deviate from the original dense baseline. Guided by evaluation feedback each round, the agent iterates step by step—first progressively optimizing the underlying inference infrastructure, and then designing a stronger sparse attention scheme. See the <a href="https://ydove0324.github.io/hx_resume/blog/researchboost/" target="_blank" rel="noopener">ResearchBoost Blog ↗</a> for the detailed workflow.</span></p>
 </section>
 <section class="chapter" id="sparse-vs-bsa"><div class="chapter-title"><span>03</span><h2><span class="L-zh">SparseEngine：<wbr><span class="phrase">Agent 自主搜索最优 Sparse Attention</span></span><span class="L-en">SparseEngine: <wbr><span class="phrase">Agent-Searched Optimal Sparse Attention</span></span></h2></div>
-<p class="copy"><span class="L-zh">步缓存减少了完整计算的次数；轮到必须刷新的去噪步，10 秒视频（228K token）的主要耗时仍集中在注意力本身。我们通过 <strong>SparseEngine</strong> 在目标显卡上做同等耗时下的闭环搜索（在相同 GPU 耗时预算 <em>T</em><sub>0</sub> 下比较注意力误差并通过端到端音画质量门禁），在 MAGI-2 上落地了细粒度稀疏注意力流水线。</span><span class="L-en">Step caching cuts how often full steps run, yet at 228K tokens attention still dominates each refresh step. Through <strong>SparseEngine</strong>, an autonomous agent searches directly on target GPUs under matched wall-clock budgets <em>T</em><sub>0</sub> with end-to-end audio-video validation to assemble MAGI-2’s fine-grained sparse attention pipeline.</span></p>
+<p class="copy"><span class="L-zh">步缓存减少了完整计算的次数；轮到必须刷新的去噪步，长视频（10 秒 228K token、15 秒 342K token）的主要耗时仍集中在注意力本身。我们通过 <strong>SparseEngine</strong> 在目标显卡上做同等耗时下的闭环搜索（在相同 GPU 耗时预算 <em>T</em><sub>0</sub> 下比较注意力误差并通过端到端音画质量门禁），在 MAGI-2 上落地了适配硬件架构的细粒度稀疏注意力流水线。</span><span class="L-en">Step caching cuts how often full steps run, yet on long videos (228K tokens at 10 s, 342K tokens at 15 s) attention still dominates each refresh step. Through <strong>SparseEngine</strong>, an autonomous agent searches directly on target GPUs under matched wall-clock budgets <em>T</em><sub>0</sub> with end-to-end audio-video validation to assemble hardware-matched sparse attention pipelines for MAGI-2.</span></p>
 
 <section class="study" id="sparse-agent-loop">
 <h3><span class="L-zh">同等耗时下的真机闭环搜索</span><span class="L-en">Iso-Latency On-Hardware Search Loop</span></h3>
-<p class="copy"><span class="L-zh">SparseEngine 将稀疏注意力解耦为<strong>分块（Partition）、选点（Selection）、补偿（Compensation）、分配（Allocation）</strong>四个正交维度。Agent 在离线 QKV 回放中严格对齐目标硬件耗时预算 <em>T</em><sub>0</sub> 比较误差，将路由与通信开销一并计入延迟，再经由参考指标（LPIPS、PSNR、SSIM、Audio SNR）与盲测视觉裁判验收，并将可复用原语写回 Atom Library。</span><span class="L-en">SparseEngine factors sparse attention into four orthogonal dimensions—<strong>Partition, Selection, Compensation, and Allocation</strong>. The agent compares candidate error on offline QKV replay at equal hardware latency <em>T</em><sub>0</sub> (counting routing and communication overhead), validates full video-audio outputs with reference metrics and a blinded VLM judge, and writes reusable primitives back to the Atom Library.</span></p>
+<p class="copy"><span class="L-zh">SparseEngine 将稀疏注意力解耦为<strong>分块（Partition）、选点（Selection）、补偿（Compensation）、分配（Allocation）</strong>四个正交维度，并允许打分粒度、精算粒度与长尾补偿粒度各自独立演化，同时联合搜索跨去噪步与跨模型层的稀疏预算。Agent 在离线 QKV 回放中严格对齐目标硬件耗时预算 <em>T</em><sub>0</sub> 比较误差，将路由与通信开销一并计入延迟，再经由参考指标与盲测视觉裁判验收，并将可复用原语写回 Atom Library。</span><span class="L-en">SparseEngine factors sparse attention into four orthogonal dimensions—<strong>Partition, Selection, Compensation, and Allocation</strong>—allowing scoring, exact compute, and tail compensation granularities to vary independently while jointly searching per-step and per-layer budgets. The agent compares candidate error on offline QKV replay at equal hardware latency <em>T</em><sub>0</sub> (counting routing and communication overhead), validates full video-audio outputs with reference metrics and a blinded VLM judge, and writes reusable primitives back to the Atom Library.</span></p>
 <details open class="report-figure">
 <summary><span class="fig-label">FIG. 03</span><span><span class="L-zh">SparseEngine 自主搜索闭环</span><span class="L-en">SparseEngine search loop</span></span></summary>
 <button class="expand-fig" type="button" aria-haspopup="dialog"><span class="L-zh">放大</span><span class="L-en">Enlarge</span> <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M 3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg></button>
@@ -577,13 +577,14 @@ renderBars();
     </g>
   </g>
 </svg>
-</div><figcaption><span class="L-zh"><strong>图 03 · SparseEngine 自主搜索闭环。</strong>Agent 在分块、选点、补偿和分配四个维度上迭代候选方案，在目标 GPU 上比较相同耗时 <em>T</em><sub>0</sub> 下的注意力误差，并通过端到端音画生成与盲测裁判验证后将原语写回 Atom Library。</span><span class="L-en"><strong>Fig. 03 · SparseEngine autonomous search loop.</strong> The agent iterates candidate designs across Partition, Selection, Compensation, and Allocation, compares attention error at matched GPU latency <em>T</em><sub>0</sub>, validates end-to-end audio-video quality, and writes reusable primitives back to the Atom Library.</span></figcaption></figure>
+</div><figcaption><span class="L-zh"><strong>图 03 · SparseEngine 自主搜索闭环。</strong>Agent 在分块、选点、补偿和分配四个维度上迭代候选方案（支持打分、精算、补偿粒度解耦及跨步跨层预算联合搜索），在目标 GPU 上比较相同耗时 <em>T</em><sub>0</sub> 下的注意力误差，并通过端到端音画生成与盲测裁判验证后将原语写回 Atom Library。</span><span class="L-en"><strong>Fig. 03 · SparseEngine autonomous search loop.</strong> The agent iterates candidate designs across Partition, Selection, Compensation, and Allocation—decoupling scoring, compute, and compensation granularities while jointly searching step and layer budgets—compares attention error at matched GPU latency <em>T</em><sub>0</sub>, validates end-to-end audio-video quality, and writes reusable primitives back to the Atom Library.</span></figcaption></figure>
 </details>
 </section>
 
 <section class="study" id="sparse-pipeline-fig">
 <h3><span class="L-zh">MAGI-2 两段式稀疏注意力流水线（8×B300 / 8×H200）</span><span class="L-en">MAGI-2 Hardware-Matched Sparse Attention Pipelines (8×B300 / 8×H200)</span></h3>
-<p class="copy"><span class="L-zh">针对 <strong>8×B300</strong> 与 <strong>8×H200</strong> 两种硬件架构，闭环分别收敛出适配各自 Tensor Core 粒度的两段式稀疏注意力流水线：<strong>8×B300（Protect104，默认）</strong>采用协方差聚类、多代表打分与 KKT 分配，将 256×128 块稀疏 FA4 精算、未选块均值长尾补偿与全密音文汇入在线 Softmax；<strong>8×H200</strong> 则收敛为多代表打分、逐 Token 精确 Gather 与截断正态长尾补偿（可一键切换对比）。</span><span class="L-en">Across <strong>8×B300</strong> and <strong>8×H200</strong>, the search loop converges to hardware-matched two-stage pipelines: <strong>8×B300 (Protect104, default)</strong> pairs covariance-aware clustering, multi-rep scoring, and KKT allocation with 256×128 block-sparse FA4, omitted block-mean tail compensation, and dense audio/text; <strong>8×H200</strong> converges to multi-rep scoring, exact 1-token gather, and truncated-normal tail compensation (toggle below to inspect both).</span></p>
+<p class="copy"><span class="L-zh">在 B300 上，SparseEngine 将注意力的打分、精算与长尾补偿划分为三种不同的计算粒度——<strong>Score at token granularity. Compute in blocks. Compensate with coarse centroids.</strong> 聚类重排后，每个 Query 块通过少量代表向量对每个 Key Token 进行 FP8 打分，再将分数汇总到 64-Token 块。这样可以保留块内少量高分 Token 的贡献，同时利用 Blackwell 的块稀疏计算能力。</span><span class="L-en">On B300, SparseEngine decouples scoring, exact attention, and tail compensation into three distinct granularities—<strong>Score at token granularity. Compute in blocks. Compensate with coarse centroids.</strong> After covariance-aware clustering and reordering, each Query block scores every Key token in FP8 via a few representative vectors and reduces scores to 64-token blocks via LogSumExp, preserving isolated high-attention tokens while utilizing Blackwell’s block-sparse compute.</span></p>
+<p class="copy"><span class="L-zh">在给定的计算预算下，KKT 分配器为不同注意力头动态选择精算区域。选中的部分使用 256×64 的 BF16 Block-Sparse FA4 计算，其余部分通过 512-Token 聚合质心估计长尾贡献，最终与全密音文分支共同汇入在线 Softmax。SparseEngine 进一步搜索了不同去噪步和模型层的稀疏预算；在 8×B300 上生成 15 秒 720p 视频的最新搜索结果中，Fast 与 Balanced 两个配置分别将已有步缓存的 125.81 秒去噪时间缩短至 <strong>61.83 秒</strong>和 <strong>64.60 秒</strong>，取得 <strong>2.03×</strong> 和 <strong>1.95×</strong> 的额外加速（下方可一键切换查看 8×H200 方案）。</span><span class="L-en">Under a fixed compute budget, a KKT allocator dynamically selects exact regions across attention heads. Selected regions run in 256×64 BF16 Block-Sparse FA4, omitted keys are estimated through 512-token coarse centroids, and both merge with the dense audio/text branch inside shared online softmax. SparseEngine further searches per-step and per-layer sparse budgets: in the latest 15 s 720p search on 8×B300, the Fast and Balanced configurations cut warm step-cached denoising time from 125.81 s to <strong>61.83 s</strong> and <strong>64.60 s</strong>, delivering an additional <strong>2.03×</strong> and <strong>1.95×</strong> speedup (toggle below to inspect the 8×H200 pipeline).</span></p>
 <details open class="report-figure">
 <summary><span class="fig-label">FIG. 04</span><span><span class="L-zh">MAGI-2 稀疏注意力流水线（8×B300 / 8×H200 可切换）</span><span class="L-en">MAGI-2 sparse attention pipeline (8×B300 / 8×H200)</span></span></summary>
 <button class="expand-fig" type="button" aria-haspopup="dialog"><span class="L-zh">放大</span><span class="L-en">Enlarge</span> <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M 3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg></button>
@@ -591,20 +592,63 @@ renderBars();
   <div class="f4-bar">
     <span class="f4-bar-hint"><span class="L-zh">切换硬件架构视图</span><span class="L-en">Switch hardware pipeline</span></span>
     <div class="f4-switch" role="tablist" aria-label="Hardware pipeline variant">
-      <button type="button" class="f4-tab" role="tab" aria-selected="true" data-f4-target="b300">8×B300 · Block-Sparse FA4</button>
+      <button type="button" class="f4-tab" role="tab" aria-selected="true" data-f4-target="b300">8×B300 · Token Scoring + Block FA4</button>
       <button type="button" class="f4-tab" role="tab" aria-selected="false" data-f4-target="h200">8×H200 · 1-Token Gather</button>
     </div>
   </div>
   <div class="f4-pane is-active" data-f4-pane="b300">
-    <div class="wide-diagram-wrap" role="region" aria-label="MAGI-2 Sparse Attention Pipeline (8xB300 Protect104)" tabindex="0">
-<svg xmlns="http://www.w3.org/2000/svg" class="wide-diagram" id="magi2-pipeline-b300" width="1196" height="404" viewBox="0 0 1196 404" role="img" aria-labelledby="f4b3-title f4b3-desc">
-  <title id="f4b3-title">MAGI-2 Sparse Attention Pipeline (8×B300 Protect104)</title>
-  <desc id="f4b3-desc">Covariance-aware clustering, multi-representative score heatmap, and KKT allocation feed 256x128 block-sparse FA4, omitted block-mean centroid tail compensation, and dense audio/text branches into shared online softmax with Sink.</desc>
+    <div class="wide-diagram-wrap" role="region" aria-label="MAGI-2 Sparse Attention Pipeline (8xB300 Token Scoring + Block FA4)" tabindex="0">
+<svg xmlns="http://www.w3.org/2000/svg" class="wide-diagram" id="magi2-pipeline-b300" width="1196" height="414" viewBox="0 0 1196 414" role="img" aria-labelledby="f4b3-title f4b3-desc">
+  <title id="f4b3-title">MAGI-2 Sparse Attention Pipeline (8×B300 · Token Scoring + Block FA4)</title>
+  <desc id="f4b3-desc">Covariance-aware clustering, FP8 token-level scoring reduced via LSE to 64-key blocks, and KKT allocation feed in-place 256x64 block-sparse FA4, parallel 512-key coarse centroid tail compensation, and dense audio/text into shared online softmax with learnable Sink.</desc>
 
   <defs>
-    
+    <style>
+      #magi2-pipeline-b300 {
+        font-family: "DM Sans", Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+        color: #151412;
+        text-rendering: geometricPrecision;
+        shape-rendering: geometricPrecision;
+      }
+      #magi2-pipeline-b300 text { fill: #151412; }
+      #magi2-pipeline-b300 .part-head { font-size: 15.5px; font-weight: 700; letter-spacing: -0.25px; }
+      #magi2-pipeline-b300 .card-title { font-size: 13.8px; font-weight: 700; fill: #151412; letter-spacing: -0.15px; }
+      #magi2-pipeline-b300 .label { font-size: 12px; font-weight: 500; fill: #3c3934; }
+      #magi2-pipeline-b300 .muted { font-size: 11px; font-weight: 400; fill: #5b5851; }
+      #magi2-pipeline-b300 .accent { fill: #c8361f; }
+      #magi2-pipeline-b300 .amber { fill: #8a5612; }
+      #magi2-pipeline-b300 .blue { fill: #3d5873; }
+      #magi2-pipeline-b300 .math { font-family: "STIX Two Math", "Times New Roman", Georgia, serif; }
+      #magi2-pipeline-b300 .card { fill: #fffdf9; stroke: #d7d2c9; stroke-width: 1.1; }
+      #magi2-pipeline-b300 .wire { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 
-    <marker id="f4b3-arr-teal" markerWidth="10" markerHeight="10" refX="7" refY="5" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" orient="auto">
+      /* Restrained sequential pulse: Token Peaks -> Selected FA4 Blocks -> Coarse Tail */
+      @keyframes b3-pulse-score {
+        0%, 100% { opacity: 0.92; }
+        16%, 32% { opacity: 1; filter: drop-shadow(0 0 3px rgba(200,54,31,0.34)); }
+        44%      { opacity: 0.92; }
+      }
+      @keyframes b3-pulse-exact {
+        0%, 34%, 100% { opacity: 0.92; }
+        48%, 64%      { opacity: 1; filter: drop-shadow(0 0 3px rgba(200,54,31,0.30)); }
+        76%           { opacity: 0.92; }
+      }
+      @keyframes b3-pulse-tail {
+        0%, 56%, 100% { opacity: 0.94; }
+        70%, 86%      { opacity: 1; filter: drop-shadow(0 0 3px rgba(196,138,53,0.34)); }
+        96%           { opacity: 0.94; }
+      }
+      #magi2-pipeline-b300 .anim-score { animation: b3-pulse-score 6.6s ease-in-out infinite; }
+      #magi2-pipeline-b300 .anim-exact { animation: b3-pulse-exact 6.6s ease-in-out infinite; }
+      #magi2-pipeline-b300 .anim-tail  { animation: b3-pulse-tail  6.6s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) {
+        #magi2-pipeline-b300 .anim-score,
+        #magi2-pipeline-b300 .anim-exact,
+        #magi2-pipeline-b300 .anim-tail { animation: none; }
+      }
+    </style>
+
+    <marker id="f4b3-arr-red" markerWidth="10" markerHeight="10" refX="7" refY="5" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" orient="auto">
       <path d="M 2 1.8 L 7 5 L 2 8.2" fill="none" stroke="#c8361f" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
     <marker id="f4b3-arr-gray" markerWidth="10" markerHeight="10" refX="7" refY="5" viewBox="0 0 10 10" markerUnits="userSpaceOnUse" orient="auto">
@@ -614,45 +658,27 @@ renderBars();
       <path d="M 1.8 1.6 L 6.5 4.5 L 1.8 7.4" fill="none" stroke="#c48a35" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
     </marker>
 
-    <!-- Reusable 2x2 sub-grid overlay inside selected 29x29 FA4 blocks -->
-    <g id="f4b3-blk-on">
-      <rect x="0" y="0" width="29" height="29" rx="3" fill="#c8361f"/>
-      <line x1="14.5" y1="2.5" x2="14.5" y2="26.5" stroke="#fffdf9" stroke-opacity="0.26" stroke-width="0.9"/>
-      <line x1="2.5" y1="14.5" x2="26.5" y2="14.5" stroke="#fffdf9" stroke-opacity="0.26" stroke-width="0.9"/>
-    </g>
-    <g id="f4b3-blk-off">
-      <rect x="0" y="0" width="29" height="29" rx="3" fill="#f4f3ef" stroke="#e2dfd7" stroke-width="0.8"/>
-      <line x1="14.5" y1="3" x2="14.5" y2="26" stroke="#e5e2da" stroke-width="0.65"/>
-      <line x1="3" y1="14.5" x2="26" y2="14.5" stroke="#e5e2da" stroke-width="0.65"/>
-    </g>
-    <!-- Reusable omitted amber block with 3x2 mini tokens inside -->
-    <g id="f4b3-omit-blk">
-      <rect x="0" y="0" width="40" height="36" rx="4" fill="#fdf4e4" stroke="#D99A46" stroke-width="1.15"/>
-      <rect x="5"  y="7"  width="8" height="8" rx="1.5" fill="#D99A46" fill-opacity="0.65"/>
-      <rect x="16" y="7"  width="8" height="8" rx="1.5" fill="#D99A46" fill-opacity="0.45"/>
-      <rect x="27" y="7"  width="8" height="8" rx="1.5" fill="#D99A46" fill-opacity="0.72"/>
-      <rect x="5"  y="19" width="8" height="8" rx="1.5" fill="#D99A46" fill-opacity="0.50"/>
-      <rect x="16" y="19" width="8" height="8" rx="1.5" fill="#D99A46" fill-opacity="0.78"/>
-      <rect x="27" y="19" width="8" height="8" rx="1.5" fill="#D99A46" fill-opacity="0.55"/>
-    </g>
+    <!-- In-place 256x64 FA4 tiles (23w x 30h) -->
+    <rect id="f4b3-t-on"  x="0" y="0" width="23" height="30" rx="3" fill="#c8361f"/>
+    <rect id="f4b3-t-off" x="0" y="0" width="23" height="30" rx="3" fill="#f7f5f0" stroke="#e1dcd2" stroke-width="0.85" stroke-dasharray="2.5 2"/>
   </defs>
 
-  <rect width="1196" height="404" fill="#fffdf9"/>
+  <rect width="1196" height="414" fill="#fffdf9"/>
 
   <!-- Part Headers -->
   <text x="234" y="22" text-anchor="middle" class="part-head">(1) Clustering &amp; Sparse Routing</text>
   <text x="840" y="22" text-anchor="middle" class="part-head">(2) Three-Branch Attention &amp; Fusion</text>
 
-  <!-- Outer subtle frames (balanced height y=32..392) -->
-  <rect x="14"  y="32" width="440" height="360" rx="8" fill="#f8f6f1" stroke="#d7d2c9" stroke-width="1.05"/>
-  <rect x="498" y="32" width="684" height="360" rx="8" fill="#f8f6f1" stroke="#d7d2c9" stroke-width="1.05"/>
+  <!-- Outer frames -->
+  <rect x="14"  y="32" width="440" height="370" rx="8" fill="#f8f6f1" stroke="#d7d2c9" stroke-width="1.05"/>
+  <rect x="498" y="32" width="684" height="370" rx="8" fill="#f8f6f1" stroke="#d7d2c9" stroke-width="1.05"/>
 
   <!-- ==================== BLOCK 1: COVARIANCE-AWARE CLUSTERING ==================== -->
   <g aria-label="Covariance-aware Clustering">
     <rect x="28" y="46" width="412" height="114" rx="7" class="card"/>
     <text x="44" y="67" class="card-title">Covariance-aware Clustering</text>
 
-    <!-- Before reordering (soft pastel fill + darker stroke) -->
+    <!-- Before reordering -->
     <text x="44" y="92" class="muted math" font-style="italic">Q, K</text>
     <g transform="translate(80 79)">
       <rect x="0"   y="0" width="21" height="16" rx="2.5" fill="#dfe8f1" stroke="#4e6c8a" stroke-width="0.95"/>
@@ -673,7 +699,7 @@ renderBars();
 
     <path d="M 234 99 V 117" class="wire" stroke="#7d776e" stroke-width="1.35" marker-end="url(#f4b3-arr-gray)"/>
 
-    <!-- After reordering (grouped soft pastel clusters) -->
+    <!-- After reordering -->
     <text x="44" y="137" class="muted math" font-style="italic">Q, K</text>
     <g transform="translate(80 124)">
       <rect x="0"   y="0" width="21" height="16" rx="2.5" fill="#dfe8f1" stroke="#4e6c8a" stroke-width="0.95"/><rect x="22"  y="0" width="21" height="16" rx="2.5" fill="#dfe8f1" stroke="#4e6c8a" stroke-width="0.95"/><rect x="44"  y="0" width="21" height="16" rx="2.5" fill="#dfe8f1" stroke="#4e6c8a" stroke-width="0.95"/>
@@ -688,274 +714,227 @@ renderBars();
     </g>
   </g>
 
-  <!-- Arrow: Clustering -> Multi-Rep Scoring -->
-  <path d="M 134 160 V 182" class="wire" stroke="#7d776e" stroke-width="1.4" marker-end="url(#f4b3-arr-gray)"/>
+  <!-- Arrow: Clustering -> Token-Level Scoring -->
+  <path d="M 139 160 V 182" class="wire" stroke="#7d776e" stroke-width="1.4" marker-end="url(#f4b3-arr-gray)"/>
 
-  <!-- ==================== BLOCK 2: PC-REP SCORING (x=28..244, y=186..378) ==================== -->
-  <g aria-label="Multi-Rep Scoring">
-    <rect x="28" y="186" width="216" height="192" rx="7" class="card"/>
-    <text x="42" y="208" class="card-title">Multi-Rep Scoring</text>
+  <!-- ==================== BLOCK 2: TOKEN-LEVEL SCORING (Minimal, ultra-clean) ==================== -->
+  <g aria-label="Token-Level Scoring">
+    <rect x="28" y="186" width="222" height="202" rx="7" class="card"/>
+    <text x="42" y="209" class="card-title">Token-Level Scoring</text>
 
-    <!-- 4-prototype PC sub-Q strip per cluster (balanced margins) -->
-    <text x="38" y="234" class="muted math" font-style="italic">Q<tspan font-size="9" dy="2">rep</tspan></text>
-    <g transform="translate(64 223)">
-      <rect x="0"   y="0" width="7.5" height="12" rx="1.4" fill="#dfe8f1" stroke="#4e6c8a" stroke-width="0.85"/><rect x="9"   y="0" width="7.5" height="12" rx="1.4" fill="#e7eff7" stroke="#89a5c2" stroke-width="0.75"/><rect x="18"  y="0" width="7.5" height="12" rx="1.4" fill="#dfe8f1" stroke="#4e6c8a" stroke-width="0.85"/><rect x="27"  y="0" width="7.5" height="12" rx="1.4" fill="#e7eff7" stroke="#89a5c2" stroke-width="0.75"/>
-      <rect x="42"  y="0" width="7.5" height="12" rx="1.4" fill="#f7e4c0" stroke="#c48a35" stroke-width="0.85"/><rect x="51"  y="0" width="7.5" height="12" rx="1.4" fill="#fbf0d9" stroke="#d5a65e" stroke-width="0.75"/><rect x="60"  y="0" width="7.5" height="12" rx="1.4" fill="#f7e4c0" stroke="#c48a35" stroke-width="0.85"/><rect x="69"  y="0" width="7.5" height="12" rx="1.4" fill="#fbf0d9" stroke="#d5a65e" stroke-width="0.75"/>
-      <rect x="84"  y="0" width="7.5" height="12" rx="1.4" fill="#e5dff5" stroke="#7c6cb0" stroke-width="0.85"/><rect x="93"  y="0" width="7.5" height="12" rx="1.4" fill="#f0ecfa" stroke="#a395cc" stroke-width="0.75"/><rect x="102" y="0" width="7.5" height="12" rx="1.4" fill="#e5dff5" stroke="#7c6cb0" stroke-width="0.85"/><rect x="111" y="0" width="7.5" height="12" rx="1.4" fill="#f0ecfa" stroke="#a395cc" stroke-width="0.75"/>
-      <rect x="126" y="0" width="7.5" height="12" rx="1.4" fill="#f6dad0" stroke="#c84b31" stroke-width="0.85"/><rect x="135" y="0" width="7.5" height="12" rx="1.4" fill="#faeae3" stroke="#e58d75" stroke-width="0.75"/><rect x="144" y="0" width="7.5" height="12" rx="1.4" fill="#f6dad0" stroke="#c84b31" stroke-width="0.85"/><rect x="153" y="0" width="7.5" height="12" rx="1.4" fill="#faeae3" stroke="#e58d75" stroke-width="0.75"/>
+    <!-- 1D per-token score bars grouped in 4 x 64-Key spans -->
+    <g transform="translate(42 232)" class="anim-score">
+      <rect x="0"   y="0" width="44" height="54" rx="3" fill="#faf8f4" stroke="#e5e0d7" stroke-width="0.8"/>
+      <rect x="50"  y="0" width="44" height="54" rx="3" fill="#fdf5f2" stroke="#ebbfb6" stroke-width="0.9"/>
+      <rect x="100" y="0" width="44" height="54" rx="3" fill="#faf8f4" stroke="#e5e0d7" stroke-width="0.8"/>
+      <rect x="150" y="0" width="44" height="54" rx="3" fill="#fdf5f2" stroke="#ebbfb6" stroke-width="0.9"/>
+
+      <line x1="2" y1="49" x2="192" y2="49" stroke="#d7d2c9" stroke-width="0.9"/>
+
+      <!-- Group 1: low -->
+      <rect x="5"  y="40" width="6.5" height="9"  rx="1.2" fill="#d9d4cb"/>
+      <rect x="14" y="37" width="6.5" height="12" rx="1.2" fill="#d9d4cb"/>
+      <rect x="23" y="41" width="6.5" height="8"  rx="1.2" fill="#d9d4cb"/>
+      <rect x="32" y="38" width="6.5" height="11" rx="1.2" fill="#d9d4cb"/>
+
+      <!-- Group 2: sharp isolated peak -->
+      <rect x="55" y="40" width="6.5" height="9"  rx="1.2" fill="#e8c4b8"/>
+      <rect x="64" y="6"  width="6.5" height="43" rx="1.2" fill="#c8361f"/>
+      <rect x="73" y="39" width="6.5" height="10" rx="1.2" fill="#e8c4b8"/>
+      <rect x="82" y="41" width="6.5" height="8"  rx="1.2" fill="#e8c4b8"/>
+
+      <!-- Group 3: low -->
+      <rect x="105" y="39" width="6.5" height="10" rx="1.2" fill="#d9d4cb"/>
+      <rect x="114" y="42" width="6.5" height="7"  rx="1.2" fill="#d9d4cb"/>
+      <rect x="123" y="36" width="6.5" height="13" rx="1.2" fill="#d9d4cb"/>
+      <rect x="132" y="40" width="6.5" height="9"  rx="1.2" fill="#d9d4cb"/>
+
+      <!-- Group 4: sharp peak -->
+      <rect x="155" y="40" width="6.5" height="9"  rx="1.2" fill="#e8c4b8"/>
+      <rect x="164" y="27" width="6.5" height="22" rx="1.2" fill="#e07a61"/>
+      <rect x="173" y="9"  width="6.5" height="40" rx="1.2" fill="#c8361f"/>
+      <rect x="182" y="39" width="6.5" height="10" rx="1.2" fill="#e8c4b8"/>
     </g>
 
-    <path d="M 136 240 V 256" class="wire" stroke="#7d776e" stroke-width="1.3" marker-end="url(#f4b3-arr-gray)"/>
-
-    <!-- Continuous Block-Score Heatmap (4x8, Q-blocks x K-blocks with V-norm bias) -->
-    <g transform="translate(42 262)">
-      <rect x="0" y="0"  width="8" height="14" rx="1.5" fill="#dfe8f1" stroke="#4e6c8a" stroke-width="0.95"/>
-      <rect x="0" y="16" width="8" height="14" rx="1.5" fill="#f7e4c0" stroke="#c48a35" stroke-width="0.95"/>
-      <rect x="0" y="32" width="8" height="14" rx="1.5" fill="#e5dff5" stroke="#7c6cb0" stroke-width="0.95"/>
-      <rect x="0" y="48" width="8" height="14" rx="1.5" fill="#f6dad0" stroke="#c84b31" stroke-width="0.95"/>
-      <g transform="translate(14 0)">
-        <rect x="0" y="0" width="19" height="14" rx="1.8" fill="#f7f4ef"/>
-        <rect x="21" y="0" width="19" height="14" rx="1.8" fill="#c8361f"/>
-        <rect x="42" y="0" width="19" height="14" rx="1.8" fill="#f3cfc1"/>
-        <rect x="63" y="0" width="19" height="14" rx="1.8" fill="#f7f4ef"/>
-        <rect x="84" y="0" width="19" height="14" rx="1.8" fill="#c8361f"/>
-        <rect x="105" y="0" width="19" height="14" rx="1.8" fill="#faeae3"/>
-        <rect x="126" y="0" width="19" height="14" rx="1.8" fill="#dfa28e"/>
-        <rect x="147" y="0" width="19" height="14" rx="1.8" fill="#f7f4ef"/>
-        <rect x="0" y="16" width="19" height="14" rx="1.8" fill="#d95338"/>
-        <rect x="21" y="16" width="19" height="14" rx="1.8" fill="#faeae3"/>
-        <rect x="42" y="16" width="19" height="14" rx="1.8" fill="#f3cfc1"/>
-        <rect x="63" y="16" width="19" height="14" rx="1.8" fill="#faeae3"/>
-        <rect x="84" y="16" width="19" height="14" rx="1.8" fill="#f7f4ef"/>
-        <rect x="105" y="16" width="19" height="14" rx="1.8" fill="#c8361f"/>
-        <rect x="126" y="16" width="19" height="14" rx="1.8" fill="#f3cfc1"/>
-        <rect x="147" y="16" width="19" height="14" rx="1.8" fill="#faeae3"/>
-        <rect x="0" y="32" width="19" height="14" rx="1.8" fill="#faeae3"/>
-        <rect x="21" y="32" width="19" height="14" rx="1.8" fill="#f3cfc1"/>
-        <rect x="42" y="32" width="19" height="14" rx="1.8" fill="#c8361f"/>
-        <rect x="63" y="32" width="19" height="14" rx="1.8" fill="#f7f4ef"/>
-        <rect x="84" y="32" width="19" height="14" rx="1.8" fill="#dfa28e"/>
-        <rect x="105" y="32" width="19" height="14" rx="1.8" fill="#faeae3"/>
-        <rect x="126" y="32" width="19" height="14" rx="1.8" fill="#d95338"/>
-        <rect x="147" y="32" width="19" height="14" rx="1.8" fill="#faeae3"/>
-        <rect x="0" y="48" width="19" height="14" rx="1.8" fill="#f7f4ef"/>
-        <rect x="21" y="48" width="19" height="14" rx="1.8" fill="#d95338"/>
-        <rect x="42" y="48" width="19" height="14" rx="1.8" fill="#faeae3"/>
-        <rect x="63" y="48" width="19" height="14" rx="1.8" fill="#dfa28e"/>
-        <rect x="84" y="48" width="19" height="14" rx="1.8" fill="#c8361f"/>
-        <rect x="105" y="48" width="19" height="14" rx="1.8" fill="#f7f4ef"/>
-        <rect x="126" y="48" width="19" height="14" rx="1.8" fill="#faeae3"/>
-        <rect x="147" y="48" width="19" height="14" rx="1.8" fill="#d95338"/>
-      </g>
+    <!-- Single crisp label + arrows -->
+    <text x="139" y="302" text-anchor="middle" class="accent" style="font-size:10.8px;font-weight:700">LSE</text>
+    <g transform="translate(42 308)">
+      <path d="M 22 0 V 20"  class="wire" stroke="#a6a096" stroke-width="1.15" marker-end="url(#f4b3-arr-gray)"/>
+      <path d="M 72 0 V 20"  class="wire" stroke="#c8361f" stroke-width="1.45" marker-end="url(#f4b3-arr-red)"/>
+      <path d="M 122 0 V 20" class="wire" stroke="#a6a096" stroke-width="1.15" marker-end="url(#f4b3-arr-gray)"/>
+      <path d="M 172 0 V 20" class="wire" stroke="#c8361f" stroke-width="1.45" marker-end="url(#f4b3-arr-red)"/>
     </g>
 
-    <!-- Continuous color legend -->
-    <text x="58" y="352" class="muted">Low</text>
-    <g transform="translate(86 344)">
-      <rect x="0"  y="0" width="16" height="7" rx="1.2" fill="#f7f4ef"/>
-      <rect x="18" y="0" width="16" height="7" rx="1.2" fill="#f3cfc1"/>
-      <rect x="36" y="0" width="16" height="7" rx="1.2" fill="#dfa28e"/>
-      <rect x="54" y="0" width="16" height="7" rx="1.2" fill="#d95338"/>
-      <rect x="72" y="0" width="16" height="7" rx="1.2" fill="#c8361f"/>
+    <!-- Resulting 64-Key Block Scores -->
+    <g transform="translate(42 334)">
+      <rect x="0"   y="0" width="44" height="24" rx="3.5" fill="#f3f1eb" stroke="#dcd7cc" stroke-width="0.9"/>
+      <rect x="50"  y="0" width="44" height="24" rx="3.5" fill="#c8361f"/>
+      <rect x="100" y="0" width="44" height="24" rx="3.5" fill="#f3f1eb" stroke="#dcd7cc" stroke-width="0.9"/>
+      <rect x="150" y="0" width="44" height="24" rx="3.5" fill="#c8361f"/>
+      <text x="22"  y="15.5" text-anchor="middle" class="muted" style="font-size:10.5px">B₁</text>
+      <text x="72"  y="15.5" text-anchor="middle" style="fill:#fffdf9;font-size:10.5px;font-weight:700">B₂</text>
+      <text x="122" y="15.5" text-anchor="middle" class="muted" style="font-size:10.5px">B₃</text>
+      <text x="172" y="15.5" text-anchor="middle" style="fill:#fffdf9;font-size:10.5px;font-weight:700">B₄</text>
     </g>
-    <text x="180" y="352" class="muted">High</text>
+
+    <text x="139" y="376" text-anchor="middle" class="muted" style="font-size:10.8px">1-Token → 64-Key</text>
   </g>
 
-  <!-- Explicit Arrow: Multi-Rep Scoring -> KKT Allocation -->
-  <path d="M 244 290 H 266" class="wire" stroke="#c8361f" stroke-width="1.65" marker-end="url(#f4b3-arr-teal)"/>
+  <!-- Arrow: Token-Level Scoring -> KKT Allocation -->
+  <path d="M 250 296 H 270" class="wire" stroke="#c8361f" stroke-width="1.65" marker-end="url(#f4b3-arr-red)"/>
 
-  <!-- ==================== BLOCK 3: KKT ALLOCATION (x=270..440, y=186..378) ==================== -->
+  <!-- ==================== BLOCK 3: KKT ALLOCATION (Matches H200 minimalism) ==================== -->
   <g aria-label="KKT Allocation">
-    <rect x="270" y="186" width="170" height="192" rx="7" class="card"/>
-    <text x="284" y="208" class="card-title">KKT Allocation</text>
+    <rect x="274" y="186" width="166" height="202" rx="7" class="card"/>
+    <text x="286" y="209" class="card-title">KKT Allocation</text>
 
-    <text x="346" y="236" text-anchor="middle" class="muted math"><tspan font-style="italic">k</tspan><tspan font-size="9" dy="2">min</tspan></text>
+    <text x="348" y="242" text-anchor="middle" class="muted math"><tspan font-style="italic">k</tspan><tspan font-size="9" dy="2">min</tspan></text>
 
-    <g transform="translate(284 246)">
+    <g transform="translate(286 254)">
       <text x="0" y="11" class="muted math"><tspan font-style="italic">H</tspan><tspan font-size="9" dy="2">1</tspan></text>
-      <g transform="translate(22 0)">
+      <g transform="translate(20 0)">
         <rect x="0" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/><rect x="14" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/>
         <rect x="28" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/><rect x="42" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/>
         <rect x="56" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/><rect x="70" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/>
         <rect x="84" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/><rect x="98" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/>
       </g>
 
-      <text x="0" y="40" class="muted math"><tspan font-style="italic">H</tspan><tspan font-size="9" dy="2">2</tspan></text>
-      <g transform="translate(22 29)">
+      <text x="0" y="42" class="muted math"><tspan font-style="italic">H</tspan><tspan font-size="9" dy="2">2</tspan></text>
+      <g transform="translate(20 31)">
         <rect x="0" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/><rect x="14" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/>
         <rect x="28" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/><rect x="42" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/>
         <rect x="56" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/><rect x="70" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/>
         <rect x="84" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/><rect x="98" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/>
       </g>
 
-      <text x="0" y="69" class="muted math"><tspan font-style="italic">H</tspan><tspan font-size="9" dy="2">3</tspan></text>
-      <g transform="translate(22 58)">
+      <text x="0" y="73" class="muted math"><tspan font-style="italic">H</tspan><tspan font-size="9" dy="2">3</tspan></text>
+      <g transform="translate(20 62)">
         <rect x="0" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/><rect x="14" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/>
         <rect x="28" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/><rect x="42" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/>
         <rect x="56" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/><rect x="70" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/>
         <rect x="84" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/><rect x="98" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/>
       </g>
 
-      <text x="0" y="98" class="muted math"><tspan font-style="italic">H</tspan><tspan font-size="9" dy="2">4</tspan></text>
-      <g transform="translate(22 87)">
+      <text x="0" y="104" class="muted math"><tspan font-style="italic">H</tspan><tspan font-size="9" dy="2">4</tspan></text>
+      <g transform="translate(20 93)">
         <rect x="0" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/><rect x="14" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/>
         <rect x="28" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/><rect x="42" y="0" width="12" height="12" rx="1.5" fill="#7c6cb0"/>
         <rect x="56" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/><rect x="70" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/>
         <rect x="84" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/><rect x="98" y="0" width="12" height="12" rx="1.5" fill="#ece9f4"/>
       </g>
 
-      <line x1="62" y1="-4" x2="62" y2="103" stroke="#5c4e8a" stroke-width="1.25" stroke-dasharray="3 2.5"/>
+      <line x1="60" y1="-4" x2="60" y2="109" stroke="#5c4e8a" stroke-width="1.25" stroke-dasharray="3 2.5"/>
     </g>
   </g>
 
-  <!-- ==================== CONTINUOUS CONNECTED DATAFLOW BUSES (ZERO CROSSINGS!) ==================== -->
-  <!-- Bus 1 (y=50): Reordered Q, K, V from Clustering straight into ALL 3 right branches -->
+  <!-- ==================== CONTINUOUS CONNECTED DATAFLOW BUSES ==================== -->
   <path d="M 440 50 H 1095" class="wire" stroke="#7d776e" stroke-width="1.4"/>
   <rect x="456" y="39" width="38" height="15" fill="#fffdf9"/>
   <text x="475" y="50" text-anchor="middle" class="muted math" font-style="italic">Q,K,V</text>
-  <path d="M 668 50 V 74" class="wire" stroke="#7d776e" stroke-width="1.4" marker-end="url(#f4b3-arr-gray)"/>
-  <path d="M 926 50 V 74" class="wire" stroke="#7d776e" stroke-width="1.4" marker-end="url(#f4b3-arr-gray)"/>
+  <path d="M 652 50 V 74" class="wire" stroke="#7d776e" stroke-width="1.4" marker-end="url(#f4b3-arr-gray)"/>
+  <path d="M 918 50 V 74" class="wire" stroke="#7d776e" stroke-width="1.4" marker-end="url(#f4b3-arr-gray)"/>
   <path d="M 1095 50 V 74" class="wire" stroke="#7d776e" stroke-width="1.4" marker-end="url(#f4b3-arr-gray)"/>
 
-  <!-- Bus 2 (teal): Block Mask from KKT Allocation directly into Block-Sparse FA4 & Block-Mean Tail -->
-  <path d="M 440 290 H 476 V 182 H 510" class="wire" stroke="#c8361f" stroke-width="1.65" marker-end="url(#f4b3-arr-teal)"/>
-  <path d="M 476 182 V 64 H 838 V 74" class="wire" stroke="#c8361f" stroke-width="1.5" marker-end="url(#f4b3-arr-teal)"/>
-  <rect x="457" y="232" width="38" height="17" fill="#fffdf9"/>
-  <text x="476" y="244" text-anchor="middle" class="muted teal">Mask</text>
+  <path d="M 440 296 H 476 V 184 H 510" class="wire" stroke="#c8361f" stroke-width="1.65" marker-end="url(#f4b3-arr-red)"/>
+  <path d="M 476 184 V 64 H 838 V 74" class="wire" stroke="#c8361f" stroke-width="1.5" marker-end="url(#f4b3-arr-red)"/>
+  <rect x="457" y="236" width="38" height="17" fill="#fffdf9"/>
+  <text x="476" y="248" text-anchor="middle" class="muted accent">Mask</text>
 
-  <!-- ==================== THREE UNIFIED RIGHT BRANCHES (y=78..280, compact 202px height!) ==================== -->
+  <!-- ==================== THREE UNIFIED RIGHT BRANCHES (y=78..288, height=210) ==================== -->
 
-  <!-- BRANCH 1: Block-Sparse FA4 (x=514..770, y=78..280) -->
-  <g aria-label="Block-Sparse FA4">
-    <rect x="514" y="78" width="256" height="202" rx="7" class="card"/>
-    <text x="530" y="100" class="card-title">Block-Sparse FA4</text>
+  <!-- BRANCH 1: Block-Sparse FA4 (Clean in-place 256x64 tiles, minimal text) -->
+  <g aria-label="Block-Sparse FA4 256x64">
+    <rect x="514" y="78" width="248" height="210" rx="7" class="card"/>
+    <text x="530" y="102" class="card-title">Block-Sparse FA4</text>
 
-    <!-- 4x4 Coarse Block-Sparse Map (128x128: whole 256x128 blocks selected) -->
-    <g transform="translate(528 118)">
+    <!-- Single centered 4x7 In-Place Block-Sparse Grid (width=191, height=132) -->
+    <g transform="translate(542.5 122)" class="anim-exact">
       <!-- Row 0 -->
-      <use href="#f4b3-blk-off" x="0"  y="0"/>
-      <use href="#f4b3-blk-on"  x="33" y="0"/>
-      <use href="#f4b3-blk-off" x="66" y="0"/>
-      <use href="#f4b3-blk-off" x="99" y="0"/>
+      <use href="#f4b3-t-off" x="0"   y="0"/>
+      <use href="#f4b3-t-on"  x="28"  y="0"/>
+      <use href="#f4b3-t-off" x="56"  y="0"/>
+      <use href="#f4b3-t-off" x="84"  y="0"/>
+      <use href="#f4b3-t-off" x="112" y="0"/>
+      <use href="#f4b3-t-on"  x="140" y="0"/>
+      <use href="#f4b3-t-off" x="168" y="0"/>
       <!-- Row 1 -->
-      <use href="#f4b3-blk-on"  x="0"  y="33"/>
-      <use href="#f4b3-blk-off" x="33" y="33"/>
-      <use href="#f4b3-blk-off" x="66" y="33"/>
-      <use href="#f4b3-blk-on"  x="99" y="33"/>
+      <use href="#f4b3-t-on"  x="0"   y="34"/>
+      <use href="#f4b3-t-off" x="28"  y="34"/>
+      <use href="#f4b3-t-off" x="56"  y="34"/>
+      <use href="#f4b3-t-on"  x="84"  y="34"/>
+      <use href="#f4b3-t-off" x="112" y="34"/>
+      <use href="#f4b3-t-off" x="140" y="34"/>
+      <use href="#f4b3-t-on"  x="168" y="34"/>
       <!-- Row 2 -->
-      <use href="#f4b3-blk-off" x="0"  y="66"/>
-      <use href="#f4b3-blk-off" x="33" y="66"/>
-      <use href="#f4b3-blk-on"  x="66" y="66"/>
-      <use href="#f4b3-blk-off" x="99" y="66"/>
+      <use href="#f4b3-t-off" x="0"   y="68"/>
+      <use href="#f4b3-t-off" x="28"  y="68"/>
+      <use href="#f4b3-t-on"  x="56"  y="68"/>
+      <use href="#f4b3-t-off" x="84"  y="68"/>
+      <use href="#f4b3-t-off" x="112" y="68"/>
+      <use href="#f4b3-t-on"  x="140" y="68"/>
+      <use href="#f4b3-t-off" x="168" y="68"/>
       <!-- Row 3 -->
-      <use href="#f4b3-blk-off" x="0"  y="99"/>
-      <use href="#f4b3-blk-on"  x="33" y="99"/>
-      <use href="#f4b3-blk-off" x="66" y="99"/>
-      <use href="#f4b3-blk-off" x="99" y="99"/>
+      <use href="#f4b3-t-off" x="0"   y="102"/>
+      <use href="#f4b3-t-on"  x="28"  y="102"/>
+      <use href="#f4b3-t-off" x="56"  y="102"/>
+      <use href="#f4b3-t-off" x="84"  y="102"/>
+      <use href="#f4b3-t-on"  x="112" y="102"/>
+      <use href="#f4b3-t-off" x="140" y="102"/>
+      <use href="#f4b3-t-off" x="168" y="102"/>
     </g>
 
-    <!-- Arrow -> Native Contiguous FA4 256x128 Block Tile -->
-    <path d="M 662 182 H 686" class="wire" stroke="#c8361f" stroke-width="1.6" marker-end="url(#f4b3-arr-teal)"/>
-
-    <rect x="692" y="148" width="64" height="68" rx="5" fill="#f9ebe5" stroke="#dfa28e" stroke-width="1"/>
-    <g transform="translate(698 156)">
-      <rect x="0"  y="0"  width="24" height="24" rx="2.5" fill="#c8361f"/>
-      <rect x="28" y="0"  width="24" height="24" rx="2.5" fill="#c8361f"/>
-      <rect x="0"  y="28" width="24" height="24" rx="2.5" fill="#c8361f"/>
-      <rect x="28" y="28" width="24" height="24" rx="2.5" fill="#c8361f"/>
-      <line x1="12" y1="2.5" x2="12" y2="21.5" stroke="#fffdf9" stroke-opacity="0.24" stroke-width="0.8"/>
-      <line x1="2.5" y1="12" x2="21.5" y2="12" stroke="#fffdf9" stroke-opacity="0.24" stroke-width="0.8"/>
-      <line x1="40" y1="2.5" x2="40" y2="21.5" stroke="#fffdf9" stroke-opacity="0.24" stroke-width="0.8"/>
-      <line x1="30.5" y1="12" x2="49.5" y2="12" stroke="#fffdf9" stroke-opacity="0.24" stroke-width="0.8"/>
-      <line x1="12" y1="30.5" x2="12" y2="49.5" stroke="#fffdf9" stroke-opacity="0.24" stroke-width="0.8"/>
-      <line x1="2.5" y1="40" x2="21.5" y2="40" stroke="#fffdf9" stroke-opacity="0.24" stroke-width="0.8"/>
-      <line x1="40" y1="30.5" x2="40" y2="49.5" stroke="#fffdf9" stroke-opacity="0.24" stroke-width="0.8"/>
-      <line x1="30.5" y1="40" x2="49.5" y2="40" stroke="#fffdf9" stroke-opacity="0.24" stroke-width="0.8"/>
-    </g>
-    <text x="724" y="234" text-anchor="middle" class="muted teal">256×128</text>
+    <text x="638" y="274" text-anchor="middle" class="accent" style="font-size:11.5px;font-weight:700">256×64 <tspan class="muted" style="font-weight:400">BF16</tspan></text>
   </g>
 
-  <!-- BRANCH 2: Block-Mean Tail (x=784..1008, y=78..280 — Omitted 128-key blocks collapsed to centroids!) -->
-  <g aria-label="Block-Mean Tail">
-    <rect x="784" y="78" width="224" height="202" rx="7" class="card"/>
-    <text x="800" y="100" class="card-title">Block-Mean Tail</text>
+  <!-- BRANCH 2: Centroid Tail (Ultra-minimal visual: 512-Key coarse group -> single centroid) -->
+  <g aria-label="Centroid Tail 512-Key">
+    <rect x="776" y="78" width="232" height="210" rx="7" class="card"/>
+    <text x="792" y="102" class="card-title">Centroid Tail</text>
 
-    <g transform="translate(800 124)">
-      <!-- Left 3 blocks: Omitted (sel = 0) -> collapse to centroids -->
-      <use href="#f4b3-omit-blk" x="0"  y="0"/>
-      <use href="#f4b3-omit-blk" x="46" y="0"/>
-      <use href="#f4b3-omit-blk" x="92" y="0"/>
-
-      <!-- Vertical dashed partition between Omitted (left) and Exact (right) -->
-      <line x1="142" y1="-4" x2="142" y2="108" stroke="#858077" stroke-width="1.25" stroke-dasharray="3.5 3"/>
-
-      <!-- Right block: Selected (sel = 1, computed in FA4) -->
-      <g transform="translate(152 0)">
-        <rect x="0" y="0" width="40" height="36" rx="4" fill="#c8361f" fill-opacity="0.22" stroke="#c8361f" stroke-width="1.2"/>
-        <rect x="5"  y="7"  width="8" height="8" rx="1.5" fill="#c8361f" fill-opacity="0.82"/>
-        <rect x="16" y="7"  width="8" height="8" rx="1.5" fill="#c8361f" fill-opacity="0.82"/>
-        <rect x="27" y="7"  width="8" height="8" rx="1.5" fill="#c8361f" fill-opacity="0.82"/>
-        <rect x="5"  y="19" width="8" height="8" rx="1.5" fill="#c8361f" fill-opacity="0.82"/>
-        <rect x="16" y="19" width="8" height="8" rx="1.5" fill="#c8361f" fill-opacity="0.82"/>
-        <rect x="27" y="19" width="8" height="8" rx="1.5" fill="#c8361f" fill-opacity="0.82"/>
+    <g transform="translate(792 132)" class="anim-tail">
+      <!-- Coarse 512-Key container with 8 x 64-Key slices inside (2 dimmed/dashed = already in FA4) -->
+      <rect x="0" y="0" width="200" height="58" rx="6" fill="#fffaf0" stroke="#c48a35" stroke-width="1.2"/>
+      <g transform="translate(8 14)">
+        <rect x="0"    y="0" width="20" height="30" rx="2.5" fill="#f7e3bd" stroke="#c48a35" stroke-width="0.9"/>
+        <rect x="23.5" y="0" width="20" height="30" rx="2.5" fill="#fbece8" stroke="#c8361f" stroke-width="0.95" stroke-dasharray="2.5 1.8"/>
+        <rect x="47"   y="0" width="20" height="30" rx="2.5" fill="#f7e3bd" stroke="#c48a35" stroke-width="0.9"/>
+        <rect x="70.5" y="0" width="20" height="30" rx="2.5" fill="#f7e3bd" stroke="#c48a35" stroke-width="0.9"/>
+        <rect x="94"   y="0" width="20" height="30" rx="2.5" fill="#f7e3bd" stroke="#c48a35" stroke-width="0.9"/>
+        <rect x="117.5" y="0" width="20" height="30" rx="2.5" fill="#fbece8" stroke="#c8361f" stroke-width="0.95" stroke-dasharray="2.5 1.8"/>
+        <rect x="141"  y="0" width="20" height="30" rx="2.5" fill="#f7e3bd" stroke="#c48a35" stroke-width="0.9"/>
+        <rect x="164.5" y="0" width="20" height="30" rx="2.5" fill="#f7e3bd" stroke="#c48a35" stroke-width="0.9"/>
       </g>
 
-      <!-- Downward mean-pooling arrows from each omitted block -->
-      <path d="M 20  40 V 64" class="wire" stroke="#c48a35" stroke-width="1.35" marker-end="url(#f4b3-arr-amber)"/>
-      <path d="M 66  40 V 64" class="wire" stroke="#c48a35" stroke-width="1.35" marker-end="url(#f4b3-arr-amber)"/>
-      <path d="M 112 40 V 64" class="wire" stroke="#c48a35" stroke-width="1.35" marker-end="url(#f4b3-arr-amber)"/>
+      <!-- Clean amber arrow down -->
+      <path d="M 100 58 V 86" class="wire" stroke="#c48a35" stroke-width="1.5" marker-end="url(#f4b3-arr-amber)"/>
 
-      <!-- Compact block centroid nodes (vector overbars for browser-exact alignment) -->
-      <g transform="translate(2 68)">
-        <rect x="0" y="0" width="36" height="26" rx="4" fill="#faecd2" stroke="#c48a35" stroke-width="1.15"/>
-        <line x1="6.5"  y1="6.2" x2="13.5" y2="6.2" stroke="#8a5612" stroke-width="1"/>
-        <line x1="21.5" y1="6.2" x2="28.0" y2="6.2" stroke="#8a5612" stroke-width="1"/>
-        <text x="18" y="18" text-anchor="middle" class="muted amber math" font-size="12"><tspan font-style="italic">K</tspan><tspan font-size="8" dy="2">1</tspan><tspan dy="-2">,</tspan><tspan font-style="italic">V</tspan><tspan font-size="8" dy="2">1</tspan></text>
-      </g>
-
-      <g transform="translate(48 68)">
-        <rect x="0" y="0" width="36" height="26" rx="4" fill="#faecd2" stroke="#c48a35" stroke-width="1.15"/>
-        <line x1="6.5"  y1="6.2" x2="13.5" y2="6.2" stroke="#8a5612" stroke-width="1"/>
-        <line x1="21.5" y1="6.2" x2="28.0" y2="6.2" stroke="#8a5612" stroke-width="1"/>
-        <text x="18" y="18" text-anchor="middle" class="muted amber math" font-size="12"><tspan font-style="italic">K</tspan><tspan font-size="8" dy="2">2</tspan><tspan dy="-2">,</tspan><tspan font-style="italic">V</tspan><tspan font-size="8" dy="2">2</tspan></text>
-      </g>
-
-      <g transform="translate(94 68)">
-        <rect x="0" y="0" width="36" height="26" rx="4" fill="#faecd2" stroke="#c48a35" stroke-width="1.15"/>
-        <line x1="6.5"  y1="6.2" x2="13.5" y2="6.2" stroke="#8a5612" stroke-width="1"/>
-        <line x1="21.5" y1="6.2" x2="28.0" y2="6.2" stroke="#8a5612" stroke-width="1"/>
-        <text x="18" y="18" text-anchor="middle" class="muted amber math" font-size="12"><tspan font-style="italic">K</tspan><tspan font-size="8" dy="2">3</tspan><tspan dy="-2">,</tspan><tspan font-style="italic">V</tspan><tspan font-size="8" dy="2">3</tspan></text>
-      </g>
-
-      <!-- Selected side subtle FA4 indicator -->
-      <path d="M 172 44 V 64" class="wire" stroke="#dfa28e" stroke-width="1.25" stroke-dasharray="2.5 2.5"/>
-      <rect x="154" y="68" width="36" height="26" rx="4" fill="#f9ebe5" stroke="#dfa28e" stroke-width="1"/>
-      <text x="172" y="85" text-anchor="middle" class="muted teal" font-size="11">FA4</text>
-
-      <!-- Clean bottom labels aligned with H200 Fig 4 baseline (y=256 in outer coords) -->
-      <line x1="0" y1="108" x2="192" y2="108" stroke="#e4e1d9" stroke-width="1"/>
-      <text x="66"  y="132" text-anchor="middle" class="muted amber">Omitted Mean (×<tspan class="math" font-style="italic">B</tspan>)</text>
-      <text x="172" y="132" text-anchor="middle" class="muted teal">Exact</text>
+      <!-- Single coarse centroid pill: clean K̄, V̄ matching Q,K,V notation (no undefined symbols) -->
+      <rect x="52" y="90" width="96" height="32" rx="5.5" fill="#faecd2" stroke="#c48a35" stroke-width="1.2"/>
+      <text x="86" y="111" text-anchor="middle" class="amber math" style="font-size:14.5px;font-weight:700" font-style="italic">K</text>
+      <line x1="81" y1="98.8" x2="91" y2="98.8" stroke="#8a5612" stroke-width="1.15" stroke-linecap="round"/>
+      <text x="97" y="111" text-anchor="middle" class="amber math" style="font-size:14.5px;font-weight:700">,</text>
+      <text x="111" y="111" text-anchor="middle" class="amber math" style="font-size:14.5px;font-weight:700" font-style="italic">V</text>
+      <line x1="106" y1="98.8" x2="116" y2="98.8" stroke="#8a5612" stroke-width="1.15" stroke-linecap="round"/>
     </g>
+
+    <text x="892" y="274" text-anchor="middle" class="amber" style="font-size:11.5px;font-weight:700">512-Key Centroid</text>
   </g>
 
-  <!-- BRANCH 3: Audio / Text (x=1022..1168, y=78..280 — Identical dense suffix branch!) -->
-  <g aria-label="Audio and Text">
-    <rect x="1022" y="78" width="146" height="202" rx="7" class="card"/>
-    <text x="1036" y="100" class="card-title">Audio / Text</text>
+  <!-- BRANCH 3: Audio / Text -->
+  <g aria-label="Audio and Text Dense">
+    <rect x="1022" y="78" width="146" height="210" rx="7" class="card"/>
+    <text x="1036" y="102" class="card-title">Audio / Text</text>
 
-    <!-- Minimal Audio Waveform & Text Document Icons -->
-    <g transform="translate(1042 114)" fill="none" stroke="#3d5873" stroke-width="1.5" stroke-linecap="round">
+    <g transform="translate(1042 118)" fill="none" stroke="#3d5873" stroke-width="1.5" stroke-linecap="round">
       <path d="M 0 10 V 14 M 6 6 V 18 M 12 2 V 22 M 18 5 V 19 M 24 9 V 15 M 30 11 V 13"/>
       <line x1="45" y1="2" x2="45" y2="22" stroke="#d7d2c9" stroke-width="1"/>
       <rect x="58" y="2" width="24" height="20" rx="2.5" stroke="#3d5873" stroke-width="1.2" fill="#f6f8fb"/>
       <path d="M 63 7.5 H 77 M 63 12 H 77 M 63 16.5 H 72" stroke="#3d5873" stroke-width="1.25"/>
     </g>
 
-    <path d="M 1095 142 V 156" class="wire" stroke="#7d776e" stroke-width="1.3" marker-end="url(#f4b3-arr-gray)"/>
+    <path d="M 1095 146 V 162" class="wire" stroke="#7d776e" stroke-width="1.3" marker-end="url(#f4b3-arr-gray)"/>
 
-    <!-- Clean 6x6 Blue Dense Matrix (102x102) -->
-    <g transform="translate(1045 162)">
+    <g transform="translate(1045 168)">
       <rect x="0" y="0" width="15" height="15" rx="2" fill="#3d5873" fill-opacity="0.82"/>
       <rect x="17" y="0" width="15" height="15" rx="2" fill="#3d5873" fill-opacity="0.82"/>
       <rect x="34" y="0" width="15" height="15" rx="2" fill="#3d5873" fill-opacity="0.82"/>
@@ -995,31 +974,30 @@ renderBars();
     </g>
   </g>
 
-  <!-- ==================== MERGE INTO SHARED ONLINE SOFTMAX + INDEPENDENT SINK -> O ==================== -->
-  <!-- Clean merge from all 3 branches (y=280 -> y=298 -> down into Softmax y=338) -->
-  <path d="M 642 280 V 298 H 1095 V 280 M 896 280 V 334" class="wire" stroke="#c8361f" stroke-width="1.55"/>
-  <path d="M 896 298 V 334" class="wire" stroke="#c8361f" stroke-width="1.55" marker-end="url(#f4b3-arr-teal)"/>
+  <!-- ==================== MERGE INTO SHARED ONLINE SOFTMAX + LEARNABLE SINK -> O ==================== -->
+  <path d="M 638 288 V 306 H 1095 V 288 M 892 288 V 342" class="wire" stroke="#c8361f" stroke-width="1.55"/>
+  <path d="M 892 306 V 342" class="wire" stroke="#c8361f" stroke-width="1.55" marker-end="url(#f4b3-arr-red)"/>
 
-  <!-- Independent Sink input: Sink ↓ cleanly into Shared Online Softmax -->
-  <g aria-label="Learnable Attention Sink input">
-    <rect x="676" y="305" width="58" height="20" rx="4" fill="#f4f0e8" stroke="#d7d2c9" stroke-width="1"/>
-    <text x="705" y="319" text-anchor="middle" class="muted">Sink</text>
-    <path d="M 705 325 V 335" class="wire" stroke="#7d776e" stroke-width="1.4" marker-end="url(#f4b3-arr-gray)"/>
+  <!-- Independent Learnable Sink input -->
+  <g aria-label="Learnable Sink input">
+    <rect x="668" y="313" width="94" height="20" rx="4" fill="#f8f6f1" stroke="#d7d2c9" stroke-width="1"/>
+    <text x="715" y="327" text-anchor="middle" class="muted" style="font-size:10.8px">Learnable Sink</text>
+    <path d="M 715 333 V 343" class="wire" stroke="#7d776e" stroke-width="1.4" marker-end="url(#f4b3-arr-gray)"/>
   </g>
 
-  <!-- Concise Shared Online Softmax -> O -->
-  <g aria-label="Shared Online Softmax">
-    <rect x="646" y="338" width="356" height="40" rx="6" fill="#f9ebe5" stroke="#c8361f" stroke-width="1.2"/>
-    <text x="824" y="363" text-anchor="middle" class="card-title teal">Shared Online Softmax</text>
+  <!-- Shared Online Softmax -> O -->
+  <g aria-label="Shared Online Softmax + Learnable Sink">
+    <rect x="646" y="346" width="356" height="40" rx="6" fill="#fbece8" stroke="#c8361f" stroke-width="1.2"/>
+    <text x="824" y="371" text-anchor="middle" class="card-title accent">Shared Online Softmax</text>
   </g>
 
   <!-- Output O -->
-  <path d="M 1002 358 H 1042" class="wire" stroke="#c8361f" stroke-width="1.75" marker-end="url(#f4b3-arr-teal)"/>
-  <circle cx="1064" cy="358" r="17" fill="#fffdf9" stroke="#c8361f" stroke-width="1.3"/>
-  <text x="1064" y="364" text-anchor="middle" class="math teal" font-style="italic" font-size="18" font-weight="700">O</text>
+  <path d="M 1002 366 H 1042" class="wire" stroke="#c8361f" stroke-width="1.75" marker-end="url(#f4b3-arr-red)"/>
+  <circle cx="1064" cy="366" r="17" fill="#fffdf9" stroke="#c8361f" stroke-width="1.3"/>
+  <text x="1064" y="372" text-anchor="middle" class="math accent" font-style="italic" font-size="18" font-weight="700">O</text>
 </svg>
     </div>
-    <figcaption><span class="L-zh"><strong>图 04 · MAGI-2 稀疏注意力流水线（8×B300 · Protect104）。</strong>经协方差聚类、多代表打分与 KKT 预算分配后，将 256×128 块稀疏 FA4 精算、未选块均值长尾补偿与全密音文三分支汇入同一在线 Softmax 与可学习 Sink。</span><span class="L-en"><strong>Fig. 04 · MAGI-2 sparse attention pipeline (8×B300 · Protect104).</strong> Covariance-aware clustering, multi-rep scoring, and KKT allocation route blocks into 256×128 block-sparse FA4, omitted block-mean tail compensation, and dense audio/text, merged in one shared online softmax with learnable Sink.</span></figcaption>
+    <figcaption><span class="L-zh"><strong>图 04 · MAGI-2 稀疏注意力流水线（8×B300 · Token Scoring + Block FA4）。</strong>三个计算环节采用各自适配的粒度：<strong>1-Token</strong>（FP8 逐 Key 打分经 LSE 汇总）→ <strong>64-Key Block</strong>（256×64 BF16 Block-Sparse FA4 精算）与并行的 <strong>512-Key Centroid</strong>（扣除精算覆盖后的粗粒度质心长尾补偿），同全密音文一起汇入共享在线 Softmax（保留 MAGI-2 原生可学习 Sink）。</span><span class="L-en"><strong>Fig. 04 · MAGI-2 sparse attention pipeline (8×B300 · Token Scoring + Block FA4).</strong> Three decoupled granularities: <strong>1-Token</strong> (FP8 per-key scoring reduced via LSE) → <strong>64-Key Block</strong> (256×64 BF16 Block-Sparse FA4) alongside the parallel <strong>512-Key Centroid</strong> branch (coarse centroid tail with exact-covered token counts deducted), merged with dense audio/text in shared online softmax (retaining MAGI-2’s native learnable Sink).</span></figcaption>
   </div>
   <div class="f4-pane" data-f4-pane="h200">
     <div class="wide-diagram-wrap" role="region" aria-label="MAGI-2 Sparse Attention Pipeline (8xH200 Token Gather)" tabindex="0">
